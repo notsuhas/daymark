@@ -11,13 +11,13 @@
     android:translateX="18"
     android:translateY="18">
     <path
-      android:fillColor="#DBE7EE"
+      android:fillColor="#FFFFFF"
       android:pathData="M16.5,18a4.5,4.5 0,0 1,4.5 4.5v19a4.5,4.5 0,0 1,-9 0v-19a4.5,4.5 0,0 1,4.5 -4.5z" />
     <path
-      android:fillColor="#FFC53D"
+      android:fillColor="#F56B3F"
       android:pathData="M32,12a6,6 0,0 1,6 6v28a6,6 0,0 1,-12 0v-28a6,6 0,0 1,6 -6z" />
     <path
-      android:fillColor="#4D6A84"
+      android:fillColor="#6B6B6B"
       android:pathData="M47.5,18a4.5,4.5 0,0 1,4.5 4.5v19a4.5,4.5 0,0 1,-9 0v-19a4.5,4.5 0,0 1,4.5 -4.5z" />
   </group>
 </vector>

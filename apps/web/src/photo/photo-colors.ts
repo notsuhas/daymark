@@ -14,7 +14,7 @@ export function colorsFrom(photo: IPhoto): Pick<IDraft, "lived" | "today" | "ahe
 
   const data = context?.getImageData(0, 0, SAMPLE, SAMPLE).data ?? new Uint8ClampedArray();
   const total: TRgb = [0, 0, 0];
-  let vivid: TRgb = [255, 197, 61];
+  let vivid: TRgb = [245, 107, 63];
   let mostVivid = 40;
 
   for (let i = 0; i < data.length; i += 4) {
