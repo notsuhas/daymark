@@ -1,5 +1,11 @@
 /** Slices stacked from the glass to the back. Enough that no gap shows at the angle it's turned. */
 const SLICES = 28;
+/**
+ * The front hides all but the right edge and a sliver along the bottom. One slice in nine is as wide
+ * as the phone and draws the sliver. The rest are strips, because a browser keeps a full picture of
+ * every slice, and 28 wide ones left Chrome on Android no memory to draw the setup panel.
+ */
+const WIDE_EVERY = 9;
 /** An iPhone 17 is 7.95 mm thick and 71.5 mm wide, so this is a share of the phone's width. */
 const THICKNESS = 11.1;
 /** The side button and the camera control sit in the middle of the side, between these slices. */
@@ -21,13 +27,15 @@ function lightOf(depth: number): number {
 export function PhoneSide() {
   return Array.from({ length: SLICES }, (_, slice) => {
     const depth = slice / (SLICES - 1);
+    const isWide = slice % WIDE_EVERY === 0;
+    const inset = `${insetOf(depth)}cqw`;
 
     return (
       <span
         key={slice}
-        className="phone-slice"
+        className={isWide ? "phone-slice" : "phone-slice phone-slice-strip"}
         style={{
-          inset: `${insetOf(depth)}cqw`,
+          inset: isWide ? inset : `${inset} ${inset} ${inset} auto`,
           transform: `translateZ(${-depth * THICKNESS}cqw)`,
           filter: `brightness(${lightOf(depth)})`,
         }}

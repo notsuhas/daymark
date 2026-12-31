@@ -156,6 +156,12 @@
   );
 }
 
+.phone-slice-strip {
+  width: var(--corner);
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
 /* From this angle the front hides the left side, and the slices draw the right one. */
 .phone-turned .phone-key {
   display: none;

@@ -39,5 +39,5 @@ The Worker reads quotes from [storopoli/stoic-quotes](https://github.com/storopo
 
 ## Constraints
 
-- Workers Free allows 10 ms of CPU per request and 100,000 requests a day. Drawing must stay well under that.
+- Workers Free allows 10 ms of CPU per request and 100,000 requests a day. Drawing must stay well under that. A photo wallpaper with a quote doesn't yet. It takes about 10 to 19 ms and sometimes 27, against 5 to 11 ms for a photo without a quote and 1 to 6 ms for a plain wallpaper. Cloudflare answered 500 out of 500 of them at 45 a second, but it may refuse some under steady use.
 - "Today" is the day in the link's time zone. A link without one uses the location of the phone's connection.

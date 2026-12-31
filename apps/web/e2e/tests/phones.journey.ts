@@ -83,3 +83,33 @@ test("a chosen time zone goes into the link", async ({ page }) => {
   await setup.options(ZONE.label).filter({ hasText: ZONE.follow }).click();
   await expect.poll(() => setup.query()).not.toHaveProperty("tz");
 });
+
+test.describe("on a phone", () => {
+  test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+
+  test("the list opens at the current phone and a swipe scrolls it", async ({ page }) => {
+    const setup = new Setup(page);
+
+    await setup.open("/year?phone=samsung-galaxy-s26&w=1080&h=2340");
+    await setup.openSheet(FORM.phone);
+
+    const sheet = page.getByRole("dialog", { name: FORM.phone, exact: true });
+    const current = setup.options(FORM.phone).filter({ hasText: /^Samsung Galaxy S26\d/ });
+
+    await expect(current).toBeInViewport();
+    await expect(current).toHaveAttribute("aria-selected", "true");
+    // The sheet has to stop moving before a swipe can prove that only the list moves.
+    await expect.poll(async () => (await sheet.boundingBox())?.y).toBeCloseTo(844 * 0.15, 0);
+
+    const touch = await page.context().newCDPSession(page);
+
+    await touch.send("Input.synthesizeScrollGesture", { x: 195, y: 600, yDistance: -400 });
+    await expect(current).not.toBeInViewport();
+    expect((await sheet.boundingBox())?.y).toBeCloseTo(844 * 0.15, 0);
+
+    await page.getByRole("searchbox", { name: FORM.phoneSearch }).fill("pixel 10 pro xl");
+    await setup.options(FORM.phone).first().tap();
+    await expect(sheet).toBeHidden();
+    await setup.expectLink({ w: "1344", h: "2992" });
+  });
+});

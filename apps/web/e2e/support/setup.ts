@@ -82,6 +82,12 @@ export class Setup {
     return this.panel.getByRole("combobox", { name: label, exact: true });
   }
 
+  /** On a phone the list has a sheet of its own, and a button opens it. */
+  async openSheet(label: string) {
+    await this.panel.getByRole("button", { name: new RegExp(`^${label}: `) }).tap();
+    await expect(this.page.getByRole("dialog", { name: label, exact: true })).toBeVisible();
+  }
+
   options(label: string): Locator {
     return this.page.getByRole("listbox", { name: label }).getByRole("option");
   }

@@ -11,6 +11,10 @@ interface IPanel {
   /** Names the panel for screen readers. */
   label: string;
   children: ReactNode;
+  /** Stays in place above the part that scrolls. */
+  header?: ReactNode;
+  /** A list leaves more of what's behind it in view. */
+  size?: "page" | "list";
   /** The part that scrolls. */
   scrollRef?: Ref<HTMLDivElement>;
 }
@@ -24,7 +28,7 @@ function keepOwnDrag(event: PointerEvent) {
 
 /** A sheet docked to the bottom of the window. Escape, the backdrop or a drag down closes it. */
 export function Panel(props: IPanel) {
-  const { isOpen, onOpenChange, label, children, scrollRef } = props;
+  const { isOpen, onOpenChange, label, children, header, size = "page", scrollRef } = props;
   const content = useRef<HTMLDivElement>(null);
 
   const focusHeading = () => {
@@ -42,15 +46,17 @@ export function Panel(props: IPanel) {
       driver="pointer"
       physics={{ response: isOpen ? OPENING : CLOSING, dampingRatio: 1 }}
     >
-      <DrawerBackdrop className="ui-panel-backdrop" />
+      <DrawerBackdrop className="ui-panel-backdrop" data-size={size} />
       <DrawerContent
         ref={content}
         className="ui-panel"
+        data-size={size}
         aria-label={label}
         initialFocus={focusHeading}
         onPointerDownCapture={keepOwnDrag}
       >
         <div className="ui-grip" aria-hidden="true" />
+        {header}
         <div className="ui-panel-scroll" ref={scrollRef}>
           {children}
         </div>

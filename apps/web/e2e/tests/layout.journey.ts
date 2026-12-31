@@ -57,8 +57,13 @@ const JOURNEYS: Record<string, [string, TShow][]> = {
     ["the goal design", (_, setup) => setup.open("/goal?title=Run+the+whole+Lisbon+marathon")],
     [
       "the phone list",
-      async (_, setup) => {
-        await setup.search(FORM.phone, "fold");
+      async (page, setup) => {
+        if (await setup.picker(FORM.phone).count()) await setup.search(FORM.phone, "fold");
+        else {
+          await setup.openSheet(FORM.phone);
+          await page.getByRole("searchbox", { name: FORM.phoneSearch }).fill("fold");
+        }
+
         await expect(setup.options(FORM.phone).last()).toBeAttached();
       },
     ],

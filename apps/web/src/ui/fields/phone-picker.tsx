@@ -2,7 +2,8 @@ import { DEVICES } from "@daymark/core";
 
 import { FORM } from "../../content";
 import { CUSTOM_PHONES } from "../../design/draft";
-import { SearchPicker, type ISearchItem } from "../search-picker";
+import type { ISearchItem } from "../picker/rows";
+import { SearchPicker } from "../picker/search-picker";
 
 interface IPhonePicker {
   value: string;

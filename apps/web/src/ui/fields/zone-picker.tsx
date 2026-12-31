@@ -1,6 +1,7 @@
 import { SEARCH, ZONE } from "../../content";
 import { FOLLOW_PHONE, TIME_ZONE } from "../../design/draft";
-import { SearchPicker, type ISearchItem } from "../search-picker";
+import type { ISearchItem } from "../picker/rows";
+import { SearchPicker } from "../picker/search-picker";
 
 interface IZonePicker {
   value: string;

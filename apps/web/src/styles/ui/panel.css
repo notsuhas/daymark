@@ -2,6 +2,11 @@
   background: rgb(0 0 0 / 75%);
 }
 
+/* A list opens over a panel that is dimmed already. */
+.ui-panel-backdrop[data-size="list"] {
+  background: rgb(0 0 0 / 55%);
+}
+
 .ui-panel {
   display: flex;
   flex-direction: column;
@@ -15,6 +20,12 @@
   outline: none;
   background: var(--bg);
   color: var(--text);
+}
+
+.ui-panel[data-size="list"] {
+  height: min(85dvh, var(--available-height));
+  background: var(--surface);
+  font-size: var(--text-m);
 }
 
 /* Covers the gap under the panel when it's pulled up past its edge. */
