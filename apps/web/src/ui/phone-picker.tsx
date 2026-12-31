@@ -27,7 +27,12 @@ function search(text: string): IPhoneChoice[] {
   const isMatch = ({ name }: IPhoneChoice) =>
     words.every((word) => name.toLowerCase().includes(word));
 
-  return [...PHONES.filter(isMatch), CUSTOM];
+  const matches = PHONES.filter(isMatch);
+  const typed = words.join(" ");
+  const isExact = ({ name }: IPhoneChoice) => typed !== "" && name.toLowerCase().endsWith(typed);
+
+  // "Pixel 10 Pro" should offer that phone before the Pixel 10 Pro XL.
+  return [...matches.filter(isExact), ...matches.filter((phone) => !isExact(phone)), CUSTOM];
 }
 
 export function PhonePicker(props: IPhonePicker) {
