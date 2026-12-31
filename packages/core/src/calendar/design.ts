@@ -41,8 +41,6 @@ const look = {
   w: size(320, 2200),
   h: size(568, 3600),
   tz: z.string().max(64).refine(isTimeZone, because("zone")).optional(),
-  mark: z.enum(["dot", "stroke", "square", "diamond"]).default("dot"),
-  now: z.enum(["filled", "outline"]).default("filled"),
   ground: z
     .string()
     .regex(/^[0-9a-fA-F]{6}$/, because("color"))
@@ -107,7 +105,6 @@ const designSchema = z
 
 export type TDesign = z.output<typeof designSchema>;
 export type TDesignInput = z.input<typeof designSchema>;
-export type TMark = TDesign["mark"];
 
 export type TParsedDesign =
   | { ok: true; design: TDesign }

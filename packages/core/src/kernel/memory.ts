@@ -3,10 +3,10 @@ const BUFFERS = {
   scene: { type: Float64Array, length: 4096 },
   outlines: { type: Uint8Array, length: 1 << 17 },
   palette: { type: Uint8Array, length: 256 },
-  look: { type: Float64Array, length: 10 },
+  look: { type: Float64Array, length: 8 },
   cells: { type: Float32Array, length: 2210 * 400 },
   levels: { type: Uint8Array, length: 164_600 },
-  edges: { type: Uint32Array, length: 1600 },
+  edges: { type: Uint32Array, length: 800 },
   bands: { type: BigUint64Array, length: 10_240 },
   out: { type: Uint8Array, length: 1 << 20 },
   /** A band of a photo, and the rows to copy into it. The largest ones are under 1.8 MB. */

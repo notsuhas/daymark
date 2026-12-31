@@ -23,8 +23,6 @@ export interface IDraft {
   tz: string;
   w: string;
   h: string;
-  mark: "stroke" | "square" | "diamond" | "dot";
-  now: "filled" | "outline";
   ground: string;
   lived: string;
   today: string;
@@ -87,8 +85,6 @@ function defaults(): IDraft {
     tz: TIME_ZONE,
     w: String(phone?.width ?? 1206),
     h: String(phone?.height ?? 2622),
-    mark: "dot",
-    now: "filled",
     ground: theme.ground,
     lived: theme.lived,
     today: theme.today,
@@ -108,8 +104,6 @@ function defaults(): IDraft {
 const CHOICES = new Map<string, readonly string[]>([
   ["cal", ["life", "year", "goal"]],
   ["group", ["whole", "months", "quarters"]],
-  ["mark", ["stroke", "square", "diamond", "dot"]],
-  ["now", ["filled", "outline"]],
   ["label", ["0", "1"]],
   ["quote", ["0", "1"]],
   ["clock", ["small", "regular", "tall"]],

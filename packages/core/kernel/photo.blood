@@ -110,18 +110,17 @@ pub fn copy_columns(look: [f64], other: [u8], left: u32, right: u32, mut chunk: 
     adler_of(check)
 }
 
-/// Draws today's mark. After the color, `look` holds the mark, whether it is an outline and its
-/// left edge. Rows with the Sub filter store the step from the pixel before, so the pixel after the
-/// mark changes too.
+/// Draws today's mark. After the color, `look` holds its left edge. Rows with the Sub filter store
+/// the step from the pixel before, so the pixel after the mark changes too.
 @export("blend_mark")
 pub fn blend_mark(look: [f64], mut edges: [u32], mut levels: [u8], mut chunk: [u8]) -> u32 {
     let rows = rows_of(look)
     let check = check_of(look)
     let width = look[0].to_u64()
     let pitch = look[1].to_u64()
-    let x = look[9].to_u64()
+    let x = look[7].to_u64()
     assert pitch <= MAX_PITCH
-    stencil(look[7].to_u64(), true, look[8] > 0.0, pitch, mut edges, mut levels[0..STENCIL_BYTES])
+    stencil(true, pitch, mut edges, mut levels[0..STENCIL_BYTES])
     let end = std.num.min(x + pitch + 1, width)
     for y: u64 in 0..pitch {
         let start = place_of(rows, y)

@@ -8,7 +8,6 @@ import { placeText } from "../text/text";
 
 /** The same numbers as in `kernel/draw.blood`. */
 const BAND = { blank: 0, strip: 1, repeat: 2, text: 3 };
-export const MARK = { stroke: 0, square: 1, diamond: 2, dot: 3 };
 const STATE = { lived: 0, today: 1, ahead: 2 };
 const encoder = new TextEncoder();
 
@@ -30,8 +29,7 @@ export class SceneWriter {
     const drawn = new Map<string, number>();
 
     this.clear();
-    this.put(design.w, design.h, pitch, MARK[design.mark], design.now === "outline" ? 1 : 0);
-    this.put(bands.length);
+    this.put(design.w, design.h, pitch, bands.length);
 
     for (const [index, band] of bands.entries()) {
       if ("label" in band) {

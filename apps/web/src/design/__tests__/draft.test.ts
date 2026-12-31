@@ -34,7 +34,7 @@ describe("the address", () => {
 
   test.each([
     ["/nowhere", blank],
-    ["/life?group=decades&mark=star&now=glowing&label=2&quote=yes&clock=huge&widgets=left", blank],
+    ["/life?group=decades&label=2&quote=yes&clock=huge&widgets=left", blank],
     ["/life?tz=Mars/Olympus", blank],
     ["/life?constructor=1&__proto__=2&unknown=3", blank],
   ])("%s falls back to the defaults", (address, expected) => {
@@ -42,7 +42,7 @@ describe("the address", () => {
   });
 
   test("only what differs from the defaults is kept", () => {
-    expect(addressOf({ ...blank, years: "90", mark: "square" })).toBe("/life?mark=square");
+    expect(addressOf({ ...blank, years: "90", quote: "1" })).toBe("/life?quote=1");
   });
 
   test("every field survives a round trip", () => {
@@ -58,8 +58,6 @@ describe("the address", () => {
       tz: "Pacific/Auckland",
       w: "1000",
       h: "2000",
-      mark: "diamond",
-      now: "outline",
       ground: "010203",
       lived: "11223344",
       today: "aabbcc",

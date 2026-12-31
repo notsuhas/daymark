@@ -44,7 +44,7 @@ export function sceneOf(original: TDesign, today: TDay, quote: IQuote | undefine
 
 export function drawBands(design: TDesign, today: TDay, quote?: IQuote): IBand[] {
   const { labels, strips, pitch } = sceneOf(design, today, quote);
-  const stencils = stencilsFor(design, pitch);
+  const stencils = stencilsFor(pitch);
   const painted = new Map<string, Uint8Array>();
   const marks = strips.map(({ y, key, segments }): IBand => {
     const pixels = painted.get(key) ?? paintStrip(design.w, segments, stencils);

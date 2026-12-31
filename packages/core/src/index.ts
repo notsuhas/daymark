@@ -9,7 +9,6 @@ export {
   parseDesign,
   type TDesign,
   type TDesignInput,
-  type TMark,
   type TParsedDesign,
 } from "./calendar/design";
 export { DEVICES, type IDevice } from "./devices/devices";

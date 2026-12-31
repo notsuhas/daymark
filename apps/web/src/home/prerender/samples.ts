@@ -11,7 +11,7 @@ type TTheme = (typeof THEMES)[number]["id"];
 
 function sample(theme: TTheme, choices: Record<string, string>): TDesign {
   const colors = THEMES.find(({ id }) => id === theme);
-  const parsed = parseDesign({ ...colors, mark: "dot", ...choices, ...SCREEN });
+  const parsed = parseDesign({ ...colors, ...choices, ...SCREEN });
 
   if (!parsed.ok) throw new Error(`The ${theme} sample is wrong: ${parsed.message}`);
 

@@ -37,21 +37,14 @@ test("a theme sets every color", async ({ page }) => {
   await setup.expectPng(1206, 2622);
 });
 
-test("marks, outline, count and daily line change the link", async ({ page }) => {
+test("the count and the daily line change the link", async ({ page }) => {
   const setup = new Setup(page);
 
   await setup.open("/year");
-  await setup.expectLink({ mark: "dot", now: "filled", label: "1", quote: "0" });
-
-  for (const mark of ["square", "stroke", "diamond"] as const) {
-    await setup.choose(LOOK.mark, LOOK.marks[mark]);
-    await setup.expectLink({ mark });
-  }
-
-  await setup.choose(LOOK.now, LOOK.nows.outline);
+  await setup.expectLink({ label: "1", quote: "0" });
   await page.getByRole("switch", { name: LOOK.label }).click();
   await page.getByRole("switch", { name: LOOK.quote }).click();
-  await setup.expectLink({ mark: "diamond", now: "outline", label: "0", quote: "1" });
+  await setup.expectLink({ label: "0", quote: "1" });
   await setup.expectPng(1206, 2622);
 });
 

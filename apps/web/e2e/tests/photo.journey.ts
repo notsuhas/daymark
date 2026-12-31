@@ -54,7 +54,7 @@ test("a photo becomes a wallpaper that can be deleted", async ({ page }) => {
 
   const link = await setup.link.inputValue();
 
-  await setup.choose(LOOK.mark, LOOK.marks.square);
+  await page.getByRole("switch", { name: LOOK.quote }).click();
   await expect(page.getByText(LINK.stale)).toBeVisible();
 
   await page.getByRole("button", { name: LINK.remove }).click();
@@ -62,7 +62,7 @@ test("a photo becomes a wallpaper that can be deleted", async ({ page }) => {
   expect((await page.request.get(link)).status()).toBe(404);
 
   await page.getByRole("button", { name: PHOTO.plain }).click();
-  await setup.expectLink({ cal: "year", mark: "square" });
+  await setup.expectLink({ cal: "year", quote: "1" });
 });
 
 test("a file that isn't a photo is explained", async ({ page }) => {

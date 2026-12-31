@@ -73,17 +73,16 @@ const GOAL_DATES = [
 
 test.each([
   ["cal=year&quote=1", YEAR_DATES],
-  ["cal=year&group=months&mark=dot&now=outline", YEAR_DATES],
-  ["cal=year&group=months&mark=diamond&quote=1", YEAR_DATES],
-  ["cal=year&group=quarters&mark=square&today=ffc53d80", YEAR_DATES],
+  ["cal=year&group=months&today=ffc53d80", YEAR_DATES],
+  ["cal=year&group=quarters&quote=1", YEAR_DATES],
   ["cal=year&group=quarters&size=40&ahead=ffffff40", YEAR_DATES],
   ["cal=life&born=2000-02-29&quote=1&ink=ff000080", LIFE_DATES],
-  ["cal=life&born=2000-02-29&size=140&now=outline", LIFE_DATES],
+  ["cal=life&born=2000-02-29&size=140&today=ffc53d80", LIFE_DATES],
   [
-    "cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&quote=1&now=outline&size=140&dx=60",
+    "cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&quote=1&today=ffc53d80&size=140&dx=60",
     GOAL_DATES,
   ],
-  ["cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&mark=dot&label=0", GOAL_DATES],
+  ["cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&label=0", GOAL_DATES],
 ])("a black photo looks like the flat wallpaper every day: %s", (query, dates) => {
   const wanted = design(`${query}&ground=000000`);
   const pack = packOf(wanted);

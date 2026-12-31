@@ -165,10 +165,10 @@ export function inkOf(line: ITextLine): ITextLine {
 }
 
 /** Whether something of the photo, or of the mark that was there, shows through today's mark. */
-function keepsBare({ now, today }: TDesign, { pitch }: ILayout): boolean {
+function keepsBare({ today }: TDesign, { pitch }: ILayout): boolean {
   const isClear = today.length === 8 && !today.endsWith("ff");
 
-  return now === "outline" || isClear || !isFiltered(pitch);
+  return isClear || !isFiltered(pitch);
 }
 
 export function isFiltered(height: number): boolean {

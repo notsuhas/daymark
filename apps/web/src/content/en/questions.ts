@@ -1,7 +1,7 @@
 export const QUESTIONS: readonly { title: string; body: string }[] = [
   {
     title: "What is a life calendar?",
-    body: "It's your whole life drawn as a grid, with one mark for each week. The weeks behind you are filled in, and the rest are still open. A 90-year life comes to 4,680 marks.",
+    body: "It's your whole life drawn as a grid, with one dot for each week. The weeks behind you are filled in, and the rest are still open. A 90-year life comes to 4,680 dots.",
   },
   {
     title: "Whose idea was it?",
@@ -17,7 +17,7 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Will it fit around my clock and widgets?",
-    body: "Yes. Choose your clock size and where your widgets sit, and the marks move out of the way. You can also drag them anywhere.",
+    body: "Yes. Choose your clock size and where your widgets sit, and the dots move out of the way. You can also drag them anywhere.",
   },
   {
     title: "Can I use my own photo?",

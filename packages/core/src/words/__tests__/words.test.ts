@@ -36,6 +36,6 @@ describe.each(LANGUAGES)("the words in %s", (language) => {
     });
     expect(read(`${base}&title=語`)).toMatchObject({ message: problems.titleLetters });
     expect(read(`${base}&title=Run&w=10`)).toMatchObject({ message: problems.size });
-    expect(read(`${base}&title=Run&mark=star`)).toMatchObject({ message: problems.link });
+    expect(read(`${base}&title=Run&clock=huge`)).toMatchObject({ message: problems.link });
   });
 });

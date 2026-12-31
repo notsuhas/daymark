@@ -7,7 +7,6 @@ import { themeOf } from "../../design/theme";
 import type { TChange } from "../../design/use-draft";
 import { colorsFrom } from "../../photo/photo-colors";
 import type { IPhoto } from "../../photo/photo";
-import { Choice } from "../../ui/fields/choice";
 import { Toggle } from "../../ui/fields/toggle";
 import { ColorFields } from "./color-fields";
 
@@ -58,26 +57,6 @@ export function LookFields(props: ILookFields) {
         {isEditing && <ColorFields draft={draft} onChange={onChange} />}
       </fieldset>
 
-      <Choice
-        isWide
-        label={LOOK.mark}
-        value={draft.mark}
-        options={(["dot", "square", "stroke", "diamond"] as const).map((value) => ({
-          value,
-          label: LOOK.marks[value],
-        }))}
-        onChange={(mark) => onChange({ mark })}
-      />
-      <Choice
-        isWide
-        label={LOOK.now}
-        value={draft.now}
-        options={(["filled", "outline"] as const).map((value) => ({
-          value,
-          label: LOOK.nows[value],
-        }))}
-        onChange={(now) => onChange({ now })}
-      />
       <div className="toggles">
         <Toggle
           label={LOOK.label}

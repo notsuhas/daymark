@@ -7,13 +7,13 @@ import { day, decodePng, deflate, design, tools, unfilterRows } from "../../test
 
 const DESIGNS = [
   "cal=life&born=1996-03-14",
-  "cal=life&born=1996-03-14&years=100&mark=dot",
+  "cal=life&born=1996-03-14&years=100",
   "cal=year",
-  "cal=year&group=months&mark=square",
-  "cal=year&group=quarters&mark=diamond",
+  "cal=year&group=months",
+  "cal=year&group=quarters",
   "cal=goal&title=Lisbon half marathon&from=2026-11-01&to=2027-03-14",
   "cal=life&born=1996-03-14&quote=1&dx=-60&dy=60&size=140",
-  "cal=year&group=months&quote=1&dx=40&dy=-50&size=40&now=outline&ahead=ffffff40",
+  "cal=year&group=months&quote=1&dx=40&dy=-50&size=40&ahead=ffffff40",
   "cal=goal&title=Tomorrow&from=2026-12-31&to=2027-01-01&label=0",
   "cal=goal&title=WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW&from=2023-01-01&to=2027-01-01",
 ];
@@ -82,12 +82,6 @@ describe("photo wallpapers", () => {
     ["cal=year&group=quarters", "2027-04-01", { lived: 90, today: 1, ahead: 274 }],
   ])("%s on %s", (query, today, expected) => {
     expect(tally(markedCells(query, today))).toEqual(expected);
-  });
-
-  test("an outlined today shows the photo through its middle", () => {
-    const colors = tally(markedCells("cal=year&mark=square&now=outline", "2026-07-01"));
-
-    expect(colors).toEqual({ lived: 181, today: 0, ahead: 183 });
   });
 
   test("damaged packs are refused", () => {

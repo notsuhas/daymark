@@ -49,7 +49,7 @@ function versionsOf(bare: Uint8Array, look: ILook, { kind, strip }: IBand): Uint
 
   if (!strip) return [bare];
 
-  const { normal } = stencilsFor(design, layout.pitch);
+  const { normal } = stencilsFor(layout.pitch);
   const withMarks = ({ runs }: IStrip, livedRuns: number) => {
     const bytes = bare.slice();
 

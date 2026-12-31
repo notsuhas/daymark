@@ -17,17 +17,17 @@ export const HERO = {
 export const CALENDARS: Record<TCalendar, { name: string; detail: string; title: string }> = {
   life: {
     name: "Life calendar",
-    detail: "One mark for each week, up to age 90",
+    detail: "One dot for each week, up to age 90",
     title: "Life calendar wallpaper | Daymark",
   },
   year: {
     name: "Year calendar",
-    detail: "One mark for each day of the year",
+    detail: "One dot for each day of the year",
     title: "Year calendar wallpaper | Daymark",
   },
   goal: {
     name: "Goal calendar",
-    detail: "One mark for each day until a date",
+    detail: "One dot for each day until a date",
     title: "Goal calendar wallpaper | Daymark",
   },
 };
@@ -53,7 +53,7 @@ export const HOW = {
     },
     {
       title: "Leave it running",
-      detail: "Each day your phone downloads a new wallpaper, with the marks moved along.",
+      detail: "Each day your phone downloads a new wallpaper, with the dots moved along.",
     },
   ],
 } as const;
@@ -109,15 +109,11 @@ export const LOOK = {
   },
   own: "Custom",
   fromPhoto: "From photo",
-  mark: "Marks",
-  marks: { dot: "Dot", square: "Square", stroke: "Line", diamond: "Diamond" },
-  now: "Today",
-  nows: { filled: "Filled", outline: "Outlined" },
   colors: { ground: "Background", lived: "Past", today: "Today", ahead: "Ahead", ink: "Text" },
   label: "Progress text",
-  labelHint: "A small count under the marks.",
+  labelHint: "A small count under the dots.",
   quote: "Daily quote",
-  quoteHint: "A short quote under the marks, different every day.",
+  quoteHint: "A short quote under the dots, different every day.",
   quoteHidden: "There's no room for it with this clock and these widgets.",
 } as const;
 
@@ -127,9 +123,9 @@ export const LOCK = {
   stretch: "Clock height",
   widgets: "Widgets",
   places: { none: "None", top: "Under clock", bottom: "At bottom" },
-  hint: "Match your lock screen, and the marks move out of the way.",
+  hint: "Match your lock screen, and the dots move out of the way.",
   smallHint: "The small clock needs iOS 27.",
-  androidHint: "Android lock screens vary, so drag the marks to fit around your clock.",
+  androidHint: "Android lock screens vary, so drag the dots to fit around your clock.",
 } as const;
 
 export const PHOTO = {
@@ -147,13 +143,13 @@ export const PREVIEW = {
   title: "Preview",
   label: "Preview of today's wallpaper",
   moveLabel: "What dragging moves",
-  moveMarks: "Move marks",
+  moveMarks: "Move dots",
   movePhoto: "Move photo",
-  hintMarks: "Drag the marks to move them, or a corner to resize.",
+  hintMarks: "Drag the dots to move them, or a corner to resize.",
   hintPhoto: "Drag the photo to move it.",
-  grid: "Position of the marks. Use the arrow keys to move them, and plus or minus to resize.",
+  grid: "Position of the dots. Use the arrow keys to move them, and plus or minus to resize.",
   photo: "Photo position. Use the arrow keys to move it.",
-  corner: "Resize the marks",
+  corner: "Resize the dots",
   reset: "Reset",
 } as const;
 

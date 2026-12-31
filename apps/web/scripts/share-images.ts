@@ -20,7 +20,7 @@ const HEIGHT = 630;
 const ICON = 180;
 
 /** A fixed day, so running this again gives the same picture. */
-const WALLPAPER = "cal=year&w=1206&h=2622&mark=dot";
+const WALLPAPER = "cal=year&w=1206&h=2622";
 const DAY = "2026-06-15";
 
 /** The site's background and text colors from tokens.css. */

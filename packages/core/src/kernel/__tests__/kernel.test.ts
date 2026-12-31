@@ -15,9 +15,9 @@ const CALENDARS = [
 ];
 const LOOKS = [
   "quote=1",
-  "mark=dot&now=outline&size=140&dx=60&dy=60&quote=1&ink=ff000080",
-  "mark=square&now=outline&size=61&dx=-60&dy=-60",
-  "mark=diamond&size=40",
+  "size=140&dx=60&dy=60&quote=1&ink=ff000080",
+  "size=61&dx=-60&dy=-60",
+  "size=40",
 ];
 const SIZES = ["w=320&h=568", "w=1081&h=2401", "w=2200&h=2860", "w=2200&h=3600"];
 

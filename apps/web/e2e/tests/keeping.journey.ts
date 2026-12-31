@@ -7,9 +7,9 @@ test("a refresh keeps the design", async ({ page }) => {
 
   await setup.open("/goal");
   await setup.field(FORM.goal).fill("Ship it");
-  await setup.choose(LOOK.mark, LOOK.marks.diamond);
-  await setup.expectLink({ title: "Ship it", mark: "diamond" });
-  await expect(page).toHaveURL(/\/goal\?.*mark=diamond/);
+  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.expectLink({ title: "Ship it", quote: "1" });
+  await expect(page).toHaveURL(/\/goal\?.*quote=1/);
 
   const before = await setup.query();
 
@@ -53,13 +53,13 @@ test("closing and opening another calendar keeps the look", async ({ page }) => 
   const setup = new Setup(page);
 
   await setup.open("/year");
-  await setup.choose(LOOK.mark, LOOK.marks.square);
+  await page.getByRole("switch", { name: LOOK.quote }).click();
   await page.keyboard.press("Escape");
   await setup.expectClosed();
   await page.getByRole("button", { name: `${SHOWCASE.open}: ${CALENDARS.goal.name}` }).click();
   await setup.expectOpen("goal");
   await setup.field(FORM.goal).fill("Ship it");
-  await setup.expectLink({ cal: "goal", mark: "square" });
+  await setup.expectLink({ cal: "goal", quote: "1" });
 });
 
 test("the copy button puts the link on the clipboard", async ({ page, context }) => {

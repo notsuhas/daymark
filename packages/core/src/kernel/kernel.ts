@@ -7,7 +7,7 @@ import { paletteOf } from "../png/flat";
 import { storeRows } from "../png/stored";
 import type { IQuote } from "../text/quotes";
 import { startKernel } from "./memory";
-import { MARK, SceneWriter } from "./scene";
+import { SceneWriter } from "./scene";
 
 /** Where `look` holds the checksum of the rows, which every change updates. */
 const ADLER = 2;
@@ -128,13 +128,7 @@ function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number)
       header.setUint32(0, size);
       header.setUint32(4, CHUNK.idat);
       look[ADLER] = adler;
-      setLook(
-        { w: design.w, height: pitch },
-        design.today,
-        MARK[design.mark],
-        design.now === "outline" ? 1 : 0,
-        x,
-      );
+      setLook({ w: design.w, height: pitch }, design.today, x);
 
       for (const { from, left, right } of copies) {
         other.set(from);

@@ -15,11 +15,9 @@ pub fn draw(
 ) -> u32 {
     let width = scene[0].to_u64()
     let pitch = scene[2].to_u64()
-    let mark = scene[3].to_u64()
-    let is_outline = scene[4] > 0.0
     assert pitch <= MAX_PITCH
-    stencil(mark, false, is_outline, pitch, mut edges, mut levels[0..STENCIL_BYTES])
-    stencil(mark, true, is_outline, pitch, mut edges, mut levels[STENCIL_BYTES..STENCIL_BYTES * 2])
+    stencil(false, pitch, mut edges, mut levels[0..STENCIL_BYTES])
+    stencil(true, pitch, mut edges, mut levels[STENCIL_BYTES..STENCIL_BYTES * 2])
 
     put_all(mut out, 0, b"\x89PNG\r\n\x1a\n")
     put_u32_be(mut out, 16, width)
@@ -33,8 +31,8 @@ pub fn draw(
 
     let a: u64 = 1
     let b: u64 = 0
-    let next: u64 = 6
-    for band: u64 in 0..scene[5].to_u64() {
+    let next: u64 = 4
+    for band: u64 in 0..scene[3].to_u64() {
         let start = at
         let kind = scene[next].to_u64()
         let sums = NONE
