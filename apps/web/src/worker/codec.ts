@@ -1,4 +1,4 @@
-import { constants, crc32, deflateRawSync, inflateRawSync } from "node:zlib";
+import { constants, crc32, deflateRawSync, deflateSync, inflateRawSync } from "node:zlib";
 
 const COMPRESSION_LEVEL = 4;
 // workerd allocates the final zlib output chunk before it checks the exact length.
@@ -13,6 +13,12 @@ export const photoCodec = {
   deflate: (raw: Uint8Array) =>
     deflateRawSync(raw, { level: 0, finishFlush: constants.Z_FULL_FLUSH }),
   crc: (bytes: Uint8Array) => crc32(bytes, IDAT),
+  /** A zlib stream ends with this checksum, and storing the bytes is little more than a copy. */
+  adler: (bytes: Uint8Array) => {
+    const stream = deflateSync(bytes, { level: 0 });
+
+    return stream.readUInt32BE(stream.length - 4);
+  },
   inflate: (bytes: Uint8Array, length: number) => {
     const raw = inflateRawSync(bytes, {
       finishFlush: constants.Z_SYNC_FLUSH,

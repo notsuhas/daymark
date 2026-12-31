@@ -27,7 +27,9 @@ export function App() {
           draft={draft}
           today={today}
           onChange={(next) => {
-            if (next.phone && next.phone !== CUSTOM_PHONE) setChosenPlatform(undefined);
+            const phone = typeof next === "function" ? undefined : next.phone;
+
+            if (phone && phone !== CUSTOM_PHONE) setChosenPlatform(undefined);
 
             change(next);
           }}

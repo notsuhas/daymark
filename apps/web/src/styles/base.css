@@ -39,6 +39,11 @@ figure {
   border: 0;
 }
 
+/* Fieldsets otherwise refuse to get narrower than what's in them. */
+fieldset {
+  min-width: 0;
+}
+
 ol,
 ul {
   list-style: none;

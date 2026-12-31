@@ -87,6 +87,12 @@ legend,
     color 180ms ease;
 }
 
+@media (max-width: 23.99rem) {
+  .choice-option {
+    padding-inline: 0.55rem;
+  }
+}
+
 .choice-option input {
   position: absolute;
   inset: 0;

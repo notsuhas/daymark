@@ -60,15 +60,26 @@ export function GridHandle(props: IGridHandle) {
     },
   );
 
+  // The preview runs a moment behind, so quick presses build on the draft instead.
+  const nudge = (x: number, y: number) =>
+    onChange((draft) => ({
+      dx: within((Number(draft.dx) || 0) + x, -LIMIT, LIMIT),
+      dy: within((Number(draft.dy) || 0) + y, -LIMIT, LIMIT),
+    }));
+  const grow = (by: number) =>
+    onChange((draft) => ({
+      size: within((Number(draft.size) || size) + by, SIZE.min, SIZE.max),
+    }));
+
   const onKeyDown = (event: KeyboardEvent) => {
     const actions: Record<string, () => void> = {
-      ArrowLeft: () => move(dx - 1, dy),
-      ArrowRight: () => move(dx + 1, dy),
-      ArrowUp: () => move(dx, dy - 1),
-      ArrowDown: () => move(dx, dy + 1),
-      "+": () => resize(size + SIZE.step),
-      "=": () => resize(size + SIZE.step),
-      "-": () => resize(size - SIZE.step),
+      ArrowLeft: () => nudge(-1, 0),
+      ArrowRight: () => nudge(1, 0),
+      ArrowUp: () => nudge(0, -1),
+      ArrowDown: () => nudge(0, 1),
+      "+": () => grow(SIZE.step),
+      "=": () => grow(SIZE.step),
+      "-": () => grow(-SIZE.step),
     };
     const action = actions[event.key];
 
