@@ -48,6 +48,11 @@ const look = {
   dx: z.coerce.number().min(-60).max(60).default(0),
   dy: z.coerce.number().min(-60).max(60).default(0),
   size: z.coerce.number().min(40).max(140).default(100),
+  /** How the phone's own clock and widgets are set up, so the grid can stay clear of them. */
+  clock: z.enum(["small", "regular", "tall"]).default("regular"),
+  /** How far a tall clock is pulled down, from 0 (regular) to 100 (as far as it goes). */
+  stretch: z.coerce.number().min(0).max(100).default(100),
+  widgets: z.enum(["none", "top", "bottom"]).default("none"),
 };
 
 const designSchema = z
