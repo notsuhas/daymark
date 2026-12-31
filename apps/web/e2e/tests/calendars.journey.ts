@@ -1,5 +1,4 @@
-import { DATE } from "../../src/content/controls";
-import { FORM, LINK } from "../../src/content/strings";
+import { DATE, FORM, LINK } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 

@@ -1,4 +1,4 @@
-import { SITE } from "../content/strings";
+import { REPO, SITE } from "../content";
 import { GitHubIcon } from "../ui/icons";
 
 export function Header() {
@@ -12,7 +12,7 @@ export function Header() {
         </svg>
         {SITE.name}
       </a>
-      <a className="source-link" href={SITE.repo}>
+      <a className="source-link" href={REPO}>
         <GitHubIcon />
         {SITE.code}
       </a>

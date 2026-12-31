@@ -1,6 +1,6 @@
 import { MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
 
-import { FORM } from "../../content/strings";
+import { FORM } from "../../content";
 import { isCustom, phoneFields, type IDraft } from "../../design/draft";
 import type { TChange } from "../../design/use-draft";
 import { Choice } from "../../ui/fields/choice";

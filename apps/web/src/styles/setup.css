@@ -193,7 +193,7 @@ legend {
 
 @media (min-width: 52rem) {
   .part-design .part-body {
-    margin-left: 2.9rem;
+    margin-inline-start: 2.9rem;
   }
 
   .setup-guide {
@@ -242,14 +242,14 @@ legend {
 
 .guide-box li {
   position: relative;
-  padding-left: 1.6rem;
+  padding-inline-start: 1.6rem;
   counter-increment: guide;
 }
 
 .guide-box li::before {
   content: counter(guide) ".";
   position: absolute;
-  left: 0;
+  inset-inline-start: 0;
   font-variant-numeric: tabular-nums;
 }
 

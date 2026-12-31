@@ -1,8 +1,7 @@
 import type { TDay } from "@daymark/core";
 import { useState } from "react";
 
-import { GUIDES } from "../content/setup";
-import { CALENDARS, PANEL, type TPlatform } from "../content/strings";
+import { CALENDARS, GUIDES, PANEL, type TPlatform } from "../content";
 import { designOf, phoneFields, platformOf, type IDraft } from "../design/draft";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";

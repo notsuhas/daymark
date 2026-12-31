@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import { expect, type Locator, type Page } from "@playwright/test";
 
-import { CALENDARS, LINK, PANEL, PREVIEW, type TCalendar } from "../../src/content/strings";
+import { CALENDARS, LINK, PANEL, PREVIEW, type TCalendar } from "../../src/content";
 
 type TQuery = Record<string, string>;
 type TPlatform = keyof typeof PANEL.platforms;

@@ -1,4 +1,4 @@
-import { PANEL } from "./content/strings";
+import { PANEL } from "./content";
 import { useDraft } from "./design/use-draft";
 import { useToday } from "./design/use-today";
 import { Home } from "./home/home";

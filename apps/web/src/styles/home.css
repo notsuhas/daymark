@@ -172,7 +172,7 @@ main > section {
 
 .how h3::before {
   content: counter(step) ".";
-  margin-right: 0.4em;
+  margin-inline-end: 0.4em;
   color: var(--accent);
 }
 

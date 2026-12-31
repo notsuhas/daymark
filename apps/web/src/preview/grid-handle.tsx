@@ -1,7 +1,7 @@
 import { activeDesign, layoutOf, type TDay, type TDesign } from "@daymark/core";
 import type { KeyboardEvent } from "react";
 
-import { PREVIEW } from "../content/strings";
+import { PREVIEW } from "../content";
 import type { TChange } from "../design/use-draft";
 import { useDrag } from "./use-drag";
 

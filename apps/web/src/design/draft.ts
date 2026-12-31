@@ -9,7 +9,7 @@ import {
   type TParsedDesign,
 } from "@daymark/core";
 
-import { DATE } from "../content/controls";
+import { DATE, LANGUAGE } from "../content";
 
 /** Everything the form holds. Kept as text, like the link it becomes. */
 export interface IDraft {
@@ -167,7 +167,7 @@ export function addressOf(draft: IDraft): string {
 export function designOf(draft: IDraft): TParsedDesign {
   // Dates are text like 1998-04-12, so they compare in order.
   if (draft.cal === "life" && draft.born > formatDay(todayIn(draft.tz)))
-    return { ok: false, field: "born", message: DATE.tooLate("today") };
+    return { ok: false, field: "born", message: DATE.futureBirthday };
 
   return parseFields(new Map(Object.entries(draft)));
 }
@@ -175,7 +175,11 @@ export function designOf(draft: IDraft): TParsedDesign {
 function parseFields(fields: ReadonlyMap<string, string>): TParsedDesign {
   const isFollowing = fields.get("tz") === FOLLOW_PHONE;
 
-  return parseDesign({ ...Object.fromEntries(fields), ...(isFollowing ? { tz: undefined } : {}) });
+  return parseDesign({
+    ...Object.fromEntries(fields),
+    lang: LANGUAGE,
+    ...(isFollowing ? { tz: undefined } : {}),
+  });
 }
 
 /** Swaps each unusable field for a sample, so the preview always has something to show. */

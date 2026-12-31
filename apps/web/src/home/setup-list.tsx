@@ -1,5 +1,4 @@
-import { GUIDES } from "../content/setup";
-import { SETUP } from "../content/strings";
+import { GUIDES, SETUP } from "../content";
 import { GuideParts } from "../setup/guide-parts";
 import { Accordion } from "../ui/accordion";
 

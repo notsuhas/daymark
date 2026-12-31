@@ -1,13 +1,9 @@
-import type { TDesign } from "@daymark/core";
-
-export type TCalendar = TDesign["cal"];
-export type TPlatform = "iphone" | "android";
+import type { TCalendar } from "../types";
 
 export const SITE = {
   name: "Daymark",
   footer: "Free and open source, with no account and no ads.",
   code: "Source code",
-  repo: "https://github.com/notsuhas/daymark",
 } as const;
 
 export const HERO = {
@@ -103,6 +99,14 @@ export const ZONE = {
 
 export const LOOK = {
   theme: "Colors",
+  themes: {
+    harbor: "Harbor",
+    kelp: "Kelp",
+    plum: "Plum",
+    brick: "Brick",
+    chart: "Sea chart",
+    carbon: "Carbon",
+  },
   own: "Custom",
   fromPhoto: "From photo",
   mark: "Marks",
@@ -167,6 +171,8 @@ export const LINK = {
   removed: "Wallpaper deleted. Its link no longer works.",
   stale: "You've changed the design since making this link. Create a new one to use it.",
   failed: "The upload didn't go through. Check your connection and try again.",
+  busy: "Too many uploads. Wait a minute and try again.",
+  large: "This photo is too detailed. Blur it a little.",
   blocked: "The link couldn't be copied. Select it and copy it by hand.",
 } as const;
 

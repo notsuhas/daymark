@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import type { Page } from "@playwright/test";
 
-import { LINK, LOOK, PHOTO, PREVIEW } from "../../src/content/strings";
+import { LINK, LOOK, PHOTO, PREVIEW } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 

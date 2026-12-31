@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test";
 
-import { LOCK, PREVIEW } from "../../src/content/strings";
+import { LOCK, PREVIEW } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { expectSameMarks } from "../support/marks";
 import { Setup } from "../support/setup";

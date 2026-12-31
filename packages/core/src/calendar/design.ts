@@ -3,6 +3,7 @@ import { z } from "zod";
 import { isTimeZone, parseDay } from "./dates";
 import { GLYPHS } from "../text/glyphs.gen";
 import { THEMES } from "../colors/themes";
+import { LANGUAGES, WORDS, type IWords, type TLanguage } from "../words/words";
 
 // Zod otherwise tries to compile validators with eval, which the site's security policy blocks.
 z.config({ jitless: true });
@@ -11,32 +12,40 @@ export const MAX_TITLE_LENGTH = 32;
 export const MAX_GOAL_DAYS = 1500;
 const DEFAULT = THEMES[0];
 
+type TProblem = keyof IWords["problems"];
+
+/** The schema names each problem, and parseDesign says it in the link's language. */
+const because = (problem: TProblem): string => problem;
+
 const color = z
   .string()
-  .regex(/^([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, "Colors are hex digits, like ffc53d")
+  .regex(/^([0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/, because("color"))
   .transform((value) => value.toLowerCase());
-const date = z
-  .string()
-  .refine((value) => parseDay(value) !== undefined, "Dates look like 1996-03-14");
+const date = z.string().refine((value) => parseDay(value) !== undefined, because("date"));
 const title = z
   .string()
   .trim()
-  .min(1, "Give the goal a name")
-  .max(MAX_TITLE_LENGTH, `Goal names can be up to ${MAX_TITLE_LENGTH} characters`)
-  .refine(
-    (value) => Array.from(value).every((char) => char in GLYPHS),
-    "Goal names can use Latin letters, numbers and punctuation",
-  );
+  .min(1, because("noTitle"))
+  .max(MAX_TITLE_LENGTH, because("longTitle"))
+  .refine((value) => Array.from(value).every((char) => char in GLYPHS), because("titleLetters"));
+
+const size = (min: number, max: number) =>
+  z.coerce
+    .number(because("size"))
+    .int(because("size"))
+    .min(min, because("size"))
+    .max(max, because("size"));
 
 const look = {
-  w: z.coerce.number().int().min(320).max(2200),
-  h: z.coerce.number().int().min(568).max(3600),
-  tz: z.string().max(64).refine(isTimeZone, "Unknown time zone").optional(),
+  lang: z.enum(LANGUAGES).default("en"),
+  w: size(320, 2200),
+  h: size(568, 3600),
+  tz: z.string().max(64).refine(isTimeZone, because("zone")).optional(),
   mark: z.enum(["stroke", "square", "diamond", "dot"]).default("stroke"),
   now: z.enum(["filled", "outline"]).default("filled"),
   ground: z
     .string()
-    .regex(/^[0-9a-fA-F]{6}$/, "Colors are hex digits, like 0a1420")
+    .regex(/^[0-9a-fA-F]{6}$/, because("color"))
     .default(DEFAULT.ground),
   lived: color.default(DEFAULT.lived),
   today: color.default(DEFAULT.today),
@@ -72,7 +81,7 @@ const designSchema = z
   ])
   .superRefine((design, context) => {
     if (design.h < design.w * 1.3) {
-      context.addIssue({ code: "custom", path: ["h"], message: "Wallpapers are portrait" });
+      context.addIssue({ code: "custom", path: ["h"], message: because("portrait") });
     }
 
     if (design.cal !== "goal") return;
@@ -83,7 +92,7 @@ const designSchema = z
       context.addIssue({
         code: "custom",
         path: ["to"],
-        message: "The deadline has to be after the start date",
+        message: because("order"),
       });
     }
 
@@ -91,7 +100,7 @@ const designSchema = z
       context.addIssue({
         code: "custom",
         path: ["to"],
-        message: `Goals can be up to ${MAX_GOAL_DAYS} days long`,
+        message: because("longGoal"),
       });
     }
   });
@@ -114,8 +123,23 @@ export function parseDesign(input: unknown): TParsedDesign {
   return {
     ok: false,
     field: String(issue?.path[0] ?? "cal"),
-    message: issue?.message ?? "This link is incomplete",
+    message: explain(issue?.message, languageOf(input)),
   };
+}
+
+function languageOf(input: unknown): TLanguage {
+  const isObject = typeof input === "object" && input !== null && "lang" in input;
+
+  return LANGUAGES.find((language) => isObject && input.lang === language) ?? "en";
+}
+
+function explain(problem: string | undefined, language: TLanguage): string {
+  const { longTitle, longGoal, ...problems } = WORDS[language].problems;
+
+  if (problem === because("longTitle")) return longTitle(MAX_TITLE_LENGTH);
+  if (problem === because("longGoal")) return longGoal(MAX_GOAL_DAYS);
+
+  return new Map(Object.entries(problems)).get(problem ?? "") ?? problems.link;
 }
 
 export function designFromQuery(query: URLSearchParams): TParsedDesign {

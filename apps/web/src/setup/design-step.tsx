@@ -1,7 +1,7 @@
 import type { TDay } from "@daymark/core";
 import { useDeferredValue, useMemo } from "react";
 
-import { PANEL } from "../content/strings";
+import { PANEL } from "../content";
 import { designOf, platformOf, previewOf, type IDraft } from "../design/draft";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
@@ -28,7 +28,7 @@ export function DesignStep(props: IDesignStep) {
   return (
     <section className="part part-design">
       <h3>
-        <span className="part-number">1</span>
+        <span className="part-number">{1}</span>
         {PANEL.design}
       </h3>
       <div className="part-body fields">

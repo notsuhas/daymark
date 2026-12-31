@@ -81,13 +81,13 @@ function Weather() {
       <path {...line} d={arc(-0.375, 0.375)} opacity={0.35} />
       <path {...line} d={arc(-0.375, 0.12)} />
       <text {...centered} x={2} y={7} fontSize={20} fontWeight={500}>
-        21°
+        {"21°"}
       </text>
       <text {...centered} x={-8} y={26} fontSize={10}>
-        16
+        {16}
       </text>
       <text {...centered} x={8.5} y={26} fontSize={10}>
-        24
+        {24}
       </text>
     </>
   );

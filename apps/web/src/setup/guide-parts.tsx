@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { IGuidePart } from "../content/setup";
+import type { IGuidePart } from "../content";
 
 /** Shows **words** as the name of something to look for on the phone. */
 function RichText(props: { text: string }) {

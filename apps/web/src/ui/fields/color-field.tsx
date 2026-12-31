@@ -11,7 +11,7 @@ import { Input } from "@ui-sdk/react/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import { useState, type KeyboardEvent } from "react";
 
-import { COLOR } from "../../content/controls";
+import { COLOR } from "../../content";
 import { PipetteIcon } from "../icons";
 
 /** 10%, rounded up. Anything fainter disappears on a phone. */

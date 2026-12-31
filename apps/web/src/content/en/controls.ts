@@ -1,5 +1,5 @@
 export const DATE = {
-  open: (label: string) => `Choose ${label.toLowerCase()} from a calendar`,
+  open: (label: string) => `${label}, open calendar`,
   parts: { day: "dd", month: "mm", year: "yyyy" },
   year: "Year",
   month: "Month",
@@ -9,6 +9,7 @@ export const DATE = {
   next: "Next month",
   shortYear: "Enter all four digits of the year.",
   tooEarly: (day: string) => `Choose ${day} or later.`,
+  futureBirthday: "Choose today or earlier.",
   tooLate: (day: string) => `Choose ${day} or earlier.`,
 } as const;
 

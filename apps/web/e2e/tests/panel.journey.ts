@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { CALENDARS, FORM, PANEL, SHOWCASE, type TCalendar } from "../../src/content/strings";
+import { CALENDARS, FORM, PANEL, SHOWCASE, type TCalendar } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 

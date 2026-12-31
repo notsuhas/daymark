@@ -1,8 +1,13 @@
 import type { TDesign } from "@daymark/core";
 
-import { LINK } from "../content/strings";
+import { LINK } from "../content";
 import type { IBakeRequest } from "./bake.worker";
 import { renderPhoto, type IPhoto } from "./photo";
+
+const REFUSALS = new Map<number, string>([
+  [413, LINK.large],
+  [429, LINK.busy],
+]);
 
 type TUpload = { ok: true; path: string } | { ok: false; message: string };
 
@@ -12,11 +17,11 @@ export async function uploadWallpaper(photo: IPhoto, design: TDesign): Promise<T
       method: "POST",
       body: await bake(photo, design),
     });
-    const reply: { path?: string; message?: string } = await response.json();
+    const { path }: { path?: string } = await response.json();
 
-    if (response.ok && reply.path) return { ok: true, path: reply.path };
+    if (response.ok && path) return { ok: true, path };
 
-    return { ok: false, message: reply.message ?? LINK.failed };
+    return { ok: false, message: REFUSALS.get(response.status) ?? LINK.failed };
   } catch {
     return { ok: false, message: LINK.failed };
   }

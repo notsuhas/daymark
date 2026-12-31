@@ -1,7 +1,7 @@
 import { monthNames } from "@ui-sdk/react/date";
 import { useState } from "react";
 
-import { DATE } from "../../content/controls";
+import { DATE } from "../../content";
 import { ChevronIcon } from "../icons";
 import { MonthDays } from "./month-days";
 import { OptionGrid } from "./option-grid";

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-import { LINK } from "../content/strings";
+import { LINK } from "../content";
 import { Button, type TButtonSize, type TButtonVariant } from "./button";
 import { CheckIcon, CopyIcon } from "./icons";
 

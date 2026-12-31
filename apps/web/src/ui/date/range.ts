@@ -1,6 +1,6 @@
 import { addYears, formatDate, todayDate } from "@ui-sdk/react/date";
 
-import { DATE } from "../../content/controls";
+import { DATE } from "../../content";
 
 const OLDEST_AGE = 120;
 const YEARS_AROUND = 50;

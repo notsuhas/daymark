@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 
-import { PHOTO } from "../../content/strings";
+import { PHOTO } from "../../content";
 import { openPhoto, type IPhoto } from "../../photo/photo";
 import { Slider } from "../../ui/fields/slider";
 

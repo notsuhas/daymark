@@ -1,4 +1,4 @@
-import { PANEL, type TPlatform } from "../content/strings";
+import { PANEL, type TPlatform } from "../content";
 import { AndroidOutline, IphoneOutline } from "./outlines";
 
 const OUTLINES = { iphone: IphoneOutline, android: AndroidOutline };

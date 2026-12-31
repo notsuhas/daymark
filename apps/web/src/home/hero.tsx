@@ -1,6 +1,6 @@
 import type { TDay } from "@daymark/core";
 
-import { HERO } from "../content/strings";
+import { HERO } from "../content";
 import { WallpaperPhone } from "../phone/wallpaper-phone";
 import { ButtonLink } from "../ui/button";
 

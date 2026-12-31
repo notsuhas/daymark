@@ -1,6 +1,6 @@
 import { formatDay, type TDay } from "@daymark/core";
 
-import { CALENDARS, SHOWCASE, type TCalendar } from "../content/strings";
+import { CALENDARS, SHOWCASE, type TCalendar } from "../content";
 import { WallpaperPhone } from "../phone/wallpaper-phone";
 import { Button } from "../ui/button";
 

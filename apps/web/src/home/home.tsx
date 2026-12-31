@@ -1,7 +1,6 @@
 import type { TDay } from "@daymark/core";
 
-import { QUESTIONS } from "../content/questions";
-import { QUESTIONS_TITLE, SITE, type TCalendar } from "../content/strings";
+import { QUESTIONS, QUESTIONS_TITLE, REPO, SITE, type TCalendar } from "../content";
 import { Accordion } from "../ui/accordion";
 import { Calendars } from "./calendars";
 import { Header } from "./header";
@@ -33,7 +32,7 @@ export function Home(props: IHome) {
       </main>
       <footer className="footer">
         <p>
-          {SITE.footer} <a href={SITE.repo}>{SITE.code}</a>
+          {SITE.footer} <a href={REPO}>{SITE.code}</a>
         </p>
       </footer>
     </>

@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 
-import { DATE } from "../../src/content/controls";
-import { FORM, LOOK, PANEL } from "../../src/content/strings";
+import { DATE, FORM, LOOK, PANEL } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { layoutProblems } from "../support/layout";
 import { Setup } from "../support/setup";

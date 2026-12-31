@@ -22,3 +22,4 @@ export { layoutOf } from "./drawing/layout";
 export { LEVELS } from "./drawing/stencils";
 export { activeDesign, progressOf, weekOfLife } from "./calendar/progress";
 export { THEMES, type ITheme } from "./colors/themes";
+export type { TLanguage } from "./words/words";

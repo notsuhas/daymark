@@ -1,23 +1,4 @@
-import type { TPlatform } from "./strings";
-
-/** Text between double asterisks is something to look for on the phone, and is shown in bold. */
-interface IGuideStep {
-  text: string;
-  hasLink?: true;
-}
-
-export interface IGuidePart {
-  title: string;
-  steps: readonly IGuideStep[];
-  warning?: { title: string; text: string };
-  note?: string;
-}
-
-interface IGuide {
-  app: string;
-  parts: readonly IGuidePart[];
-  troubleshooting: readonly { title: string; body: string }[];
-}
+import type { IGuide, TPlatform } from "../types";
 
 export const GUIDES: Record<TPlatform, IGuide> = {
   iphone: {

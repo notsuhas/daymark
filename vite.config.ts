@@ -24,6 +24,8 @@ export default defineConfig({
       "import/no-cycle": "error",
       "import/newline-after-import": "error",
       "daymark/conventions": "error",
+      // Text belongs in the content folder, where it can be translated.
+      "react/jsx-no-literals": "error",
       "vite-plus/prefer-vite-plus-imports": "error",
     },
     overrides: [

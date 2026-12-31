@@ -1,5 +1,6 @@
 import { firstDayOfYear, parseDay, yearOf, type TDay } from "./dates";
 import type { TDesign } from "./design";
+import { WORDS, type IWords } from "../words/words";
 
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_ROW = 52;
@@ -22,9 +23,6 @@ export function activeDesign(design: TDesign, today: TDay): TDesign {
 
   return { ...look, cal: "year", group: "whole" };
 }
-
-const plural = (count: number, unit: string) =>
-  `${count.toLocaleString("en-US")} ${unit}${count === 1 ? "" : "s"}`;
 
 function span(total: number, position: number) {
   const isInside = position >= 0 && position < total;
@@ -49,6 +47,8 @@ export function weekOfLife(born: TDay, today: TDay): number {
 }
 
 export function progressOf(design: TDesign, today: TDay): IProgress {
+  const words = WORDS[design.lang];
+
   switch (design.cal) {
     case "life": {
       const total = design.years * WEEKS_PER_ROW;
@@ -56,8 +56,8 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const progress = span(total, week);
       const caption =
         progress.current === undefined
-          ? plural(progress.lived, "week")
-          : `Week ${(week + 1).toLocaleString("en-US")} of ${total.toLocaleString("en-US")}`;
+          ? words.weeks(progress.lived)
+          : words.weekOf(week + 1, total);
 
       return { ...progress, headline: undefined, caption };
     }
@@ -67,7 +67,7 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const first = firstDayOfYear(year);
       const progress = span(firstDayOfYear(year + 1) - first, today - first);
       const left = progress.total - progress.lived - 1;
-      const caption = left === 0 ? `Last day of ${year}` : `${plural(left, "day")} left in ${year}`;
+      const caption = left === 0 ? words.lastDay(year) : words.daysLeft(left, year);
 
       return { ...progress, headline: undefined, caption };
     }
@@ -77,15 +77,15 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const to = parseDay(design.to) ?? today;
       const progress = span(to - from + 1, today - from);
 
-      return { ...progress, headline: design.title, caption: goalCaption(from, to, today) };
+      return { ...progress, headline: design.title, caption: goalCaption(words, from, to, today) };
     }
   }
 }
 
-function goalCaption(from: TDay, to: TDay, today: TDay): string {
-  if (today < from) return `Starts in ${plural(from - today, "day")}`;
-  if (today === to) return "Today is the day";
-  if (today > to) return "You made it";
+function goalCaption(words: IWords, from: TDay, to: TDay, today: TDay): string {
+  if (today < from) return words.startsIn(from - today);
+  if (today === to) return words.goalToday;
+  if (today > to) return words.goalReached;
 
-  return `${plural(to - today, "day")} to go`;
+  return words.daysToGo(to - today);
 }

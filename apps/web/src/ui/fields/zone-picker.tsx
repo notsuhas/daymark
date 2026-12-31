@@ -1,5 +1,4 @@
-import { SEARCH } from "../../content/controls";
-import { ZONE } from "../../content/strings";
+import { SEARCH, ZONE } from "../../content";
 import { FOLLOW_PHONE, TIME_ZONE } from "../../design/draft";
 import { SearchPicker, type ISearchItem } from "../search-picker";
 

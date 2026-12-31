@@ -12,7 +12,7 @@ import {
 } from "@ui-sdk/react/calendar";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { DATE } from "../../content/controls";
+import { DATE } from "../../content";
 import { BackIcon, ForwardIcon } from "../icons";
 import { LOCALE, type IDateRange } from "./range";
 

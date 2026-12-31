@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { constants, deflateRawSync } from "node:zlib";
 
-import { HERO, SITE } from "../src/content/strings";
+import { HERO, SITE } from "../src/content";
 
 const CHROME =
   process.env["CHROME"] ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";

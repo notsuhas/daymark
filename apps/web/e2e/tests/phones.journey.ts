@@ -1,4 +1,4 @@
-import { FORM, LOCK, ZONE } from "../../src/content/strings";
+import { FORM, LOCK, ZONE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 

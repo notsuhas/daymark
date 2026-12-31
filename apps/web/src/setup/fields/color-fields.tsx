@@ -1,4 +1,4 @@
-import { LOOK } from "../../content/strings";
+import { LOOK } from "../../content";
 import type { IDraft } from "../../design/draft";
 import type { TChange } from "../../design/use-draft";
 import { ColorField } from "../../ui/fields/color-field";

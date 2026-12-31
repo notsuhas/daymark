@@ -1,4 +1,4 @@
-import { CALENDARS, FORM, LINK, LOOK, SHOWCASE } from "../../src/content/strings";
+import { CALENDARS, FORM, LINK, LOOK, SHOWCASE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 

@@ -22,7 +22,7 @@ The owner is the only user. Until the owner says otherwise, don't write or keep 
 - `apps/web/src/home` is the front page. `apps/web/src/setup` is the panel where a wallpaper is made.
 - `apps/web/src/ui` holds the controls. They are built on UI SDK, so don't add native date, color, range or select inputs. Read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt` before using it, and search `core.md` and `rendering.md` next to it before building a new control.
 - `apps/web/src/styles/tokens.css` is the site's one theme. It never changes with the wallpaper.
-- `apps/web/src/content` holds all user-facing text. Don't write copy inside components.
+- `apps/web/src/content` holds the site's text and `packages/core/src/words` holds the wallpaper's. Lint rejects text written in components. Everything has to stay ready for translation, so read [docs/languages.md](docs/languages.md) before you add text.
 - `packages/core/kernel` is written in Blood. Use the `blood` skill in `.agents/skills/blood` before you change it.
 - Group files by domain, with at most 8 files in a folder and 250 lines in a file.
 

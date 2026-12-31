@@ -1,8 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { THEMES } from "../../../../packages/core/src/colors/themes";
-import { COLOR } from "../../src/content/controls";
-import { LOOK } from "../../src/content/strings";
+import { COLOR, LOOK } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -26,8 +25,8 @@ async function openColor(page: Page, name: string) {
 
 test("a theme sets every color", async ({ page }) => {
   const setup = new Setup(page);
-  const { name, ground, lived, today, ahead } = themeAt(1);
-  const button = page.getByRole("button", { name, exact: true });
+  const { id, ground, lived, today, ahead } = themeAt(1);
+  const button = page.getByRole("button", { name: LOOK.themes[id], exact: true });
 
   await setup.open("/year");
   await setup.expectLink({ ground: themeAt(0).ground });

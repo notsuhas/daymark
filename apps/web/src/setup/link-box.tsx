@@ -1,7 +1,7 @@
 import { designToQuery, type TDesign, type TParsedDesign } from "@daymark/core";
 import { useState } from "react";
 
-import { LINK } from "../content/strings";
+import { LINK } from "../content";
 import type { IPhoto } from "../photo/photo";
 import { deleteWallpaper, uploadWallpaper } from "../photo/upload";
 import { Button } from "../ui/button";

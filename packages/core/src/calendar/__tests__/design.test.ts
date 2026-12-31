@@ -14,7 +14,7 @@ describe("links", () => {
     expect(read(designToQuery(original).toString())).toEqual({ ok: true, design: original });
   });
 
-  test("from before clocks and widgets describe a regular clock and no widgets", () => {
+  test("without clock settings have a regular clock and no widgets", () => {
     expect(design("cal=year")).toMatchObject({ clock: "regular", stretch: 100, widgets: "none" });
   });
 

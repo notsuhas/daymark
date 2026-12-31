@@ -1,7 +1,7 @@
 import type { TDay, TDesign } from "@daymark/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { PREVIEW } from "../content/strings";
+import { PREVIEW } from "../content";
 import type { TChange } from "../design/use-draft";
 import { movePhoto, renderPhoto, type IPhoto } from "../photo/photo";
 import { PhoneFrame } from "../phone/phone-frame";

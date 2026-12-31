@@ -2,7 +2,7 @@ import { DateInput, DateInputSegment, type DateInputState } from "@ui-sdk/react/
 import { Popover, PopoverContent, PopoverTrigger } from "@ui-sdk/react/popover";
 import { useState } from "react";
 
-import { DATE } from "../../content/controls";
+import { DATE } from "../../content";
 import { DatePanel } from "../date/date-panel";
 import { fullYear, LOCALE, problemWith, rangeOf } from "../date/range";
 import { FieldShell } from "../field-shell";

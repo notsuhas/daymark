@@ -1,7 +1,7 @@
 import { THEMES } from "@daymark/core";
 import { useState } from "react";
 
-import { LOOK } from "../../content/strings";
+import { LOOK } from "../../content";
 import type { IDraft } from "../../design/draft";
 import { themeOf } from "../../design/theme";
 import type { TChange } from "../../design/use-draft";
@@ -27,10 +27,10 @@ export function LookFields(props: ILookFields) {
       <fieldset className="themes">
         <legend>{LOOK.theme}</legend>
         <div className="theme-options">
-          {THEMES.map(({ id, name, ground, lived, today, ahead }) => (
+          {THEMES.map(({ id, ground, lived, today, ahead }) => (
             <ThemeButton
               key={id}
-              name={name}
+              name={LOOK.themes[id]}
               colors={[ground, lived, today, ahead]}
               isChosen={!isEditing && theme?.id === id}
               onClick={() => {

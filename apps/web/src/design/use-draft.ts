@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { CALENDARS, type TCalendar } from "../content/strings";
+import { CALENDARS, type TCalendar } from "../content";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
 
 const SAVE_DELAY = 300;
