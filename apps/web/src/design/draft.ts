@@ -10,6 +10,8 @@ import {
   type TParsedDesign,
 } from "@daymark/core";
 
+import { DATE } from "../content/controls";
+
 /** Everything the form holds. Kept as text, like the link it becomes. */
 export interface IDraft {
   cal: "life" | "year" | "goal";
@@ -156,6 +158,10 @@ export function addressOf(draft: IDraft): string {
 }
 
 export function designOf(draft: IDraft): TParsedDesign {
+  // Dates are text like 1998-04-12, so they compare in order.
+  if (draft.cal === "life" && draft.born > formatDay(todayIn(draft.tz)))
+    return { ok: false, field: "born", message: DATE.tooLate("today") };
+
   return parseFields(new Map(Object.entries(draft)));
 }
 

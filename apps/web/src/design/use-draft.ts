@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CALENDARS, type TCalendar } from "../content/strings";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
@@ -28,6 +28,8 @@ function isCalendarAddress(): boolean {
 export function useDraft(): IEditor {
   const [draft, setDraft] = useState(() => draftFromAddress(window.location));
   const [isOpen, setIsOpen] = useState(isCalendarAddress);
+  /** An edit the address doesn't hold yet. */
+  const unsaved = useRef<IDraft>(undefined);
 
   const change = useCallback<TChange>((next) => {
     setDraft((current) => ({ ...current, ...(typeof next === "function" ? next(current) : next) }));
@@ -52,7 +54,11 @@ export function useDraft(): IEditor {
 
       setIsOpen(isNowOpen);
 
-      if (isNowOpen) setDraft(draftFromAddress(window.location));
+      if (!isNowOpen) return;
+
+      const isUnsaved = window.location.pathname === `/${unsaved.current?.cal}`;
+
+      setDraft((isUnsaved && unsaved.current) || draftFromAddress(window.location));
     };
 
     window.addEventListener("popstate", restore);
@@ -68,7 +74,10 @@ export function useDraft(): IEditor {
     if (!isOpen) return;
 
     // Browsers limit how often the address may change, and dragging changes the draft constantly.
+    unsaved.current = draft;
+
     const timer = setTimeout(() => {
+      unsaved.current = undefined;
       window.history.replaceState(null, "", addressOf(draft));
     }, SAVE_DELAY);
 

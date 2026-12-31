@@ -232,6 +232,7 @@ legend {
 
 .guide-box ol {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.9rem;
   padding: 1.1rem 1.25rem;
   counter-reset: guide;
@@ -274,6 +275,7 @@ legend {
 
 .link-box {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.6rem;
   margin-top: 0.75rem;
 }
