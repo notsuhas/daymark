@@ -12,6 +12,7 @@ The owner is the only user. Until the owner says otherwise, don't write or keep 
 - `bun run dev` starts the site and the Worker together.
 - `bun run check` runs formatting, lint, types, folder sizes, unused code and tests. It has to pass before a commit.
 - `bun run test:e2e` runs the browser journeys.
+- `bun run update` moves every package, Vite+, the Worker compatibility date and Blood to their newest versions, then runs the checks. The Blood skill comes with the Blood version, so it updates too.
 - `bun run fix` formats and applies safe lint fixes.
 - Vite+ (`vp`) runs the dev server, build, formatter, linter and type checks. Don't add Vite, Oxlint or Oxfmt separately.
 

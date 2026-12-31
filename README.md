@@ -14,7 +14,7 @@ Make one at [daymark.theclau.de](https://daymark.theclau.de). It's free, with no
 
 ## Working on it
 
-You need [Bun](https://bun.sh) 1.4.5 and Node 24 or newer.
+You need [Bun](https://bun.sh) and Node 24 or newer.
 
 ```sh
 bun install
@@ -27,7 +27,7 @@ bun run dev
 | `apps/web`      | The site and the Cloudflare Worker                                                               |
 | `docs`          | The [spec](docs/spec.md), [quality checks](docs/quality.md) and [drawing kernel](docs/kernel.md) |
 
-`bun run check` runs every check, and `bun run test:e2e` runs the browser tests with your installed Chrome.
+`bun run check` runs every check, and `bun run test:e2e` runs the browser tests with your installed Chrome. `bun run update` moves every dependency, tool and compiler to its newest version and runs the checks.
 
 ## Hosting your own
 
