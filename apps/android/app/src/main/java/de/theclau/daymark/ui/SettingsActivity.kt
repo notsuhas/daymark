@@ -29,6 +29,7 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         updates = DaymarkApp.updates(this)
         setContentView(R.layout.settings)
+        findViewById<View>(R.id.settings_back).setOnClickListener { finish() }
         server = findViewById(R.id.settings_server)
         prepareTarget()
         prepareWifi()

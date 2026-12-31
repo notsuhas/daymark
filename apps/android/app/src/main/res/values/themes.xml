@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <style name="Theme.Daymark.Base" parent="android:Theme.Material.NoActionBar">
+    <item name="android:fontFamily">@font/regular</item>
     <item name="android:windowBackground">@color/background</item>
     <item name="android:colorBackground">@color/background</item>
     <item name="android:statusBarColor">@color/background</item>
@@ -15,16 +16,26 @@
   <style name="Theme.Daymark" parent="Theme.Daymark.Base" />
 
   <style name="Dialog" parent="android:Theme.Material.Dialog.Alert">
+    <item name="android:fontFamily">@font/regular</item>
+    <item name="android:windowBackground">@drawable/dialog</item>
     <item name="android:colorBackground">@color/raised</item>
     <item name="android:colorBackgroundFloating">@color/raised</item>
     <item name="android:colorAccent">@color/accent</item>
     <item name="android:textColorPrimary">@color/text</item>
     <item name="android:textColorSecondary">@color/muted</item>
+    <item name="android:windowTitleStyle">@style/Dialog.Title</item>
     <item name="android:buttonBarButtonStyle">@style/Dialog.Button</item>
     <item name="android:timePickerStyle">@style/Dialog.Clock</item>
   </style>
 
+  <style name="Dialog.Title" parent="android:TextAppearance.Material.Title">
+    <item name="android:fontFamily">@font/semibold</item>
+    <item name="android:letterSpacing">-0.02</item>
+  </style>
+
   <style name="Dialog.Button" parent="android:Widget.Material.Button.Borderless.Colored">
+    <item name="android:fontFamily">@font/semibold</item>
+    <item name="android:textColor">@color/text</item>
     <item name="android:textAllCaps">false</item>
     <item name="android:letterSpacing">0</item>
   </style>
@@ -47,16 +58,30 @@
   <style name="Text">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
+    <item name="android:fontFamily">@font/regular</item>
     <item name="android:textColor">@color/muted</item>
     <item name="android:textSize">16sp</item>
     <item name="android:lineSpacingMultiplier">1.15</item>
   </style>
 
   <style name="Text.Title">
+    <item name="android:gravity">center</item>
     <item name="android:textColor">@color/text</item>
-    <item name="android:textSize">26sp</item>
-    <item name="android:fontFamily">sans-serif-medium</item>
-    <item name="android:lineSpacingMultiplier">1.05</item>
+    <item name="android:textSize">28sp</item>
+    <item name="android:fontFamily">@font/semibold</item>
+    <item name="android:letterSpacing">-0.03</item>
+    <item name="android:lineSpacingMultiplier">1</item>
+  </style>
+
+  <style name="Text.Lead">
+    <item name="android:breakStrategy">balanced</item>
+    <item name="android:gravity">center</item>
+  </style>
+
+  <style name="Text.Note">
+    <item name="android:breakStrategy">balanced</item>
+    <item name="android:gravity">center</item>
+    <item name="android:textSize">14sp</item>
   </style>
 
   <style name="Text.Label">
@@ -68,70 +93,103 @@
   </style>
 
   <style name="Text.Problem">
+    <item name="android:breakStrategy">balanced</item>
+    <item name="android:gravity">center</item>
     <item name="android:textColor">@color/danger</item>
   </style>
 
-  <style name="Picture">
+  <style name="Phone">
     <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">wrap_content</item>
     <item name="android:layout_gravity">center_horizontal</item>
-    <item name="android:background">@drawable/picture_frame</item>
-    <item name="android:adjustViewBounds">true</item>
-    <item name="android:scaleType">fitCenter</item>
   </style>
 
+  <!-- Only the main action is filled. The rest are words. -->
   <style name="Button" parent="android:Widget.Material.Button">
-    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_width">wrap_content</item>
     <item name="android:layout_height">wrap_content</item>
-    <item name="android:layout_marginTop">12dp</item>
-    <item name="android:minHeight">52dp</item>
-    <item name="android:paddingTop">12dp</item>
-    <item name="android:paddingBottom">12dp</item>
-    <item name="android:background">@drawable/button</item>
-    <item name="android:stateListAnimator">@null</item>
+    <item name="android:layout_gravity">center_horizontal</item>
+    <item name="android:minWidth">0dp</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:paddingStart">20dp</item>
+    <item name="android:paddingEnd">20dp</item>
+    <item name="android:background">@drawable/button_text</item>
+    <item name="android:stateListAnimator">@animator/press</item>
+    <item name="android:fontFamily">@font/semibold</item>
     <item name="android:textAllCaps">false</item>
-    <item name="android:textColor">@color/text</item>
+    <item name="android:textColor">@color/muted</item>
     <item name="android:textSize">16sp</item>
     <item name="android:letterSpacing">0</item>
   </style>
 
   <style name="Button.Main">
+    <item name="android:minHeight">52dp</item>
+    <item name="android:paddingStart">32dp</item>
+    <item name="android:paddingEnd">32dp</item>
     <item name="android:background">@drawable/button_main</item>
-    <item name="android:textColor">@color/on_accent</item>
-  </style>
-
-  <style name="Button.Quiet">
-    <item name="android:background">@drawable/button_quiet</item>
-    <item name="android:textColor">@color/muted</item>
+    <item name="android:textColor">@color/background</item>
   </style>
 
   <style name="Button.Icon">
     <item name="android:layout_width">48dp</item>
     <item name="android:layout_height">48dp</item>
-    <item name="android:layout_marginTop">0dp</item>
-    <item name="android:layout_marginEnd">-12dp</item>
-    <item name="android:padding">12dp</item>
-    <item name="android:background">@drawable/button_quiet</item>
+    <item name="android:layout_gravity">start</item>
+    <item name="android:paddingStart">12dp</item>
+    <item name="android:paddingEnd">12dp</item>
     <item name="android:scaleType">fitCenter</item>
   </style>
 
-  <style name="Field">
+  <!-- Lines between things, never boxes around them. -->
+  <style name="Rows">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
-    <item name="android:minHeight">52dp</item>
-    <item name="android:background">@drawable/notice</item>
-    <item name="android:paddingStart">16dp</item>
-    <item name="android:paddingEnd">16dp</item>
-    <item name="android:textColor">@color/text</item>
-    <item name="android:textSize">16sp</item>
+    <item name="android:divider">@drawable/line</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:showDividers">middle</item>
   </style>
 
-  <style name="Choice">
+  <style name="Row">
     <item name="android:layout_width">match_parent</item>
     <item name="android:layout_height">wrap_content</item>
+    <item name="android:orientation">horizontal</item>
+    <item name="android:paddingTop">13dp</item>
+    <item name="android:paddingBottom">13dp</item>
+  </style>
+
+  <style name="Row.Name" parent="Text">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_marginEnd">16dp</item>
+  </style>
+
+  <style name="Row.Value" parent="Text.Value">
+    <item name="android:layout_width">0dp</item>
+    <item name="android:layout_weight">1</item>
+    <item name="android:gravity">end</item>
+  </style>
+
+  <style name="Field" parent="Text.Value">
     <item name="android:minHeight">48dp</item>
-    <item name="android:paddingStart">8dp</item>
-    <item name="android:textColor">@color/text</item>
-    <item name="android:textSize">16sp</item>
+    <item name="android:background">@drawable/field</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:paddingStart">0dp</item>
+    <item name="android:paddingEnd">0dp</item>
+  </style>
+
+  <style name="Choice" parent="Text">
+    <item name="android:minHeight">52dp</item>
+    <item name="android:background">@null</item>
+    <item name="android:button">@null</item>
+    <item name="android:drawableEnd">@drawable/choice</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:textColor">@color/choice</item>
+  </style>
+
+  <style name="Toggle" parent="Text.Value">
+    <item name="android:minHeight">52dp</item>
+    <item name="android:background">@null</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:switchMinWidth">48dp</item>
+    <item name="android:thumb">@drawable/switch_thumb</item>
+    <item name="android:track">@drawable/switch_track</item>
   </style>
 </resources>

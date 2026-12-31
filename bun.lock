@@ -30,6 +30,7 @@
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "^2.2.3",
+        "@fontsource/instrument-sans": "^6.0.1",
         "@playwright/test": "^1.66.1",
         "@types/react": "^19.3.4",
         "@types/react-dom": "^19.3.0",
@@ -37,6 +38,7 @@
         "cf": "^1.4.0",
         "vite": "catalog:",
         "vite-plus": "catalog:",
+        "wawoff2": "^2.0.1",
       },
     },
     "packages/core": {
@@ -113,6 +115,8 @@
     "@fallow-cli/win32-x64-msvc": ["@fallow-cli/win32-x64-msvc@4.2.0", "", { "os": "win32", "cpu": "x64" }, "sha512-Fvvc/r6l6bMGHs+7kdi2lQ0/oOBsmY6Ge7goP3hMZeOUypca8dz0B/iu01sTIKqOefRa4mjt2c4dnz6AjUipQA=="],
 
     "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@6.0.1", "", {}, "sha512-ocgEPLQhB7DOhRef2dcpiYK53HbBRkQHb7FAEpQFsJYyzqiFUzeKQoynfO0wMUUlgY9iRV3blS8AzhKXQWXacA=="],
+
+    "@fontsource/instrument-sans": ["@fontsource/instrument-sans@6.0.1", "", {}, "sha512-qgFpBfGIDMdTDkoEiklMbcrBFmY0lx2swverLkdBkXtUq7Y+jTRDSYmXnHi4TQbyPkFaJA1Jk13EBC3qYx1/4Q=="],
 
     "@fontsource/noto-serif": ["@fontsource/noto-serif@6.0.2", "", {}, "sha512-SQWKbS+H5V9LiK9vYaNwnngUJZ+pO/uzWzy3S74yk38BVEARGtj7zQ0wX9mdYAySoY+TsvH0H55MJjQG7DIeBg=="],
 

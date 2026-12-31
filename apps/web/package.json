@@ -9,7 +9,8 @@
     "test:e2e": "playwright test",
     "deploy": "vp build && cf deploy --prebuilt",
     "types": "cf workers types --output src/worker/worker-configuration.d.ts",
-    "images": "bun scripts/share-images.ts"
+    "images": "bun scripts/share-images.ts",
+    "android-font": "bun scripts/android-font.ts"
   },
   "dependencies": {
     "@daymark/core": "workspace:*",
@@ -23,12 +24,14 @@
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",
+    "@fontsource/instrument-sans": "^6.0.1",
     "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
     "cf": "^1.4.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:"
+    "vite-plus": "catalog:",
+    "wawoff2": "^2.0.1"
   }
 }

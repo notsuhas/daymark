@@ -7,12 +7,12 @@ import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.TextView
 import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
 import de.theclau.daymark.download.Connection
 import de.theclau.daymark.download.Problem
+import de.theclau.daymark.ui.phone.PhoneView
 import de.theclau.daymark.update.Subscription
 import de.theclau.daymark.update.Updates
 import de.theclau.daymark.wallpaper.Target
@@ -68,12 +68,11 @@ class MainActivity : Activity() {
     }
 
     private fun prepareStatus() {
-        findViewById<ImageView>(R.id.status_picture).sizeToScreen()
         findViewById<View>(R.id.status_update).setOnClickListener { updates.updateNow() }
         findViewById<View>(R.id.status_change).setOnClickListener {
             startActivity(Intent(this, ChooseActivity::class.java))
         }
-        findViewById<View>(R.id.status_settings).setOnClickListener {
+        findViewById<View>(R.id.header_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
         findViewById<View>(R.id.status_off).setOnClickListener { confirmTurnOff() }
@@ -84,13 +83,18 @@ class MainActivity : Activity() {
     private fun renderStatus(subscription: Subscription) {
         val problem = updates.askedProblem ?: subscription.problem
 
+        val target = updates.settings().target
+        val phone = findViewById<PhoneView>(R.id.status_picture)
+
+        phone.hasClock = target != Target.HOME
+
         if (shownHash != subscription.picture.hash) {
             shownHash = subscription.picture.hash
-            findViewById<ImageView>(R.id.status_picture).showPicture(updates.pictureFile)
+            phone.show(updates.pictureFile)
         }
 
         findViewById<TextView>(R.id.status_place).setText(
-            when (updates.settings().target) {
+            when (target) {
                 Target.LOCK -> R.string.place_lock
                 Target.HOME -> R.string.place_home
                 Target.BOTH -> R.string.place_both
@@ -151,5 +155,7 @@ class MainActivity : Activity() {
             .setPositiveButton(R.string.off_confirm) { _, _ -> updates.turnOff() }
             .setNegativeButton(R.string.off_cancel, null)
             .show()
+            .findViewById<TextView>(android.R.id.message)
+            .typeface = resources.getFont(R.font.regular)
     }
 }

@@ -8,6 +8,9 @@ import android.widget.TextView
 import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
 import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.ui.phone.PhoneView
+import de.theclau.daymark.ui.phone.YearDots
+import java.time.LocalDate
 
 /** Gets a link, from the clipboard or by sending people to the site. Shared by two screens. */
 class ChooseView(
@@ -16,7 +19,10 @@ class ChooseView(
     private val problem: TextView = activity.findViewById(R.id.choose_problem)
 
     init {
-        activity.findViewById<View>(R.id.choose_settings).setOnClickListener { openSettings() }
+        activity.findViewById<PhoneView>(R.id.choose_phone).show(
+            YearDots(activity, LocalDate.now()),
+        )
+        activity.findViewById<View>(R.id.header_settings).setOnClickListener { openSettings() }
         activity.findViewById<View>(R.id.choose_paste).setOnClickListener { paste() }
         activity.findViewById<View>(R.id.choose_make).setOnClickListener {
             activity.openSite(DaymarkApp.updates(activity).settings().server) {

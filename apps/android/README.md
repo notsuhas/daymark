@@ -75,4 +75,4 @@ To build your own copy, change the name, application ID and server at the end of
 
 ## License
 
-AGPL-3.0-only, like the rest of [Daymark](https://github.com/notsuhas/daymark).
+AGPL-3.0-only, like the rest of [Daymark](https://github.com/notsuhas/daymark). The font is Instrument Sans, under the [SIL Open Font License](app/src/main/assets/instrument-sans-license.txt).

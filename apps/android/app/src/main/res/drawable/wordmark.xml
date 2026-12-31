@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The three marks in the site's header. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="20dp"
+  android:height="20dp"
+  android:viewportWidth="20"
+  android:viewportHeight="20">
+  <path
+    android:fillColor="@color/text"
+    android:pathData="M3,4a2,2 0,0 1,2 2v8a2,2 0,0 1,-4 0v-8a2,2 0,0 1,2 -2z" />
+  <path
+    android:fillColor="@color/accent"
+    android:pathData="M10,1a2,2 0,0 1,2 2v14a2,2 0,0 1,-4 0v-14a2,2 0,0 1,2 -2z" />
+  <path
+    android:fillAlpha="0.35"
+    android:fillColor="@color/text"
+    android:pathData="M17,4a2,2 0,0 1,2 2v8a2,2 0,0 1,-4 0v-8a2,2 0,0 1,2 -2z" />
+</vector>

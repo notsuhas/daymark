@@ -33,13 +33,14 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        manifestPlaceholders["appName"] = option("appName")
+        resValue("string", "app_name", option("appName"))
         manifestPlaceholders["serverHost"] = URI(option("server")).host
         buildConfigField("String", "SERVER", "\"${option("server")}\"")
     }
 
     buildFeatures {
         buildConfig = true
+        resValues = true
     }
 
     signingConfigs {

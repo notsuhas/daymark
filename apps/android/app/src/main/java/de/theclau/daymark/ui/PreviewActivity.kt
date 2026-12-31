@@ -5,7 +5,6 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.Button
-import android.widget.ImageView
 import android.widget.TextView
 import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
@@ -13,12 +12,14 @@ import de.theclau.daymark.download.Download
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.IncomingLink
 import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.ui.phone.PhoneView
 import de.theclau.daymark.update.Updates
 import de.theclau.daymark.wallpaper.Target
 
 /** Any app can open this with a link, so nothing changes until the person taps the button. */
 class PreviewActivity : Activity() {
     private lateinit var updates: Updates
+    private lateinit var phone: PhoneView
     private var link: WallpaperLink? = null
     private var picture: Download.Done? = null
 
@@ -29,7 +30,11 @@ class PreviewActivity : Activity() {
 
         val current = updates.current()
 
-        findViewById<ImageView>(R.id.preview_picture).sizeToScreen()
+        phone = findViewById(R.id.preview_picture)
+        phone.hasClock = updates.settings().target != Target.HOME
+        findViewById<View>(R.id.header_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         findViewById<View>(R.id.preview_retry).setOnClickListener { load() }
         findViewById<View>(R.id.preview_cancel).setOnClickListener { finish() }
         findViewById<Button>(R.id.preview_confirm).apply {
@@ -103,8 +108,9 @@ class PreviewActivity : Activity() {
     }
 
     private fun showLoading() {
+        phone.clear()
+        setVisible(R.id.preview_stage, true)
         setVisible(R.id.preview_loading, true)
-        setVisible(R.id.preview_picture, false)
         setVisible(R.id.preview_problem, false)
         setVisible(R.id.preview_retry, false)
         setVisible(R.id.preview_note, false)
@@ -115,7 +121,7 @@ class PreviewActivity : Activity() {
     private fun showPicture(result: Download.Done) {
         picture = result
         findViewById<Button>(R.id.preview_confirm).isEnabled = true
-        findViewById<ImageView>(R.id.preview_picture).showPicture(result.file)
+        phone.show(result.file)
         findViewById<TextView>(R.id.preview_server).text =
             getString(R.string.preview_server, link?.server)
         findViewById<TextView>(R.id.preview_place).setText(
@@ -126,7 +132,6 @@ class PreviewActivity : Activity() {
             },
         )
         setVisible(R.id.preview_loading, false)
-        setVisible(R.id.preview_picture, true)
         setVisible(R.id.preview_note, !updates.fits(result))
         setVisible(R.id.preview_choice, true)
     }
@@ -140,7 +145,7 @@ class PreviewActivity : Activity() {
         canRetry: Boolean,
     ) {
         showLoading()
-        setVisible(R.id.preview_loading, false)
+        setVisible(R.id.preview_stage, false)
         findViewById<TextView>(R.id.preview_problem).setText(message)
         setVisible(R.id.preview_problem, true)
         setVisible(R.id.preview_retry, canRetry)

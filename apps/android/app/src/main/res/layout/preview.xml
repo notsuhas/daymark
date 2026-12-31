@@ -9,63 +9,75 @@
 
   <LinearLayout style="@style/Page">
 
+    <include layout="@layout/header" />
+
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1"
+      android:minHeight="12dp" />
+
+    <FrameLayout
+      android:id="@+id/preview_stage"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal">
+
+      <de.theclau.daymark.ui.phone.PhoneView
+        android:id="@+id/preview_picture"
+        style="@style/Phone"
+        android:contentDescription="@string/preview_picture" />
+
+      <ProgressBar
+        android:id="@+id/preview_loading"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="center"
+        android:contentDescription="@string/preview_loading"
+        android:indeterminateTint="@color/muted" />
+    </FrameLayout>
+
     <TextView
       style="@style/Text.Title"
+      android:layout_marginTop="28dp"
       android:accessibilityHeading="true"
       android:text="@string/preview_title"
       tools:targetApi="28" />
 
-    <ProgressBar
-      android:id="@+id/preview_loading"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_gravity="center_horizontal"
-      android:layout_marginTop="96dp"
-      android:layout_marginBottom="96dp"
-      android:contentDescription="@string/preview_loading" />
-
-    <ImageView
-      android:id="@+id/preview_picture"
-      style="@style/Picture"
-      android:layout_marginTop="20dp"
-      android:contentDescription="@string/preview_picture"
-      android:visibility="gone" />
-
     <TextView
       android:id="@+id/preview_problem"
       style="@style/Text.Problem"
-      android:layout_marginTop="20dp"
+      android:layout_marginTop="12dp"
       android:accessibilityLiveRegion="polite"
-      android:visibility="gone" />
-
-    <TextView
-      android:id="@+id/preview_note"
-      style="@style/Text.Label"
-      android:layout_marginTop="16dp"
-      android:text="@string/preview_note"
       android:visibility="gone" />
 
     <LinearLayout
       android:id="@+id/preview_choice"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="16dp"
-      android:orientation="vertical"
-      android:visibility="gone">
-
-      <TextView
-        android:id="@+id/preview_server"
-        style="@style/Text.Label" />
+      android:orientation="vertical">
 
       <TextView
         android:id="@+id/preview_place"
-        style="@style/Text"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="12dp" />
+        style="@style/Text.Lead"
+        android:layout_marginTop="10dp" />
+
+      <TextView
+        android:id="@+id/preview_note"
+        style="@style/Text.Note"
+        android:layout_marginTop="12dp"
+        android:text="@string/preview_note"
+        android:visibility="gone" />
+
+      <TextView
+        android:id="@+id/preview_server"
+        style="@style/Text.Note"
+        android:layout_marginTop="12dp" />
 
       <Button
         android:id="@+id/preview_confirm"
         style="@style/Button.Main"
+        android:layout_marginTop="24dp"
         android:text="@string/preview_confirm" />
     </LinearLayout>
 
@@ -78,8 +90,13 @@
 
     <Button
       android:id="@+id/preview_cancel"
-      style="@style/Button.Quiet"
+      style="@style/Button"
       android:layout_marginTop="4dp"
       android:text="@string/preview_cancel" />
+
+    <Space
+      android:layout_width="match_parent"
+      android:layout_height="0dp"
+      android:layout_weight="1" />
   </LinearLayout>
 </ScrollView>

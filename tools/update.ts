@@ -66,8 +66,9 @@ await updateTools();
 await updateActions();
 await updateWorkerDate();
 
-// The letters of the wallpaper come from font packages, which may have changed.
+// The letters of the wallpaper and the Android app's font come from packages that may have changed.
 await $`bun run --cwd packages/core text`.quiet();
+await $`bun run --cwd apps/web android-font`.quiet();
 
 const blood = await $`bun run --cwd packages/core kernel --update`.nothrow();
 const checks = await $`bun run fix && bun run check && bun run build`.nothrow();

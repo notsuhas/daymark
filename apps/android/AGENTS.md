@@ -19,9 +19,9 @@ Code is in `app/src/main/java/de/theclau/daymark`, by domain:
 - `settings` saves what people chose.
 - `wallpaper` fits a picture to the screen and sets it.
 - `update` runs one update and saves the result.
-- `ui` holds the screens.
+- `ui` holds the screens, and `ui/phone` draws the phone that shows a wallpaper.
 
-All text is in `res/values/strings.xml`, ready for translation. Use `<plurals>` for counts and format arguments instead of joined text. Lint fails on text written anywhere else. Colors match the site's `tokens.css`. The app's name, ID and default server are in `gradle.properties` and nowhere else.
+All text is in `res/values/strings.xml`, ready for translation. Use `<plurals>` for counts and format arguments instead of joined text. Lint fails on text written anywhere else. The look is the site's: colors from `tokens.css`, its font, one filled button on a screen and lines instead of boxes. `bun run --cwd apps/web android-font` copies the font from the site's package. The app's name, ID and default server are in `gradle.properties` and nowhere else.
 
 ## Rules that are easy to break
 

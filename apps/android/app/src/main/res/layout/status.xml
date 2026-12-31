@@ -9,37 +9,25 @@
 
   <LinearLayout style="@style/Page">
 
-    <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:gravity="center_vertical"
-      android:orientation="horizontal">
+    <include layout="@layout/header" />
 
-      <TextView
-        style="@style/Text.Title"
-        android:layout_width="0dp"
-        android:layout_weight="1"
-        android:accessibilityHeading="true"
-        android:text="@string/status_title"
-        tools:targetApi="28" />
-
-      <ImageButton
-        android:id="@+id/status_settings"
-        style="@style/Button.Icon"
-        android:contentDescription="@string/settings_title"
-        android:src="@drawable/settings" />
-    </LinearLayout>
-
-    <ImageView
+    <de.theclau.daymark.ui.phone.PhoneView
       android:id="@+id/status_picture"
-      style="@style/Picture"
-      android:layout_marginTop="20dp"
+      style="@style/Phone"
+      android:layout_marginTop="12dp"
       android:contentDescription="@string/status_picture" />
+
+    <TextView
+      style="@style/Text.Title"
+      android:layout_marginTop="28dp"
+      android:accessibilityHeading="true"
+      android:text="@string/status_title"
+      tools:targetApi="28" />
 
     <TextView
       android:id="@+id/status_problem"
       style="@style/Text.Problem"
-      android:layout_marginTop="20dp"
+      android:layout_marginTop="12dp"
       android:accessibilityLiveRegion="polite"
       android:visibility="gone" />
 
@@ -47,96 +35,75 @@
       android:id="@+id/status_stopped"
       android:layout_width="match_parent"
       android:layout_height="wrap_content"
-      android:layout_marginTop="20dp"
-      android:background="@drawable/notice"
+      android:layout_marginTop="16dp"
       android:orientation="vertical"
-      android:padding="16dp"
       android:visibility="gone">
 
       <TextView
-        style="@style/Text.Value"
-        android:text="@string/stopped_title" />
+        style="@style/Text.Lead"
+        android:text="@string/stopped_title"
+        android:textColor="@color/accent" />
 
       <TextView
         android:id="@+id/status_stopped_text"
-        style="@style/Text.Label"
+        style="@style/Text.Note"
         android:layout_marginTop="4dp" />
 
       <Button
         android:id="@+id/status_stopped_open"
-        style="@style/Button.Quiet"
-        android:layout_marginTop="4dp"
+        style="@style/Button"
         android:text="@string/stopped_open"
-        android:textColor="@color/accent" />
+        android:textColor="@color/text" />
     </LinearLayout>
 
     <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="24dp"
-      android:focusable="true"
-      android:orientation="horizontal"
-      android:screenReaderFocusable="true"
-      tools:targetApi="28">
+      style="@style/Rows"
+      android:layout_marginTop="16dp">
 
-      <TextView
-        style="@style/Text"
-        android:layout_width="0dp"
-        android:layout_weight="2"
-        android:layout_marginEnd="12dp"
-        android:text="@string/status_place" />
+      <LinearLayout
+        style="@style/Row"
+        android:focusable="true"
+        android:screenReaderFocusable="true"
+        tools:targetApi="28">
 
-      <TextView
-        android:id="@+id/status_place"
-        style="@style/Text.Value"
-        android:layout_width="0dp"
-        android:layout_weight="3" />
-    </LinearLayout>
+        <TextView
+          style="@style/Row.Name"
+          android:text="@string/status_place" />
 
-    <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="12dp"
-      android:focusable="true"
-      android:orientation="horizontal"
-      android:screenReaderFocusable="true"
-      tools:targetApi="28">
+        <TextView
+          android:id="@+id/status_place"
+          style="@style/Row.Value" />
+      </LinearLayout>
 
-      <TextView
-        style="@style/Text"
-        android:layout_width="0dp"
-        android:layout_weight="2"
-        android:layout_marginEnd="12dp"
-        android:text="@string/status_updated" />
+      <LinearLayout
+        style="@style/Row"
+        android:focusable="true"
+        android:screenReaderFocusable="true"
+        tools:targetApi="28">
 
-      <TextView
-        android:id="@+id/status_updated"
-        style="@style/Text.Value"
-        android:layout_width="0dp"
-        android:layout_weight="3" />
-    </LinearLayout>
+        <TextView
+          style="@style/Row.Name"
+          android:text="@string/status_updated" />
 
-    <LinearLayout
-      android:layout_width="match_parent"
-      android:layout_height="wrap_content"
-      android:layout_marginTop="12dp"
-      android:focusable="true"
-      android:orientation="horizontal"
-      android:screenReaderFocusable="true"
-      tools:targetApi="28">
+        <TextView
+          android:id="@+id/status_updated"
+          style="@style/Row.Value" />
+      </LinearLayout>
 
-      <TextView
-        style="@style/Text"
-        android:layout_width="0dp"
-        android:layout_weight="2"
-        android:layout_marginEnd="12dp"
-        android:text="@string/status_next" />
+      <LinearLayout
+        style="@style/Row"
+        android:focusable="true"
+        android:screenReaderFocusable="true"
+        tools:targetApi="28">
 
-      <TextView
-        android:id="@+id/status_next"
-        style="@style/Text.Value"
-        android:layout_width="0dp"
-        android:layout_weight="3" />
+        <TextView
+          style="@style/Row.Name"
+          android:text="@string/status_next" />
+
+        <TextView
+          android:id="@+id/status_next"
+          style="@style/Row.Value" />
+      </LinearLayout>
     </LinearLayout>
 
     <Button
@@ -145,15 +112,22 @@
       android:layout_marginTop="24dp"
       android:text="@string/status_update" />
 
-    <Button
-      android:id="@+id/status_change"
-      style="@style/Button"
-      android:text="@string/status_change" />
-
-    <Button
-      android:id="@+id/status_off"
-      style="@style/Button.Quiet"
+    <LinearLayout
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal"
       android:layout_marginTop="4dp"
-      android:text="@string/status_off" />
+      android:orientation="horizontal">
+
+      <Button
+        android:id="@+id/status_change"
+        style="@style/Button"
+        android:text="@string/status_change" />
+
+      <Button
+        android:id="@+id/status_off"
+        style="@style/Button"
+        android:text="@string/status_off" />
+    </LinearLayout>
   </LinearLayout>
 </ScrollView>

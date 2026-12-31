@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+  <item android:state_focused="true">
+    <layer-list>
+      <item
+        android:height="2dp"
+        android:drawable="@color/accent"
+        android:gravity="bottom" />
+    </layer-list>
+  </item>
+  <item>
+    <layer-list>
+      <item
+        android:height="1dp"
+        android:drawable="@color/line_strong"
+        android:gravity="bottom" />
+    </layer-list>
+  </item>
+</selector>
