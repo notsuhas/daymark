@@ -1,4 +1,6 @@
+import { LEVELS } from "../drawing/stencils";
 import { GLYPHS } from "./glyphs.gen";
+import { decodeUnit } from "./outline";
 
 const UNITS = 1000;
 const CURVE_STEPS = 6;
@@ -13,165 +15,188 @@ export interface ITextLine {
   right: number;
 }
 
-type TPoint = readonly [x: number, y: number];
-
-function measureText(text: string, size: number): number {
-  const units = Array.from(text).reduce((sum, char) => sum + (GLYPHS[char]?.[0] ?? 0), 0);
-
-  return (units / UNITS) * size;
+/** The box of pixels that text covers inside its line, as levels from 0 to LEVELS. */
+interface IInk {
+  left: number;
+  top: number;
+  width: number;
+  levels: Uint8Array;
 }
 
-/** Draws one line of text as coverage from 0 to 1, `width` by `line.height` pixels. */
-export function paintText(text: string, width: number, line: ITextLine): Float32Array {
-  const natural = measureText(text, line.size);
+/** Where each letter of a line goes. */
+interface IPlacedText {
+  glyphs: { x: number; outline: string }[];
+  baseline: number;
+  size: number;
+  /** Every pixel the text can touch is between these columns. */
+  left: number;
+  right: number;
+}
+
+export function placeText(text: string, width: number, line: ITextLine): IPlacedText {
+  const letters = Array.from(text, (char) => GLYPHS[char]).filter((glyph) => glyph !== undefined);
+  const units = letters.reduce((sum, [advance]) => sum + advance, 0);
+  const natural = (units / UNITS) * line.size;
   const available = line.right - line.left;
   const size = natural > available ? line.size * (available / natural) : line.size;
-  const canvas = new Accumulator(width, line.height);
-  const baseline = Math.round((line.height + size * 0.7) / 2);
-  let penX = Math.max(line.left, Math.min(line.x, line.right - natural));
+  const start = Math.max(line.left, Math.min(line.x, line.right - natural));
+  // No Overpass glyph reaches further than this past its own advance.
+  const reach = Math.ceil(size / 4) + 1;
+  let x = start;
+  const glyphs = letters.map(([advance, outline]) => {
+    const glyph = { x, outline };
 
-  for (const char of text) {
-    const glyph = GLYPHS[char];
+    x += (advance / UNITS) * size;
 
-    if (!glyph) continue;
+    return glyph;
+  });
 
-    drawOutline(canvas, glyph[1], ([x, y]) => [
-      penX + (x / UNITS) * size,
-      baseline + (y / UNITS) * size,
-    ]);
-    penX += (glyph[0] / UNITS) * size;
-  }
-
-  return canvas.coverage();
+  return {
+    glyphs,
+    baseline: Math.round((line.height + size * 0.7) / 2),
+    size,
+    left: Math.max(0, Math.floor(start) - reach),
+    right: Math.min(width, Math.ceil(start + (units / UNITS) * size) + reach),
+  };
 }
 
-function drawOutline(canvas: Accumulator, outline: string, place: (point: TPoint) => TPoint) {
-  let start: TPoint = [0, 0];
-  let pen: TPoint = [0, 0];
+/** Draws one line of text. */
+export function paintText(text: string, width: number, line: ITextLine): IInk {
+  const { glyphs, baseline, size, left, right } = placeText(text, width, line);
+  const canvas = new Accumulator(left, right - left, line.height);
 
-  for (const [, command, values] of outline.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) {
-    if (command === "Z") {
-      canvas.line(pen, start);
-      pen = start;
-      continue;
-    }
+  for (const { x, outline } of glyphs) drawOutline(canvas, outline, x, baseline, size);
 
-    const n = (values ?? "").split(" ").map(Number);
-    const points: TPoint[] = [];
+  return canvas.ink();
+}
 
-    for (let i = 0; i + 1 < n.length; i += 2) points.push(place([n[i] ?? 0, n[i + 1] ?? 0]));
+function drawOutline(canvas: Accumulator, outline: string, x: number, y: number, size: number) {
+  let startX = 0;
+  let startY = 0;
+  let penX = 0;
+  let penY = 0;
 
-    const end = points.at(-1) ?? pen;
+  for (let at = 0; at < outline.length;) {
+    const command = outline[at];
+    const toX = x + (decodeUnit(outline, at + 1) / UNITS) * size;
+    const toY = y + (decodeUnit(outline, at + 3) / UNITS) * size;
 
-    if (command === "M") {
-      canvas.line(pen, start);
-      start = end;
+    at += 5;
+
+    if (command === "L") {
+      canvas.line(penX, penY, toX, toY);
+      penX = toX;
+      penY = toY;
+    } else if (command === "M") {
+      canvas.line(penX, penY, startX, startY);
+      startX = penX = toX;
+      startY = penY = toY;
     } else {
-      drawCurve(canvas, [pen, ...points]);
-    }
+      const endX = x + (decodeUnit(outline, at) / UNITS) * size;
+      const endY = y + (decodeUnit(outline, at + 2) / UNITS) * size;
 
-    pen = end;
+      at += 4;
+      canvas.curve(penX, penY, toX, toY, endX, endY);
+      penX = endX;
+      penY = endY;
+    }
   }
 
-  canvas.line(pen, start);
-}
-
-/** De Casteljau handles straight lines, quadratic and cubic curves alike. */
-function drawCurve(canvas: Accumulator, control: readonly TPoint[]) {
-  const steps = control.length === 2 ? 1 : CURVE_STEPS;
-  let previous = control[0] ?? [0, 0];
-
-  for (let step = 1; step <= steps; step++) {
-    const t = step / steps;
-    let points = control;
-
-    while (points.length > 1) {
-      points = points.slice(1).map((point, i): TPoint => {
-        const before = points[i] ?? point;
-
-        return [before[0] + (point[0] - before[0]) * t, before[1] + (point[1] - before[1]) * t];
-      });
-    }
-
-    const next = points[0] ?? previous;
-
-    canvas.line(previous, next);
-    previous = next;
-  }
+  canvas.line(penX, penY, startX, startY);
 }
 
 /** Collects signed edge areas per pixel, then sums each row to get exact coverage. */
 class Accumulator {
   private readonly cells: Float32Array;
+  private top: number;
+  private bottom = 0;
 
   constructor(
+    private readonly left: number,
     private readonly width: number,
     private readonly height: number,
   ) {
     this.cells = new Float32Array(width * height + 2);
+    this.top = height;
   }
 
-  line(from: TPoint, to: TPoint) {
-    if (from[1] === to[1]) return;
+  curve(x0: number, y0: number, x1: number, y1: number, x2: number, y2: number) {
+    let fromX = x0;
+    let fromY = y0;
 
-    const direction = from[1] < to[1] ? 1 : -1;
-    const [upper, lower] = direction === 1 ? [from, to] : [to, from];
-    const slope = (lower[0] - upper[0]) / (lower[1] - upper[1]);
-    const lastRow = Math.min(this.height, Math.ceil(lower[1]));
+    for (let step = 1; step <= CURVE_STEPS; step++) {
+      const t = step / CURVE_STEPS;
+      const ax = x0 + (x1 - x0) * t;
+      const ay = y0 + (y1 - y0) * t;
+      const toX = ax + (x1 + (x2 - x1) * t - ax) * t;
+      const toY = ay + (y1 + (y2 - y1) * t - ay) * t;
 
-    for (let row = Math.max(0, Math.floor(upper[1])); row < lastRow; row++) {
-      const top = Math.max(row, upper[1]);
-      const bottom = Math.min(row + 1, lower[1]);
-      const xTop = upper[0] + (top - upper[1]) * slope;
-      const xBottom = upper[0] + (bottom - upper[1]) * slope;
+      this.line(fromX, fromY, toX, toY);
+      fromX = toX;
+      fromY = toY;
+    }
+  }
 
-      this.rowEdge(
-        row,
-        Math.min(xTop, xBottom),
-        Math.max(xTop, xBottom),
-        (bottom - top) * direction,
-      );
+  line(fromX: number, fromY: number, toX: number, toY: number) {
+    if (fromY === toY) return;
+
+    const isDown = fromY < toY;
+    const upperX = isDown ? fromX : toX;
+    const upperY = isDown ? fromY : toY;
+    const lowerY = isDown ? toY : fromY;
+    const slope = ((isDown ? toX : fromX) - upperX) / (lowerY - upperY);
+    const firstRow = Math.max(0, Math.floor(upperY));
+    const lastRow = Math.min(this.height, Math.ceil(lowerY));
+
+    if (firstRow < this.top) this.top = firstRow;
+    if (lastRow > this.bottom) this.bottom = lastRow;
+
+    for (let row = firstRow; row < lastRow; row++) {
+      const top = Math.max(row, upperY);
+      const bottom = Math.min(row + 1, lowerY);
+      const a = upperX + (top - upperY) * slope;
+      const b = upperX + (bottom - upperY) * slope;
+
+      this.rowEdge(row, Math.min(a, b), Math.max(a, b), isDown ? bottom - top : top - bottom);
     }
   }
 
   private rowEdge(row: number, left: number, right: number, area: number) {
-    const first = Math.max(0, Math.floor(left));
-    const last = Math.min(this.width - 1, Math.max(first, Math.ceil(right) - 1));
+    const { cells } = this;
+    const last = Math.ceil(right) - 1;
+    const start = row * this.width - this.left;
     let covered = 0;
 
-    for (let x = first; x <= last; x++) {
-      const total = x === last ? 1 : shareLeftOf(x + 1, left, right);
-      const share = total - covered;
+    for (let x = Math.floor(left); ; x++) {
+      const total = x >= last ? 1 : (x + 1 - left) / (right - left);
+      const share = area * (total - covered);
       const middle = (Math.max(left, x) + Math.min(right, x + 1)) / 2 - x;
+      const at = start + x;
 
-      this.add(row * this.width + x, area * share * (1 - middle));
-      this.add(row * this.width + x + 1, area * share * middle);
+      cells[at] = (cells[at] ?? 0) + share * (1 - middle);
+      cells[at + 1] = (cells[at + 1] ?? 0) + share * middle;
+
+      if (x >= last) return;
+
       covered = total;
     }
   }
 
-  private add(index: number, value: number) {
-    this.cells[index] = (this.cells[index] ?? 0) + value;
-  }
+  ink(): IInk {
+    const { cells, left, width } = this;
+    const top = Math.min(this.top, this.bottom);
+    const levels = new Uint8Array(width * (this.bottom - top));
 
-  coverage(): Float32Array {
-    const out = new Float32Array(this.width * this.height);
-
-    for (let row = 0; row < this.height; row++) {
+    for (let start = 0; start < levels.length; start += width) {
+      const row = start + top * width;
       let sum = 0;
 
-      for (let x = 0; x < this.width; x++) {
-        const index = row * this.width + x;
-
-        sum += this.cells[index] ?? 0;
-        out[index] = Math.min(Math.abs(sum), 1);
+      for (let x = 0; x < width; x++) {
+        sum += cells[row + x] ?? 0;
+        levels[start + x] = Math.fround(Math.min(Math.abs(sum), 1)) * LEVELS + 0.5;
       }
     }
 
-    return out;
+    return { left, top, width, levels };
   }
-}
-
-function shareLeftOf(x: number, left: number, right: number): number {
-  return right === left ? 1 : Math.min(Math.max((x - left) / (right - left), 0), 1);
 }

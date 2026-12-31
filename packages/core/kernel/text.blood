@@ -1,0 +1,129 @@
+/// Exact-coverage text, the same way `text.ts` draws it for the browser.
+namespace daymark.kernel
+
+const CURVE_STEPS: u64 = 6
+
+/// The box of pixels a line of text may touch, and the rows it really did.
+pub struct Box2 { left: u64, width: u64, height: u64, top: u64, bottom: u64 }
+
+@derive(Copy)
+pub struct Point { x: f64, y: f64 }
+
+/// Two printable characters hold one coordinate. See `outline.ts`.
+@inline
+fn unit(outline: [u8], at: u64) -> f64 {
+    ((outline[at].to_u64() - 35) * 64 + outline[at + 1].to_u64() - 35).to_f64() - 1200.0
+}
+
+@inline
+fn place(outline: [u8], at: u64, origin: Point, size: f64) -> Point {
+    Point {
+        x: origin.x + unit(outline, at) / 1000.0 * size
+        y: origin.y + unit(outline, at + 2) / 1000.0 * size
+    }
+}
+
+pub fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Box2) {
+    let start = Point { x: 0.0, y: 0.0 }
+    let pen = start
+    let at: u64 = 0
+    while at < outline.len() {
+        let to = place(outline, at + 1, origin, size)
+        if outline[at] == 'L' {
+            line(pen, to, mut cells, mut area)
+            pen = to
+            at += 5
+        } else if outline[at] == 'M' {
+            line(pen, start, mut cells, mut area)
+            start = to
+            pen = to
+            at += 5
+        } else {
+            let end = place(outline, at + 5, origin, size)
+            curve(pen, to, end, mut cells, mut area)
+            pen = end
+            at += 9
+        }
+    }
+    line(pen, start, mut cells, mut area)
+}
+
+@inline
+fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
+
+fn curve(a: Point, b: Point, c: Point, mut cells: [f32], mut area: Box2) {
+    let from = a
+    for step: u64 in 1..=CURVE_STEPS {
+        let t = step.to_f64() / 6.0
+        let to = Point {
+            x: mix(mix(a.x, b.x, t), mix(b.x, c.x, t), t)
+            y: mix(mix(a.y, b.y, t), mix(b.y, c.y, t), t)
+        }
+        line(from, to, mut cells, mut area)
+        from = to
+    }
+}
+
+@inline
+fn ceiling(value: f64) -> u64 {
+    let whole = value.to_u64()
+    if whole.to_f64() < value { whole + 1 } else { whole }
+}
+
+@inline
+fn smaller(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+
+@inline
+fn larger(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+
+/// Adds the signed area to the right of an edge to every row it crosses.
+fn line(from: Point, to: Point, mut cells: [f32], mut area: Box2) {
+    if from.y == to.y { return }
+    let is_down = from.y < to.y
+    let upper = if is_down { from } else { to }
+    let lower = if is_down { to } else { from }
+    let slope = (lower.x - upper.x) / (lower.y - upper.y)
+    let first = upper.y.to_u64()
+    let last = std.num.min(area.height, ceiling(lower.y))
+    area.top = std.num.min(area.top, first)
+    area.bottom = std.num.max(area.bottom, last)
+    for row: u64 in first..last {
+        let top = larger(row.to_f64(), upper.y)
+        let bottom = smaller(row.to_f64() + 1.0, lower.y)
+        let a = upper.x + (top - upper.y) * slope
+        let b = upper.x + (bottom - upper.y) * slope
+        let left = smaller(a, b)
+        let right = larger(a, b)
+        let amount = if is_down { bottom - top } else { top - bottom }
+        let x = left.to_u64()
+        let end = ceiling(right)
+        let covered = 0.0
+        while true {
+            let near = x.to_f64()
+            let is_last = x + 1 >= end
+            let total = if is_last { 1.0 } else { (near + 1.0 - left) / (right - left) }
+            let share = amount * (total - covered)
+            let middle = (larger(left, near) + smaller(right, near + 1.0)) / 2.0 - near
+            let at = row * (area.width + 2) + x - area.left
+            cells[at] = (cells[at].to_f64() + share * (1.0 - middle)).to_f32()
+            cells[at + 1] = (cells[at + 1].to_f64() + share * middle).to_f32()
+            if is_last { break }
+            covered = total
+            x += 1
+        }
+    }
+}
+
+/// Turns one row of edge areas into levels, and clears it for the next line of text.
+pub fn settle(mut cells: [f32], mut levels: [u8]) {
+    let sum = 0.0
+    for x: u64 in 0..levels.len() {
+        sum += cells[x].to_f64()
+        cells[x] = 0.0
+        let cover = if sum < 0.0 { -sum } else { sum }
+        if cover > 1.0 { cover = 1.0 }
+        levels[x] = (cover.to_f32().to_f64() * 12.0 + 0.5).to_u8()
+    }
+    cells[levels.len()] = 0.0
+    cells[levels.len() + 1] = 0.0
+}

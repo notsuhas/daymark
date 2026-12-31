@@ -1,0 +1,82 @@
+/// Marks, sampled 4 by 4 per pixel. `stencils.ts` draws the same shapes for the browser.
+namespace daymark.kernel
+
+pub const LEVELS: u64 = 12
+const SAMPLES: u64 = 4
+
+/// Whether a point is inside, by its distance from the center. Closer points are always inside.
+fn contains(mark: u64, scale: f64, dx: f64, dy: f64) -> bool {
+    match mark {
+        0 => in_box(0.15 * scale, 0.36 * scale, 0.1, dx, dy),
+        1 => in_box(0.34 * scale, 0.34 * scale, 0.06, dx, dy),
+        2 => dx + dy <= 0.39 * scale,
+        _ => dx * dx + dy * dy <= (0.35 * scale) * (0.35 * scale),
+    }
+}
+
+fn in_box(half_width: f64, half_height: f64, radius: f64, dx: f64, dy: f64) -> bool {
+    let x = dx - (half_width - radius)
+    let y = dy - (half_height - radius)
+    if x < 0.0 { x = 0.0 }
+    if y < 0.0 { y = 0.0 }
+    x * x + y * y <= radius * radius
+}
+
+/// The first covered sample in each line of samples, from the top edge to the center.
+fn trace(mark: u64, scale: f64, grow_x: f64, grow_y: f64, pitch: u64, mut edge: [u32]) {
+    let half = pitch * SAMPLES / 2
+    let start = half
+    for line: u64 in 0..half {
+        let dy = distance(line, pitch) + grow_y
+        while start > 0 && contains(mark, scale, distance(start - 1, pitch) + grow_x, dy) { start -= 1 }
+        edge[line] = start.to_u32()
+    }
+}
+
+@inline
+fn distance(sample: u64, pitch: u64) -> f64 {
+    let from_center = (sample.to_f64() + 0.5) / 4.0 / pitch.to_f64() - 0.5
+    if from_center < 0.0 { -from_center } else { from_center }
+}
+
+/// The middle row of an odd cell reaches past the center, where lines mirror the ones above.
+@inline
+fn start_of(edge: [u32], half: u64, line: u64) -> u64 {
+    edge[if line < half { line } else { half * 2 - 1 - line }].to_u64()
+}
+
+/// Counts the covered samples in one pixel.
+fn hits(edge: [u32], half: u64, x: u64, y: u64) -> u64 {
+    let first = x * SAMPLES
+    let total: u64 = 0
+    for i: u64 in 0..SAMPLES {
+        let start = start_of(edge, half, y * SAMPLES + i)
+        let from = std.num.max(first, start)
+        let to = std.num.min(first + SAMPLES, half * 2 - start)
+        if to > from { total += to - from }
+    }
+    total
+}
+
+/// Fills `levels` with the top half of a mark, one row after another.
+pub fn stencil(mark: u64, is_today: bool, is_outline: bool, pitch: u64, mut edges: [u32], mut levels: [u8]) {
+    let half = pitch * SAMPLES / 2
+    let scale = if is_today { 1.28 } else { 1.0 }
+    let has_hole = is_today && is_outline
+    trace(mark, scale, 0.0, 0.0, pitch, mut edges[0..half])
+    if has_hole {
+        let thickness = 1.5 / pitch.to_f64()
+        if thickness < 0.09 { thickness = 0.09 }
+        trace(mark, scale, thickness, thickness * 0.4, pitch, mut edges[half..half * 2])
+    }
+    let middle = (pitch + 1) / 2
+    for y: u64 in 0..middle {
+        for x: u64 in 0..middle {
+            let covered = hits(edges[0..half], half, x, y)
+            if has_hole { covered -= hits(edges[half..half * 2], half, x, y) }
+            let level = ((covered * LEVELS + 8) / 16).to_u8()
+            levels[y * pitch + x] = level
+            levels[y * pitch + pitch - 1 - x] = level
+        }
+    }
+}

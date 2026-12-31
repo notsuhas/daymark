@@ -3,10 +3,12 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./kernel.wasm": "./src/kernel/kernel.wasm"
   },
   "scripts": {
-    "glyphs": "bun scripts/build-glyphs.ts"
+    "glyphs": "bun scripts/build-glyphs.ts",
+    "kernel": "bun scripts/build-kernel.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

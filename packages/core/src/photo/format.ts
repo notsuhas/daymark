@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { designFromQuery, type TDesign } from "../calendar/design";
+import { countOf } from "../drawing/layout";
 import { needsPlain, photoLayouts, type IRows } from "./rows";
 
 /**
@@ -143,7 +144,7 @@ function checkedPack(
 
   const split = layouts[0]?.bands.length ?? 0;
   const counts = layouts.map(
-    ({ layout }) => new Map(layout.strips.map(({ y, cells }) => [y, cells.length])),
+    ({ layout }) => new Map(layout.strips.map((strip) => [strip.y, countOf(strip)])),
   );
 
   return { design, bands: bands.slice(0, split), year: bands.slice(split), body, counts };

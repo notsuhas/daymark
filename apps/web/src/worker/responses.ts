@@ -28,8 +28,8 @@ export function wallpaper(parts: Uint8Array[] | null): Response {
 }
 
 /** Uses the design's time zone, or the caller's location for links written by hand. */
-export function todayFor(design: TDesign, request: Request): TDay {
-  const located = request.cf?.timezone;
+export function todayFor(design: TDesign, request?: Request): TDay {
+  const located = request?.cf?.timezone;
   const timeZone = design.tz ?? (typeof located === "string" ? located : "UTC");
 
   return dayInTimeZone(new Date(), timeZone);

@@ -1,0 +1,126 @@
+/// Raw deflate, one repeat at a time. See RFC 1951.
+namespace daymark.kernel
+
+/// Where the next bits go in the output.
+pub struct Writer { at: u64, bits: u64, count: u64 }
+
+pub const MIN_MATCH: u64 = 3
+const MAX_MATCH: u64 = 258
+
+/// Deflate sends Huffman codes starting from their highest bit.
+@inline
+fn reversed(code: u64, bits: u64) -> u64 {
+    let out: u64 = 0
+    for bit: u64 in 0..bits { out = out | (((code >> bit) & 1) << (bits - 1 - bit)) }
+    out
+}
+
+@inline
+pub fn put(mut w: Writer, mut out: [u8], code: u64, bits: u64) {
+    w.bits = w.bits | (code << w.count)
+    w.count += bits
+    while w.count >= 8 {
+        out[w.at] = (w.bits & 255).to_u8()
+        w.at += 1
+        w.bits = w.bits >> 8
+        w.count -= 8
+    }
+}
+
+/// Starts a block with the fixed codes.
+pub fn open_block(mut w: Writer, mut out: [u8]) { put(mut w, mut out, 2, 3) }
+
+/// Ends on a byte boundary with an empty stored block, the same as a full flush in zlib.
+pub fn close_block(mut w: Writer, mut out: [u8]) {
+    put(mut w, mut out, 0, 7)
+    put(mut w, mut out, 0, 3)
+    if w.count > 0 { put(mut w, mut out, 0, 8 - w.count) }
+    put(mut w, mut out, 0xffff0000, 32)
+}
+
+/// Values from 0 to 143.
+@inline
+pub fn literal(mut w: Writer, mut out: [u8], value: u64) {
+    put(mut w, mut out, reversed(0x30 + value, 8), 8)
+}
+
+fn log2(value: u64) -> u64 {
+    let bits: u64 = 0
+    let rest = value >> 1
+    while rest > 0 { bits += 1; rest = rest >> 1 }
+    bits
+}
+
+/// Lengths and distances grow in groups of `1 << shift` codes for each extra bit.
+fn extra_bits(value: u64, shift: u64) -> u64 {
+    let size = log2(value)
+    if size > shift { size - shift } else { 0 }
+}
+
+/// Copies `length` bytes from `distance` bytes back. The length is 0 or at least 3.
+pub fn copy(mut w: Writer, mut out: [u8], distance: u64, length: u64) {
+    if length == 0 { return }
+    let far = distance - 1
+    let far_extra = extra_bits(far, 1)
+    let far_code = reversed(far_extra * 2 + (far >> far_extra), 5)
+    let far_rest = far & ((1u64 << far_extra) - 1)
+    let left = length
+    while left > 0 {
+        let size = std.num.min(left, MAX_MATCH)
+        // Never leaves a rest that is too short to copy.
+        if left > size && left - size < MIN_MATCH { size = left - MIN_MATCH }
+        if size == MAX_MATCH {
+            put(mut w, mut out, reversed(0xc5, 8), 8)
+        } else {
+            let value = size - MIN_MATCH
+            let extra = extra_bits(value, 2)
+            let symbol = extra * 4 + (value >> extra) + 1
+            if symbol < 24 {
+                put(mut w, mut out, reversed(symbol, 7), 7)
+            } else {
+                put(mut w, mut out, reversed(0xc0 + symbol - 24, 8), 8)
+            }
+            put(mut w, mut out, value & ((1u64 << extra) - 1), extra)
+        }
+        put(mut w, mut out, far_code, 5)
+        put(mut w, mut out, far_rest, far_extra)
+        left -= size
+    }
+}
+
+pub fn run(mut w: Writer, mut out: [u8], value: u64, length: u64) {
+    if length == 0 { return }
+    literal(mut w, mut out, value)
+    if length > MIN_MATCH {
+        copy(mut w, mut out, 1, length - 1)
+    } else {
+        for _i: u64 in 1..length { literal(mut w, mut out, value) }
+    }
+}
+
+/// A long stretch of zeros at 2 bits for every 258 bytes, with codes for just that one copy.
+pub fn blank(mut w: Writer, mut out: [u8], length: u64) {
+    let rest = (length - 1) % MAX_MATCH
+    open_block(mut w, mut out)
+    run(mut w, mut out, 0, rest + 1)
+    put(mut w, mut out, 0, 7)
+    put(mut w, mut out, 4, 3)
+    put(mut w, mut out, 29, 5)
+    put(mut w, mut out, 0, 5)
+    put(mut w, mut out, 14, 4)
+    for i: u64 in 0..18 { put(mut w, mut out, if i == 2 || i == 17 { 1u64 } else { 0u64 }, 3) }
+    // Code lengths: zeros for 0 to 255, a 1 for the end, zeros, then 1s for length 258 and distance 1.
+    put(mut w, mut out, 1, 1)
+    put(mut w, mut out, 127, 7)
+    put(mut w, mut out, 1, 1)
+    put(mut w, mut out, 107, 7)
+    put(mut w, mut out, 0, 1)
+    put(mut w, mut out, 1, 1)
+    put(mut w, mut out, 17, 7)
+    put(mut w, mut out, 0, 2)
+    for _i: u64 in 0..(length - 1 - rest) / MAX_MATCH { put(mut w, mut out, 1, 2) }
+    // One bit ends the block, then an empty stored block lines up the next byte.
+    put(mut w, mut out, 0, 4)
+    if w.count > 0 { put(mut w, mut out, 0, 8 - w.count) }
+    put(mut w, mut out, 0xffff0000, 32)
+}

@@ -1,10 +1,11 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
-import { labelsOf, type ILabel } from "./labels";
-import { layoutOf, type ICell, type ILayout } from "./layout";
-import { LEVELS, paintStrip, PALETTE_OFFSET, stateOf, stencilsFor, type TMarkState } from "./marks";
 import { activeDesign, progressOf } from "../calendar/progress";
 import { paintText } from "../text/text";
+import { labelsOf, type ILabel } from "./labels";
+import { layoutOf } from "./layout";
+import { paintStrip, PALETTE_OFFSET, segmentsOf, type ISegment } from "./marks";
+import { stencilsFor } from "./stencils";
 
 /** A slice of the wallpaper. Slices that look the same share one `pixels` array. */
 export interface IBand {
@@ -14,70 +15,90 @@ export interface IBand {
   pixels: Uint8Array | undefined;
 }
 
-export function drawBands(original: TDesign, today: TDay): IBand[] {
-  const design = activeDesign(original, today);
-  const layout = layoutOf(design, today);
-  const texts = labelsOf(design, today, layout).map((label) => textBand(label, design.w));
-  const bands = [...texts, ...markBands(design, today, layout)].sort((a, b) => a.y - b.y);
-
-  return fillGaps(bands, design.h);
+/** What a wallpaper shows, before any pixels are drawn. */
+interface IScene {
+  labels: ILabel[];
+  /** Strips with the same `key` look the same. */
+  strips: { y: number; key: string; segments: ISegment[] }[];
+  pitch: number;
 }
 
-function markBands(design: TDesign, today: TDay, layout: ILayout): IBand[] {
+export function sceneOf(original: TDesign, today: TDay): IScene {
+  const design = activeDesign(original, today);
+  const layout = layoutOf(design, today);
   const progress = progressOf(design, today);
-  const stencils = stencilsFor(design, layout.pitch);
-  const painted = new Map<string, Uint8Array>();
+  const { pitch } = layout;
 
-  return layout.strips.map((strip) => {
-    const states = strip.cells.map((cell) => stateOf(cell.index, progress));
-    const key = signatureOf(strip.cells, states, layout.pitch);
-    const pixels = painted.get(key) ?? paintStrip(design.w, strip.cells, states, stencils);
+  return {
+    labels: labelsOf(design, today, layout),
+    strips: layout.strips.map((strip) => {
+      const segments = segmentsOf(strip, progress, pitch);
+      const key = segments.map(({ x, count, state }) => `${x}${state}${count}`).join();
+
+      return { y: strip.y, key, segments };
+    }),
+    pitch,
+  };
+}
+
+export function drawBands(design: TDesign, today: TDay): IBand[] {
+  const { labels, strips, pitch } = sceneOf(design, today);
+  const stencils = stencilsFor(design, pitch);
+  const painted = new Map<string, Uint8Array>();
+  const marks = strips.map(({ y, key, segments }): IBand => {
+    const pixels = painted.get(key) ?? paintStrip(design.w, segments, stencils);
 
     painted.set(key, pixels);
 
-    return { y: strip.y, height: layout.pitch, pixels };
+    return { y, height: pitch, pixels };
   });
-}
+  const texts = labels.map((label): IBand => {
+    const { y, height } = label.line;
 
-/** Names each run of neighboring marks in the same state, so equal strips get equal names. */
-function signatureOf(cells: readonly ICell[], states: readonly TMarkState[], pitch: number) {
-  let signature = "";
-  let nextX = -1;
-
-  cells.forEach((cell, i) => {
-    if (cell.x !== nextX || states[i] !== states[i - 1]) signature += `${cell.x}${states[i]}`;
-
-    nextX = cell.x + pitch;
+    return { y, height, pixels: textPixels(label, design.w) };
   });
 
-  return `${signature}-${nextX}`;
+  return fillGaps([...texts, ...marks], design.h).map((band) => ({ pixels: undefined, ...band }));
 }
 
-function textBand({ line, text }: ILabel, width: number): IBand {
-  const coverage = paintText(text, width, line);
-  const pixels = new Uint8Array(coverage.length);
+function textPixels({ line, text }: ILabel, width: number): Uint8Array {
+  const pixels = new Uint8Array(width * line.height);
+  const ink = paintText(text, width, line);
 
-  for (let i = 0; i < pixels.length; i++) {
-    const level = Math.round((coverage[i] ?? 0) * LEVELS);
+  for (let i = 0; i < ink.levels.length; i++) {
+    const level = ink.levels[i] ?? 0;
 
-    if (level > 0) pixels[i] = PALETTE_OFFSET.ink + level;
+    if (level === 0) continue;
+
+    const row = ink.top + Math.floor(i / ink.width);
+
+    pixels[row * width + ink.left + (i % ink.width)] = PALETTE_OFFSET.ink + level;
   }
 
-  return { y: line.y, height: line.height, pixels };
+  return pixels;
 }
 
-function fillGaps(bands: readonly IBand[], height: number): IBand[] {
-  const filled: IBand[] = [];
+interface IRows {
+  y: number;
+  height: number;
+}
+
+/** Sorts the drawn bands and adds plain ones, so together they cover the whole height. */
+export function fillGaps<TBand extends IRows>(
+  bands: readonly TBand[],
+  height: number,
+): (TBand | IRows)[] {
+  const filled: (TBand | IRows)[] = [];
   let y = 0;
 
-  for (const band of bands) {
-    if (band.y > y) filled.push({ y, height: band.y - y, pixels: undefined });
+  for (const band of bands.toSorted((a, b) => a.y - b.y)) {
+    if (band.y > y) filled.push({ y, height: band.y - y });
 
     filled.push(band);
     y = band.y + band.height;
   }
 
-  if (y < height) filled.push({ y, height: height - y, pixels: undefined });
+  if (y < height) filled.push({ y, height: height - y });
 
   return filled;
 }

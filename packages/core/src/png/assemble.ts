@@ -1,3 +1,5 @@
+import { adler32, joinAdler } from "./adler";
+
 /**
  * A PNG built from separately compressed slices. Repeated slices are compressed once, which keeps
  * a full-size wallpaper far below the 10 ms of CPU that Workers Free allows.
@@ -22,8 +24,6 @@ interface IPngHeader {
 
 const SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
 const BIT_DEPTH = 8;
-const ADLER_BASE = 65521;
-const ADLER_RUN = 5552;
 const text = new TextEncoder();
 const IDAT = text.encode("IDAT");
 
@@ -39,55 +39,33 @@ function crc32(...parts: Uint8Array[]): number {
   let crc = 0xffffffff;
 
   for (const part of parts) {
-    for (const byte of part) crc = (CRC_TABLE[(crc ^ byte) & 255] ?? 0) ^ (crc >>> 8);
+    for (let i = 0; i < part.length; i++) {
+      crc = (CRC_TABLE[(crc ^ (part[i] ?? 0)) & 255] ?? 0) ^ (crc >>> 8);
+    }
   }
 
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-function adler32(bytes: Uint8Array): number {
-  let a = 1;
-  let b = 0;
-
-  for (let start = 0; start < bytes.length; start += ADLER_RUN) {
-    const end = Math.min(start + ADLER_RUN, bytes.length);
-
-    for (let i = start; i < end; i++) {
-      a += bytes[i] ?? 0;
-      b += a;
-    }
-
-    a %= ADLER_BASE;
-    b %= ADLER_BASE;
-  }
-
-  return ((b << 16) | a) >>> 0;
-}
-
-/** Checksum of two byte runs joined together, from the checksums of each run. */
-function joinAdler(first: number, second: number, secondLength: number): number {
-  const a1 = first & 0xffff;
-  const a2 = second & 0xffff;
-  const a = (a1 + a2 + ADLER_BASE - 1) % ADLER_BASE;
-  const carried = ((secondLength % ADLER_BASE) * (a1 + ADLER_BASE - 1)) % ADLER_BASE;
-  const b = ((first >>> 16) + (second >>> 16) + carried) % ADLER_BASE;
-
-  return ((b << 16) | a) >>> 0;
+/** zlib has fast versions of both checksums, so the Worker passes them in. */
+export interface ICompressor {
+  deflate: TDeflate;
+  crc?: (deflated: Uint8Array) => number;
+  adler?: (raw: Uint8Array) => number;
 }
 
 export function sliceOf(
   raw: Uint8Array,
-  deflate: TDeflate,
-  checksum?: (bytes: Uint8Array) => number,
+  { deflate, crc = dataCrc, adler = adler32 }: ICompressor,
 ): ISlice {
   const deflated = deflate(raw);
 
-  return {
-    deflated,
-    rawLength: raw.length,
-    adler: adler32(raw),
-    crc: checksum ? checksum(deflated) : crc32(IDAT, deflated),
-  };
+  return { deflated, rawLength: raw.length, adler: adler(raw), crc: crc(deflated) };
+}
+
+/** Checksum of a data chunk, which covers its name too. */
+function dataCrc(deflated: Uint8Array): number {
+  return crc32(IDAT, deflated);
 }
 
 function uint32(value: number): Uint8Array {

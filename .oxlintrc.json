@@ -40,7 +40,11 @@
       }
     },
     {
-      "files": ["packages/core/src/testing/**/*", "packages/core/**/__tests__/**/*"],
+      "files": [
+        "packages/core/src/testing/**/*",
+        "packages/core/**/__tests__/**/*",
+        "packages/core/scripts/**/*"
+      ],
       "rules": {
         "no-restricted-imports": "off"
       }

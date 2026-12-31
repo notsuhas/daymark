@@ -1,10 +1,13 @@
-import { designFromQuery, renderFlat } from "@daymark/core";
+import { designFromQuery } from "@daymark/core";
 
-import { deflate } from "./codec";
+import { drawFlat } from "./flat";
 import { photoWallpaper, savePhoto, type IBindings } from "./photos";
 import { problem, todayFor, wallpaper } from "./responses";
+import { warmUp } from "./warm-up";
 
 const READS = ["GET", "HEAD"];
+
+warmUp();
 
 function route(request: Request, env: IBindings): Response | Promise<Response> {
   const url = new URL(request.url);
@@ -28,7 +31,7 @@ function flatWallpaper(url: URL, request: Request): Response {
 
   if (request.method === "HEAD") return wallpaper(null);
 
-  return wallpaper(renderFlat(parsed.design, todayFor(parsed.design, request), deflate));
+  return wallpaper([drawFlat(parsed.design, todayFor(parsed.design, request))]);
 }
 
 export default {

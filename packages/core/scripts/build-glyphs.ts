@@ -2,7 +2,11 @@
 import { parse, type Font } from "opentype.js";
 import { decompress } from "wawoff2";
 
+import { encodeUnit } from "../src/text/outline";
+
 const UNITS = 1000;
+/** text.ts leaves a quarter of the text size free around a line. */
+const MAX_REACH = 250;
 const files = ["latin", "latin-ext"].map((subset) =>
   Bun.resolveSync(
     `@fontsource/overpass/files/overpass-${subset}-600-normal.woff2`,
@@ -36,20 +40,29 @@ for (const [first, last] of ranges) {
 
     const glyph = font.charToGlyph(char);
     const path = glyph.getPath(0, 0, UNITS);
+    const advance = Math.round(((glyph.advanceWidth ?? 0) / font.unitsPerEm) * UNITS);
+    const at = (...n: number[]) => n.map((v) => encodeUnit(Math.round(v))).join("");
+    let pen = "";
     const outline = path.commands
       .map((c) => {
-        const at = (...n: number[]) => n.map((v) => Math.round(v)).join(" ");
+        if (c.type === "Z") return "";
+        if (c.type === "C") throw new Error(`${char} has a cubic curve, which text.ts can't draw`);
 
-        if (c.type === "M") return `M${at(c.x, c.y)}`;
-        if (c.type === "L") return `L${at(c.x, c.y)}`;
-        if (c.type === "Q") return `Q${at(c.x1, c.y1, c.x, c.y)}`;
-        if (c.type === "C") return `C${at(c.x1, c.y1, c.x2, c.y2, c.x, c.y)}`;
+        const reach = Math.max(-c.x, c.x - advance);
 
-        return "Z";
+        if (reach > MAX_REACH) throw new Error(`${char} reaches ${reach} units past its advance`);
+
+        const isStill = c.type === "L" && at(c.x, c.y) === pen;
+
+        pen = at(c.x, c.y);
+
+        if (isStill) return "";
+
+        return c.type === "Q" ? `Q${at(c.x1, c.y1)}${pen}` : `${c.type}${pen}`;
       })
       .join("");
 
-    table[char] = [Math.round(((glyph.advanceWidth ?? 0) / font.unitsPerEm) * UNITS), outline];
+    table[char] = [advance, outline];
   }
 }
 

@@ -19,7 +19,7 @@ export const THEMES: readonly [ITheme, ...ITheme[]] = [
     ground: "0a1420",
     lived: "dbe7ee",
     today: "ffc53d",
-    ahead: "24384a",
+    ahead: "314a60",
   },
   { id: "kelp", name: "Kelp", ground: "0b1a14", lived: "a9d6b4", today: "ff8f6b", ahead: "1f3a2e" },
   { id: "plum", name: "Plum", ground: "1a0e1f", lived: "e3b9e6", today: "8ff0d2", ahead: "3b2444" },

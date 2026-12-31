@@ -34,10 +34,14 @@ export function unfilterRows(filtered: Uint8Array, width: number, height: number
       continue;
     }
 
-    for (let i = 0; i < rowBytes; i++) {
-      const left = i < CHANNELS ? 0 : (rgb[to + i - CHANNELS] ?? 0);
+    let red = 0;
+    let green = 0;
+    let blue = 0;
 
-      rgb[to + i] = (filtered[from + i] ?? 0) + left;
+    for (let i = 0; i < rowBytes; i += CHANNELS) {
+      rgb[to + i] = red += filtered[from + i] ?? 0;
+      rgb[to + i + 1] = green += filtered[from + i + 1] ?? 0;
+      rgb[to + i + 2] = blue += filtered[from + i + 2] ?? 0;
     }
   }
 

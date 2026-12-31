@@ -1,8 +1,8 @@
 import { parseColor, type IColor } from "../colors/colors";
 import { designToQuery, type TDesign } from "../calendar/design";
 import type { IStrip } from "../drawing/layout";
-import { stencilsFor } from "../drawing/marks";
-import { stampMark, stampText } from "./pack";
+import { stencilsFor } from "../drawing/stencils";
+import { stampMark, stampText } from "./stamp";
 import { writePack, type TPackBand, type TSliceRef } from "./format";
 import { sliceOf, type TDeflate } from "../png/assemble";
 import { filterRows } from "../png/sub-filter";
@@ -21,7 +21,7 @@ export function bakePhoto(
   const store = (rgb: Uint8Array, height: number, raw = false): TSliceRef => {
     const slice = raw
       ? { deflated: rgb, adler: 0, crc: 0 }
-      : sliceOf(filterRows(rgb, design.w, height), deflate);
+      : sliceOf(filterRows(rgb, design.w, height), { deflate });
     const ref = { at: size, length: slice.deflated.length, adler: slice.adler, crc: slice.crc };
 
     body.push(slice.deflated);
@@ -36,7 +36,13 @@ export function bakePhoto(
       const marked = rgb.slice();
 
       for (const { x } of strip.cells) {
-        stampMark(marked, design.w, { x, y: 0 }, stencils.normal, layout.pitch, color);
+        stampMark(
+          { bytes: marked, stride: design.w * 3 },
+          x * 3,
+          stencils.normal,
+          layout.pitch,
+          color,
+        );
       }
 
       return marked;

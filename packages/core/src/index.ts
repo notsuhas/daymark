@@ -13,10 +13,12 @@ export {
   type TParsedDesign,
 } from "./calendar/design";
 export { DEVICES, type IDevice } from "./devices/devices";
+export { lockScreenOf, type IArea, type ILockScreen } from "./devices/lock-screen";
 export { paletteOf, renderFlat } from "./png/flat";
+export { kernelOf, type TDrawFlat } from "./kernel/kernel";
 export { bakePhoto } from "./photo/bake";
 export { composePhoto, readPack } from "./photo/pack";
 export { layoutOf } from "./drawing/layout";
-export { LEVELS } from "./drawing/marks";
+export { LEVELS } from "./drawing/stencils";
 export { activeDesign, progressOf, weekOfLife } from "./calendar/progress";
 export { THEMES, type ITheme } from "./colors/themes";

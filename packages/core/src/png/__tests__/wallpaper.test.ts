@@ -54,6 +54,19 @@ test("bands cover the wallpaper once with no overlap", () => {
   expect(y).toBe(wanted.h);
 });
 
+test("every month keeps its last day", () => {
+  const wanted = design("cal=year&group=months&mark=square");
+  const today = day("2026-12-31");
+  const { strips, pitch } = layoutOf(wanted, today);
+  const bands = new Map(drawBands(wanted, today).map((band) => [band.y, band]));
+  const middle = pitch >> 1;
+  const bare = strips.flatMap(({ y, cells }) =>
+    cells.filter(({ x }) => !bands.get(y)?.pixels?.[middle * wanted.w + x + middle]),
+  );
+
+  expect(bare).toEqual([]);
+});
+
 describe("photo wallpapers", () => {
   const photoOf = (width: number, height: number) =>
     Uint8ClampedArray.from({ length: width * height * 4 }, (_, i) =>
@@ -90,7 +103,7 @@ describe("photo wallpapers", () => {
   const tally = (colors: string[]) => ({
     lived: colors.filter((color) => color === "dbe7ee").length,
     today: colors.filter((color) => color === "ffc53d").length,
-    ahead: colors.filter((color) => color === "24384a").length,
+    ahead: colors.filter((color) => color === "314a60").length,
   });
 
   test.each([

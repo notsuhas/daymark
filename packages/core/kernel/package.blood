@@ -1,0 +1,7 @@
+/// The part of Daymark that turns a described wallpaper into a finished PNG.
+Package {
+    name: "daymark.kernel"
+    src: "."
+    caps: []
+    ffi: Ffi { symbols: ["draw"] }
+}

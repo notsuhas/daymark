@@ -74,5 +74,5 @@ export function needsPlain(design: TDesign, strip: IStrip, pitch: number): boole
 
   const leapEnd = { whole: 365, months: 59, quarters: 90 }[design.group];
 
-  return strip.cells.some((cell) => cell.index === leapEnd);
+  return strip.runs.some(({ index, count }) => index <= leapEnd && leapEnd < index + count);
 }

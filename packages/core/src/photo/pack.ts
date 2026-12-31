@@ -1,21 +1,19 @@
-import type { TDesign } from "../calendar/design";
 import type { TDay } from "../calendar/dates";
 import { parseColor, type IColor } from "../colors/colors";
 import { labelsOf, type ILabel } from "../drawing/labels";
-import { layoutOf, type IStrip } from "../drawing/layout";
-import { LEVELS, stateOf, stencilsFor, type TMarkState } from "../drawing/marks";
-import { assemblePng, sliceOf, type ISlice, type TDeflate } from "../png/assemble";
+import { countOf, layoutOf } from "../drawing/layout";
+import { segmentsOf, stencilFor, type ISegment } from "../drawing/marks";
+import { stencilsFor, type IStencil } from "../drawing/stencils";
+import { assemblePng, sliceOf, type ICompressor, type ISlice } from "../png/assemble";
 import { activeDesign, progressOf } from "../calendar/progress";
 import { unfilterRows, plainRows } from "../png/sub-filter";
-import { paintText } from "../text/text";
 import type { IPack, TPackBand, TSliceRef } from "./format";
+import { stampMark, stampText } from "./stamp";
 
 export { readPack } from "./format";
 
-export interface ICodec {
-  deflate: TDeflate;
+export interface ICodec extends ICompressor {
   inflate: (deflated: Uint8Array, length: number) => Uint8Array;
-  crc?: (bytes: Uint8Array) => number;
 }
 
 export function composePhoto(pack: IPack, today: TDay, codec: ICodec): Uint8Array[] {
@@ -33,16 +31,10 @@ export function composePhoto(pack: IPack, today: TDay, codec: ICodec): Uint8Arra
     const label = labels.get(stored.y);
 
     if (strip) {
-      const states = strip.cells.map((cell) => stateOf(cell.index, progress));
+      const segments = segmentsOf(strip, progress, layout.pitch);
+      const isWhole = countOf(strip) === counts?.get(stored.y);
 
-      return composeStrip(
-        pack,
-        stored,
-        strip,
-        states,
-        codec,
-        strip.cells.length === counts?.get(stored.y),
-      );
+      return composeStrip(pack, stored, segments, codec, isWhole);
     }
 
     if (label && label.line !== layout.headline) return composeText(pack, stored, label, codec);
@@ -67,79 +59,119 @@ function storedSlice(pack: IPack, stored: TPackBand, ref: TSliceRef | undefined)
 function composeStrip(
   pack: IPack,
   stored: TPackBand,
-  strip: IStrip,
-  states: readonly TMarkState[],
+  segments: readonly ISegment[],
   codec: ICodec,
   isWhole: boolean,
 ): ISlice {
-  const [first] = states;
+  const state = segments[0]?.state;
 
-  if (isWhole && first && first !== "today" && states.every((state) => state === first)) {
-    return storedSlice(pack, stored, stored[first]);
+  if (isWhole && state && state !== "today" && segments.every((part) => part.state === state)) {
+    return storedSlice(pack, stored, stored[state]);
   }
 
-  const { w: width } = pack.design;
-  const todayColor = parseColor(pack.design.today);
+  const { design } = pack;
+  const { w: width } = design;
   const { height } = stored;
-  const open = (ref: TSliceRef | undefined) =>
-    unfilterRows(
-      codec.inflate(storedSlice(pack, stored, ref).deflated, (width * 3 + 1) * height),
-      width,
-      height,
-    );
-  const stencils = stencilsFor(pack.design, height);
+  const stencils = stencilsFor(design, height);
+  const inflate = (ref: TSliceRef | undefined) =>
+    codec.inflate(storedSlice(pack, stored, ref).deflated, (width * 3 + 1) * height);
 
   // A bare band is cheaper to stamp once than decoding three different versions.
   if (stored.plain) {
     const rgb =
       stored.plain.adler === 0 && stored.plain.crc === 0
         ? new Uint8Array(storedSlice(pack, stored, stored.plain).deflated)
-        : open(stored.plain);
-    const colors = {
-      today: todayColor,
-      ahead: parseColor(pack.design.ahead),
-      lived: parseColor(pack.design.lived),
-    };
+        : unfilterRows(inflate(stored.plain), width, height);
 
-    strip.cells.forEach(({ x }, i) => {
-      const state = states[i] ?? "ahead";
-      const shape = state === "today" ? stencils.today : stencils.normal;
+    for (const { x, count, state } of segments) {
+      const color = parseColor(design[state]);
+      const shape = stencilFor(state, stencils);
 
-      stampMark(rgb, width, { x, y: 0 }, shape, height, colors[state]);
-    });
-
-    return sliceOf(plainRows(rgb, width, height), codec.deflate, codec.crc);
-  }
-
-  const rgb = open(stored.ahead);
-  const lived = states.includes("lived") ? open(stored.lived) : undefined;
-
-  strip.cells.forEach(({ x }, i) => {
-    if (states[i] === "today") {
-      stampMark(rgb, width, { x, y: 0 }, stencils.today, height, todayColor);
-    } else if (states[i] === "lived" && lived) {
-      for (let y = 0; y < height; y++) {
-        const from = (y * width + x) * 3;
-
-        rgb.set(lived.subarray(from, from + height * 3), from);
+      for (let i = 0; i < count; i++) {
+        stampMark({ bytes: rgb, stride: width * 3 }, (x + i * height) * 3, shape, height, color);
       }
     }
-  });
 
-  return sliceOf(plainRows(rgb, width, height), codec.deflate, codec.crc);
+    return sliceOf(plainRows(rgb, width, height), codec);
+  }
+
+  const rows = inflate(stored.ahead);
+  const lived = segments.some(({ state }) => state === "lived") ? inflate(stored.lived) : undefined;
+
+  for (const { x, count, state } of segments) {
+    if (state === "lived" && lived) copyMarks(rows, lived, width, x, count * height);
+  }
+
+  const today = segments.find(({ state }) => state === "today");
+
+  if (today) stampFiltered(rows, width, today.x, stencils.today, height, parseColor(design.today));
+
+  return sliceOf(rows, codec);
 }
 
-export function stampMark(
-  rgb: Uint8Array,
+/**
+ * Moves columns between two versions of a band without undoing their filter. Marks never touch the
+ * edge of their cell, so the pixels on both sides of a cut are the same bare photo.
+ */
+function copyMarks(to: Uint8Array, from: Uint8Array, width: number, x: number, columns: number) {
+  const stride = width * 3 + 1;
+
+  for (let at = 1 + x * 3; at < to.length; at += stride) {
+    to.set(from.subarray(at, at + columns * 3), at);
+  }
+}
+
+/** Draws a mark over filtered rows, which only needs the colors inside its own cell. */
+function stampFiltered(
+  rows: Uint8Array,
   width: number,
-  at: { x: number; y: number },
-  shape: Uint8Array,
+  x: number,
+  shape: IStencil,
   pitch: number,
   color: IColor,
 ) {
+  const stride = width * 3 + 1;
+  // One pixel more, because the filter stores each pixel as a step from the one before it.
+  const columns = Math.min(pitch + 1, width - x);
+  const cell = new Uint8Array(columns * 3 * pitch);
+  const before = new Uint8Array(3 * pitch);
+
   for (let y = 0; y < pitch; y++) {
-    for (let x = 0; x < pitch; x++) {
-      blend(rgb, ((at.y + y) * width + at.x + x) * 3, color, (shape[y * pitch + x] ?? 0) / LEVELS);
+    const start = y * stride + 1;
+    const end = start + x * 3;
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+
+    for (let at = start; at < end; at += 3) {
+      red += rows[at] ?? 0;
+      green += rows[at + 1] ?? 0;
+      blue += rows[at + 2] ?? 0;
+    }
+
+    before[y * 3] = red;
+    before[y * 3 + 1] = green;
+    before[y * 3 + 2] = blue;
+
+    for (let i = 0; i < columns * 3; i += 3) {
+      const to = y * columns * 3 + i;
+
+      cell[to] = red += rows[end + i] ?? 0;
+      cell[to + 1] = green += rows[end + i + 1] ?? 0;
+      cell[to + 2] = blue += rows[end + i + 2] ?? 0;
+    }
+  }
+
+  stampMark({ bytes: cell, stride: columns * 3 }, 0, shape, pitch, color);
+
+  for (let y = 0; y < pitch; y++) {
+    const from = y * columns * 3;
+    const to = y * stride + 1 + x * 3;
+
+    for (let i = 0; i < columns * 3; i++) {
+      const left = i < 3 ? (before[y * 3 + i] ?? 0) : (cell[from + i - 3] ?? 0);
+
+      rows[to + i] = (cell[from + i] ?? 0) - left;
     }
   }
 }
@@ -153,33 +185,8 @@ function composeText(
   const { w: width } = pack.design;
   const plain = storedSlice(pack, stored, stored.plain);
   const rgb = new Uint8Array(plain.deflated);
+
   stampText(rgb, pack.design, { line, text });
 
-  return sliceOf(plainRows(rgb, width, stored.height), codec.deflate, codec.crc);
-}
-
-export function stampText(
-  rgb: Uint8Array,
-  { w: width, ink, lived }: TDesign,
-  { line, text }: ILabel,
-) {
-  const color = parseColor(ink ?? lived);
-
-  const coverage = paintText(text, width, line);
-
-  for (let i = 0; i < coverage.length; i++) {
-    const level = Math.round((coverage[i] ?? 0) * LEVELS);
-
-    if (level) blend(rgb, i * 3, color, level / LEVELS);
-  }
-}
-
-function blend(rgb: Uint8Array, at: number, { rgb: color, alpha }: IColor, cover: number) {
-  if (cover === 0) return;
-
-  for (let channel = 0; channel < 3; channel++) {
-    const under = rgb[at + channel] ?? 0;
-
-    rgb[at + channel] = Math.round(under + ((color[channel] ?? 0) - under) * cover * alpha);
-  }
+  return sliceOf(plainRows(rgb, width, stored.height), codec);
 }

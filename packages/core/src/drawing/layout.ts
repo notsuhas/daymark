@@ -1,18 +1,28 @@
 import { daysInMonth, parseDay, yearOf, type TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
+import { lockScreenOf } from "../devices/lock-screen";
 import type { ITextLine } from "../text/text";
 
 const LEAP_YEAR = 2024;
 
-export interface ICell {
+interface ICell {
   x: number;
   index: number;
+}
+
+/** Neighboring marks with consecutive indexes. The first one is at `x`. */
+interface IRun {
+  x: number;
+  index: number;
+  count: number;
 }
 
 /** One row of marks across the full width of the wallpaper, `pitch` pixels tall. */
 export interface IStrip {
   y: number;
-  cells: ICell[];
+  runs: IRun[];
+  /** Every mark on its own. A life has thousands, so the Worker reads `runs` instead. */
+  readonly cells: ICell[];
 }
 
 export interface ILayout {
@@ -31,17 +41,24 @@ interface IGrid {
   rows: number;
 }
 
-/** Keeps clear of the clock above and the flashlight and camera buttons below. */
-const SAFE = { left: 0.1, top: 0.3, bottom: 0.86 };
+/** The space at the sides, as a share of the width. */
+const MARGIN = 0.1;
+/** With less height than this, a life may put two years in a row. Older links always have more. */
+const ROOMY = 0.5;
 
 export function layoutOf(design: TDesign, today: TDay): ILayout {
-  const margin = Math.round(design.w * SAFE.left);
-  const top = Math.round(design.h * SAFE.top);
+  const margin = Math.round(design.w * MARGIN);
+  const { free } = lockScreenOf(design);
+  const top = Math.round(design.h * free.top);
   const sizes = textSizes(design);
   const width = design.w - margin * 2;
-  const room = Math.round(design.h * SAFE.bottom) - top - sizes.total;
+  const room = Math.round(design.h * free.bottom) - top - sizes.total;
 
-  const grid = gridFor(design, yearOf(today), width / room);
+  const isRoomy = free.bottom - free.top > ROOMY;
+  const grid =
+    design.cal === "life"
+      ? lifeGrid(design.years, isRoomy ? 0 : width / room)
+      : gridFor(design, yearOf(today), width / room);
   const blockRows = Math.ceil(grid.counts.length / grid.blockColumns);
   const unitsWide = grid.blockColumns * (grid.columns + 1) - 1;
   const unitsTall = blockRows * (grid.rows + 1) - 1;
@@ -94,11 +111,17 @@ function textSizes(design: TDesign) {
   return { headline, caption, note, total: headline.height + caption.height + note.height };
 }
 
-function gridFor(design: TDesign, year: number, aspect: number): IGrid {
-  switch (design.cal) {
-    case "life":
-      return { counts: [design.years * 52], blockColumns: 1, columns: 52, rows: design.years };
+/** A year in each row, or two when the space is so wide that this makes the marks larger. */
+function lifeGrid(years: number, aspect: number): IGrid {
+  const pairs = Math.ceil(years / 2);
+  const isPaired = Math.min(aspect / 104, 1 / pairs) > Math.min(aspect / 52, 1 / years);
+  const [columns, rows] = isPaired ? [104, pairs] : [52, years];
 
+  return { counts: [years * 52], blockColumns: 1, columns, rows };
+}
+
+function gridFor(design: Exclude<TDesign, { cal: "life" }>, year: number, aspect: number): IGrid {
+  switch (design.cal) {
     case "goal": {
       const total = (parseDay(design.to) ?? 0) - (parseDay(design.from) ?? 0) + 1;
 
@@ -157,28 +180,41 @@ function placeMarks(grid: IGrid, origin: IOrigin): IStrip[] {
 
   for (let blockRow = 0; blockRow < origin.blockRows; blockRow++) {
     for (let row = 0; row < grid.rows; row++) {
-      const cells: ICell[] = [];
+      const runs: IRun[] = [];
 
       for (let blockColumn = 0; blockColumn < grid.blockColumns; blockColumn++) {
         const block = blockRow * grid.blockColumns + blockColumn;
-        const count = grid.counts[block] ?? 0;
+        const slot = row * grid.columns;
+        const count = Math.min((grid.counts[block] ?? 0) - slot, grid.columns);
 
-        for (let column = 0; column < grid.columns; column++) {
-          const slot = row * grid.columns + column;
+        if (count <= 0) continue;
 
-          if (slot >= count) break;
+        const x = origin.x + blockColumn * (grid.columns + 1) * pitch;
 
-          const x = origin.x + (blockColumn * (grid.columns + 1) + column) * pitch;
-
-          cells.push({ x, index: (firstIndex[block] ?? 0) + slot });
-        }
+        runs.push({ x, index: (firstIndex[block] ?? 0) + slot, count });
       }
 
-      strips.push({ y: origin.y + (blockRow * (grid.rows + 1) + row) * pitch, cells });
+      strips.push({
+        y: origin.y + (blockRow * (grid.rows + 1) + row) * pitch,
+        runs,
+        get cells() {
+          return cellsOf(runs, pitch);
+        },
+      });
     }
   }
 
   return strips;
+}
+
+export function countOf(strip: IStrip): number {
+  return strip.runs.reduce((sum, { count }) => sum + count, 0);
+}
+
+function cellsOf(runs: readonly IRun[], pitch: number): ICell[] {
+  return runs.flatMap(({ x, index, count }) =>
+    Array.from({ length: count }, (_, i) => ({ x: x + i * pitch, index: index + i })),
+  );
 }
 
 /** The layout with every mark a leap year can have. Only used to bake photo wallpapers. */
