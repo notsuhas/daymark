@@ -1,8 +1,17 @@
+import java.net.URI
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
 }
 
 val ktlint = configurations.create("ktlint")
+
+fun option(name: String): String = providers.gradleProperty("daymark.$name").get()
+
+// The release key stays on one computer, outside the repo. See docs/release.md.
+val signingFile =
+    File(providers.systemProperty("user.home").get(), ".config/daymark/android/signing.properties")
 
 android {
     namespace = "de.theclau.daymark"
@@ -12,7 +21,7 @@ android {
             .toInt()
 
     defaultConfig {
-        applicationId = "de.theclau.daymark"
+        applicationId = option("applicationId")
         minSdk =
             libs.versions.minSdk
                 .get()
@@ -23,22 +32,25 @@ android {
                 .toInt()
         versionCode = 1
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["appName"] = option("appName")
+        manifestPlaceholders["serverHost"] = URI(option("server")).host
+        buildConfigField("String", "SERVER", "\"${option("server")}\"")
     }
 
     buildFeatures {
         buildConfig = true
     }
 
-    // The real key comes from the environment and is never in the repo. See docs/release.md.
-    val keystore = providers.environmentVariable("DAYMARK_KEYSTORE")
-
     signingConfigs {
-        if (keystore.isPresent) {
+        if (signingFile.exists()) {
+            val saved = Properties().apply { signingFile.inputStream().use(::load) }
+
             create("release") {
-                storeFile = file(keystore.get())
-                storePassword = providers.environmentVariable("DAYMARK_KEYSTORE_PASSWORD").get()
-                keyAlias = providers.environmentVariable("DAYMARK_KEY_ALIAS").get()
-                keyPassword = providers.environmentVariable("DAYMARK_KEY_PASSWORD").get()
+                storeFile = signingFile.resolveSibling(saved.getProperty("storeFile"))
+                storePassword = saved.getProperty("storePassword")
+                keyAlias = saved.getProperty("keyAlias")
+                keyPassword = saved.getProperty("keyPassword")
             }
         }
     }
@@ -48,21 +60,7 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
-            signingConfig =
-                when {
-                    keystore.isPresent -> {
-                        signingConfigs.getByName("release")
-                    }
-
-                    providers.gradleProperty("debugSigned").isPresent -> {
-                        signingConfigs
-                            .getByName("debug")
-                    }
-
-                    else -> {
-                        null
-                    }
-                }
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
@@ -104,6 +102,8 @@ kotlin {
 
 dependencies {
     testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.uiautomator)
     ktlint(libs.ktlint)
 }
 
@@ -148,4 +148,12 @@ val fileSizes =
 
 tasks.named("check") {
     dependsOn(ktlintCheck, fileSizes)
+}
+
+if (!signingFile.exists()) {
+    tasks.matching { it.name == "packageRelease" }.configureEach {
+        doLast {
+            logger.warn("This APK is unsigned, so it can't be installed. See docs/release.md.")
+        }
+    }
 }

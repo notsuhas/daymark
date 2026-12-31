@@ -4,7 +4,6 @@ import android.annotation.SuppressLint
 import android.content.Context
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.WallpaperLink
-import de.theclau.daymark.wallpaper.Target
 import java.io.File
 import java.time.Instant
 import java.time.LocalDate
@@ -28,7 +27,6 @@ class Store(
         return Subscription(
             id = id,
             link = link,
-            target = Target.valueOf(text("target")),
             picture =
                 ShownPicture(
                     day = LocalDate.ofEpochDay(saved.getLong("day", 0)),
@@ -37,6 +35,7 @@ class Store(
                 ),
             updatedAt = moment("updatedAt"),
             attemptAt = moment("attemptAt"),
+            wokeAt = moment("wokeAt"),
             failures = saved.getInt("failures", 0),
             problem = saved.getString("problem", null)?.let(Problem::valueOf),
             wasStopped = saved.getBoolean("wasStopped", false),
@@ -49,12 +48,12 @@ class Store(
             .edit()
             .putString("id", subscription.id)
             .putString("link", subscription.link.url)
-            .putString("target", subscription.target.name)
             .putLong("day", subscription.picture.day.toEpochDay())
             .putString("hash", subscription.picture.hash)
             .putString("mark", subscription.picture.mark)
             .putLong("updatedAt", subscription.updatedAt.toEpochMilli())
             .putLong("attemptAt", subscription.attemptAt.toEpochMilli())
+            .putLong("wokeAt", subscription.wokeAt.toEpochMilli())
             .putInt("failures", subscription.failures)
             .putString("problem", subscription.problem?.name)
             .putBoolean("wasStopped", subscription.wasStopped)

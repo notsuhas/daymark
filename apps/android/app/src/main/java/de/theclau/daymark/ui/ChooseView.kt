@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.view.View
 import android.widget.TextView
+import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
 import de.theclau.daymark.link.WallpaperLink
 
@@ -15,10 +16,17 @@ class ChooseView(
     private val problem: TextView = activity.findViewById(R.id.choose_problem)
 
     init {
+        activity.findViewById<View>(R.id.choose_settings).setOnClickListener { openSettings() }
         activity.findViewById<View>(R.id.choose_paste).setOnClickListener { paste() }
         activity.findViewById<View>(R.id.choose_make).setOnClickListener {
-            activity.openSite { showProblem(R.string.choose_no_browser) }
+            activity.openSite(DaymarkApp.updates(activity).settings().server) {
+                showProblem(R.string.choose_no_browser)
+            }
         }
+    }
+
+    private fun openSettings() {
+        activity.startActivity(Intent(activity, SettingsActivity::class.java))
     }
 
     private fun paste() {

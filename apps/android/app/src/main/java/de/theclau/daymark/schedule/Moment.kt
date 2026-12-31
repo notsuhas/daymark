@@ -1,23 +1,26 @@
-package de.theclau.daymark.update
+package de.theclau.daymark.schedule
 
 import android.os.SystemClock
 import java.time.Instant
+import java.time.LocalTime
 import java.time.ZoneId
 
-/** The moment of one update, read once so every decision in it agrees. */
-data class Attempt(
+/** The time and settings of one decision, read once so every part of it agrees. */
+data class Moment(
     val at: Instant,
     val bootedAt: Instant,
     val phoneZone: ZoneId,
+    val updateAt: LocalTime?,
 ) {
     companion object {
-        fun now(): Attempt {
+        fun now(updateAt: LocalTime?): Moment {
             val now = Instant.now()
 
-            return Attempt(
+            return Moment(
                 at = now,
                 bootedAt = now.minusMillis(SystemClock.elapsedRealtime()),
                 phoneZone = ZoneId.systemDefault(),
+                updateAt = updateAt,
             )
         }
     }

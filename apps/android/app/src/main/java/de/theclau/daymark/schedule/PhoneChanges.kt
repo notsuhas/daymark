@@ -11,7 +11,7 @@ class PhoneChanges : BroadcastReceiver() {
         context: Context,
         intent: Intent,
     ) {
-        if (intent.action in HANDLED) DaymarkApp.updates(context).reschedule()
+        if (intent.action in HANDLED) DaymarkApp.updates(context).wake()
     }
 
     private companion object {

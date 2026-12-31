@@ -54,38 +54,19 @@
       android:visibility="gone">
 
       <TextView
-        android:id="@+id/preview_place_label"
-        style="@style/Text.Label"
-        android:text="@string/preview_place" />
+        android:id="@+id/preview_server"
+        style="@style/Text.Label" />
 
-      <RadioGroup
+      <TextView
         android:id="@+id/preview_place"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:checkedButton="@+id/preview_lock"
-        android:contentDescription="@string/preview_place">
-
-        <RadioButton
-          android:id="@id/preview_lock"
-          style="@style/Choice"
-          android:text="@string/place_lock" />
-
-        <RadioButton
-          android:id="@+id/preview_both"
-          style="@style/Choice"
-          android:text="@string/place_both" />
-      </RadioGroup>
+        style="@style/Text"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="12dp" />
 
       <Button
         android:id="@+id/preview_confirm"
         style="@style/Button.Main"
         android:text="@string/preview_confirm" />
-
-      <TextView
-        style="@style/Text.Label"
-        android:layout_marginTop="12dp"
-        android:gravity="center_horizontal"
-        android:text="@string/preview_text" />
     </LinearLayout>
 
     <Button

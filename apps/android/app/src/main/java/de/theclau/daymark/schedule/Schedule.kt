@@ -13,8 +13,8 @@ import java.time.Duration
 import java.time.Instant
 
 /**
- * Keeps two wake-ups for the next update. The job waits for a network and survives a reboot. The
- * alarm runs close to midnight while the phone sleeps, when jobs are held back.
+ * Every automatic update runs in a job, which waits for a network and survives a reboot. While the
+ * phone sleeps, Android holds jobs back, so an alarm wakes the app to start the job.
  */
 class Schedule(
     private val context: Context,
@@ -26,13 +26,14 @@ class Schedule(
     fun set(
         at: Instant,
         now: Instant,
+        isWifiOnly: Boolean,
     ) {
         val wait = Duration.between(now, at).toMillis().coerceAtLeast(0)
         val isUrgent = wait == 0L
 
         // Android limits how often an app may ask for urgent jobs, and refuses beyond that.
-        if (!isUrgent || jobs.schedule(urgentJob()) != JobScheduler.RESULT_SUCCESS) {
-            jobs.schedule(job().setMinimumLatency(wait).build())
+        if (!isUrgent || jobs.schedule(urgentJob(isWifiOnly)) != JobScheduler.RESULT_SUCCESS) {
+            jobs.schedule(job(isWifiOnly).setMinimumLatency(wait).build())
         }
 
         if (isUrgent) alarms.cancel(alarmIntent()) else setAlarm(at)
@@ -43,17 +44,23 @@ class Schedule(
         alarms.cancel(alarmIntent())
     }
 
-    private fun job(): JobInfo.Builder =
+    private fun job(isWifiOnly: Boolean): JobInfo.Builder =
         JobInfo
             .Builder(JOB_ID, ComponentName(context, UpdateJob::class.java))
-            .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-            .setPersisted(true)
+            .setRequiredNetworkType(
+                if (isWifiOnly) JobInfo.NETWORK_TYPE_UNMETERED else JobInfo.NETWORK_TYPE_ANY,
+            ).setPersisted(true)
 
     /** Newer versions of Android can hold an ordinary job for hours, waiting for a charger. */
-    private fun urgentJob(): JobInfo {
-        val job = job()
+    private fun urgentJob(isWifiOnly: Boolean): JobInfo {
+        val job = job(isWifiOnly)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) job.setExpedited(true)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            job.setExpedited(true)
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+            @Suppress("DEPRECATION")
+            job.setImportantWhileForeground(true)
+        }
 
         return job.build()
     }

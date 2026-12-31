@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:clipToPadding="false"
+  android:fitsSystemWindows="true">
+
+  <!-- Android 8 would otherwise put the cursor in the server field. -->
+  <LinearLayout
+    style="@style/Page"
+    android:focusableInTouchMode="true">
+
+    <TextView
+      style="@style/Text.Title"
+      android:accessibilityHeading="true"
+      android:text="@string/settings_title"
+      tools:targetApi="28" />
+
+    <TextView
+      style="@style/Text.Label"
+      android:layout_marginTop="24dp"
+      android:text="@string/settings_target" />
+
+    <RadioGroup
+      android:id="@+id/settings_target"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:contentDescription="@string/settings_target">
+
+      <RadioButton
+        android:id="@+id/settings_lock"
+        style="@style/Choice"
+        android:text="@string/place_lock" />
+
+      <RadioButton
+        android:id="@+id/settings_home"
+        style="@style/Choice"
+        android:text="@string/place_home" />
+
+      <RadioButton
+        android:id="@+id/settings_both"
+        style="@style/Choice"
+        android:text="@string/place_both" />
+    </RadioGroup>
+
+    <TextView
+      style="@style/Text.Label"
+      android:layout_marginTop="20dp"
+      android:text="@string/settings_time" />
+
+    <RadioGroup
+      android:id="@+id/settings_time"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:contentDescription="@string/settings_time">
+
+      <RadioButton
+        android:id="@+id/settings_midnight"
+        style="@style/Choice"
+        android:text="@string/settings_midnight" />
+
+      <RadioButton
+        android:id="@+id/settings_set_time"
+        style="@style/Choice"
+        android:text="@string/settings_set_time" />
+    </RadioGroup>
+
+    <Switch
+      android:id="@+id/settings_wifi"
+      style="@style/Choice"
+      android:layout_marginTop="16dp"
+      android:paddingStart="0dp"
+      android:paddingEnd="0dp"
+      android:text="@string/settings_wifi" />
+
+    <TextView
+      style="@style/Text.Label"
+      android:layout_marginTop="20dp"
+      android:labelFor="@id/settings_server"
+      android:text="@string/settings_server" />
+
+    <EditText
+      android:id="@+id/settings_server"
+      style="@style/Field"
+      android:layout_marginTop="8dp"
+      android:imeOptions="actionDone"
+      android:importantForAutofill="no"
+      android:inputType="textUri"
+      android:maxLines="1" />
+
+    <TextView
+      style="@style/Text.Label"
+      android:layout_marginTop="8dp"
+      android:text="@string/settings_server_hint" />
+
+    <TextView
+      android:id="@+id/settings_server_result"
+      style="@style/Text.Value"
+      android:layout_marginTop="12dp"
+      android:accessibilityLiveRegion="polite"
+      android:visibility="gone" />
+
+    <LinearLayout
+      style="?android:attr/buttonBarStyle"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="horizontal">
+
+      <Button
+        android:id="@+id/settings_server_reset"
+        style="@style/Button.Quiet"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:text="@string/settings_server_reset" />
+
+      <Button
+        android:id="@+id/settings_server_save"
+        style="@style/Button"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:text="@string/settings_server_save" />
+    </LinearLayout>
+  </LinearLayout>
+</ScrollView>

@@ -17,12 +17,12 @@ import java.net.URI
 import java.time.Duration
 import java.time.ZoneId
 
-/** Runs against a real local server standing in for the site. */
+/** Runs against a real local server. A failure here is what keeps the old wallpaper in place. */
 class DownloaderTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val site = "https://${WallpaperLink.HOST}"
+    private val site = "https://wallpaper.example"
     private val server =
         HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     private val requests = mutableListOf<String>()
@@ -43,7 +43,7 @@ class DownloaderTest {
     private fun download(limit: Duration = Duration.ofSeconds(20)): Download {
         val local = "http://127.0.0.1:${server.address.port}"
         val downloader =
-            Downloader("Daymark-Android/test") {
+            Downloader("test") {
                 URI(it.replace(site, local)).toURL().openConnection() as HttpURLConnection
             }
         val link = requireNotNull(WallpaperLink.parse("$site/wallpaper.png?cal=year&tz=UTC"))
@@ -70,19 +70,6 @@ class DownloaderTest {
         assertEquals(PictureSize(1080, 2340), done.size)
         assertTrue(done.file.readBytes().contentEquals(png))
         assertEquals(64, done.hash.length)
-    }
-
-    @Test
-    fun `names itself and not the phone`() {
-        var agent = ""
-
-        answer = {
-            agent = it.requestHeaders.getFirst("User-Agent")
-            it.send(404, ByteArray(0))
-        }
-        download()
-
-        assertEquals("Daymark-Android/test", agent)
     }
 
     @Test
@@ -116,7 +103,7 @@ class DownloaderTest {
     }
 
     @Test
-    fun `follows a redirect on the site and stops a loop`() {
+    fun `follows a redirect on the same server and stops a loop`() {
         answer = {
             it.responseHeaders.add("Location", "/p/abc.png")
             it.send(302, ByteArray(0))

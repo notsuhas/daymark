@@ -2,9 +2,12 @@ package de.theclau.daymark
 
 import android.app.Application
 import android.content.Context
-import android.net.ConnectivityManager
+import de.theclau.daymark.download.Connection
 import de.theclau.daymark.download.Downloader
+import de.theclau.daymark.link.Server
 import de.theclau.daymark.schedule.Schedule
+import de.theclau.daymark.settings.SettingsStore
+import de.theclau.daymark.update.Planner
 import de.theclau.daymark.update.Store
 import de.theclau.daymark.update.Updater
 import de.theclau.daymark.update.Updates
@@ -15,21 +18,24 @@ class DaymarkApp : Application() {
     private val updates by lazy(::createUpdates)
 
     private fun createUpdates(): Updates {
+        val defaultServer =
+            requireNotNull(Server.parse(BuildConfig.SERVER)) {
+                "daymark.server in gradle.properties isn't an https address"
+            }
         val store = Store(this)
-        val schedule = Schedule(this)
-        val screens = Screens(this)
-        val network = getSystemService(ConnectivityManager::class.java)
+        val settings = SettingsStore(this, defaultServer)
+        val planner = Planner(store, settings, Schedule(this))
         val updater =
             Updater(
                 store = store,
-                schedule = schedule,
-                screens = screens,
+                planner = planner,
+                screens = Screens(this),
                 downloader = Downloader("Daymark-Android/${BuildConfig.VERSION_NAME}"),
+                connection = Connection(this),
                 scratch = cacheDir,
-                isOnline = { network.activeNetwork != null },
             )
 
-        return Updates(store, updater, screens, schedule::cancel)
+        return Updates(store, settings, planner, updater)
     }
 
     companion object {

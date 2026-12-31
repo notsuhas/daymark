@@ -1,6 +1,6 @@
 # Daymark for Android
 
-A small app with one job. Once a day it downloads your wallpaper from [daymark.theclau.de](https://daymark.theclau.de) and puts it on your lock screen.
+A small app with one job. Once a day it downloads your [Daymark](https://daymark.theclau.de) wallpaper and puts it on your lock screen.
 
 It has no ads, account, analytics or crash reports. It needs Android 8 or newer.
 
@@ -12,7 +12,9 @@ Download the APK from the [releases](https://github.com/notsuhas/daymark/release
 2. Open its link in the app. You can also paste the link or share it to the app.
 3. Check the preview and tap **Turn on**.
 
-The wallpaper changes just after midnight in your link's time zone. While your phone sleeps, Android can delay it by up to an hour. If your phone is off or offline at midnight, it updates when it's back.
+The wallpaper changes just after midnight in your link's time zone, or at a time you choose in Settings. While your phone sleeps, Android can delay it by up to an hour. If your phone is off or offline at midnight, it updates when it's back.
+
+Settings also has the home screen, Wi-Fi only updates and the server that opens when you make a wallpaper. Links from any https server work, as long as they return a PNG.
 
 After a restart, updates continue once you unlock the phone. If you **Force stop** the app in Android's settings, open it once to start updates again.
 
@@ -29,9 +31,9 @@ Android grants these without asking. The app can't see your photos, files, locat
 
 ## Your data
 
-Your link describes your wallpaper, so it can hold your birth date. The app keeps it in private storage on your phone. It isn't logged, isn't included in backups and is only sent to daymark.theclau.de. **Turn off** deletes it.
+Your link describes your wallpaper, so it can hold your birth date. The app keeps it in private storage on your phone. It isn't logged, isn't included in backups and is only sent to the server in it. **Turn off** deletes it.
 
-The app only connects to daymark.theclau.de. If your link has no time zone, it adds your phone's time zone to the request so the day is right.
+The app only connects to the server in your link. Saving another server in Settings also asks that server for a sample wallpaper. If a Daymark link has no time zone, the app adds your phone's time zone to the request so the day is right.
 
 ## Check the APK
 
@@ -48,7 +50,7 @@ apksigner verify --print-certs daymark.apk
 aapt2 dump permissions daymark.apk
 ```
 
-The certificate's SHA-256 has to match the one published with the release. Android also refuses an update signed with a different key.
+The certificate's SHA-256 has to match the one in [release.md](docs/release.md). Android also refuses an update signed with a different key.
 
 ## Build it
 
@@ -58,10 +60,12 @@ You need JDK 17 and the Android SDK with platform 37. Set `ANDROID_HOME` to the 
 ./check                                       # formatting, lint and tests
 ./update                                      # newest stable versions, then the check
 ./gradlew assembleDebug                       # a build for development
-./gradlew assembleRelease -PdebugSigned       # the small build, signed for testing only
+./e2e emulator-5554                           # the whole journey on an emulator
 ```
 
 The APK is in `app/build/outputs/apk`. Gradle checks its own download against the checksum in `gradle/wrapper/gradle-wrapper.properties`, and every version is pinned in `gradle/libs.versions.toml`. The app has no libraries apart from Kotlin's standard one.
+
+To build your own copy, change the name, application ID and server at the end of `gradle.properties`. A release build is unsigned until you add [your own key](docs/release.md).
 
 ## More
 

@@ -8,28 +8,28 @@ import java.time.DateTimeException
 import java.time.ZoneId
 
 /**
- * A link this app may download from. It can hold a birth date, so [toString] never shows it and
- * nothing may log [url].
+ * An https link to a picture, on any server. It can hold a birth date, so [toString] never shows
+ * it and nothing may log [url].
  */
 class WallpaperLink private constructor(
+    /** The host, with a port when there is one. This part is safe to show. */
+    val server: String,
     private val path: String,
     private val query: String?,
 ) {
-    val url: String = "https://$HOST$path" + query?.let { "?$it" }.orEmpty()
+    val url: String = "https://$server$path" + query?.let { "?$it" }.orEmpty()
 
     /** The day changes at midnight here. Null means wherever the phone is. */
     val zone: ZoneId? = parameter("tz")?.let(::zoneOrNull)
 
-    /** Without a zone the site guesses one from the connection. The phone knows better. */
+    /** Without a zone the server guesses one from the connection. The phone knows better. */
     fun requestUrl(phoneZone: ZoneId): String {
-        val isPhoto = path != DRAWN_PATH
+        val isDrawn = path.endsWith(DRAWN_PATH) && parameter("cal") != null
         val isNamed = '/' in phoneZone.id
 
-        if (isPhoto || !isNamed || parameter("tz") != null) return url
+        if (!isDrawn || !isNamed || parameter("tz") != null) return url
 
-        val separator = if (query.isNullOrEmpty()) "?" else "&"
-
-        return url.trimEnd('?') + separator + "tz=" + URLEncoder.encode(phoneZone.id, "UTF-8")
+        return "$url&tz=" + URLEncoder.encode(phoneZone.id, "UTF-8")
     }
 
     override fun toString(): String = "WallpaperLink"
@@ -50,12 +50,10 @@ class WallpaperLink private constructor(
     }
 
     companion object {
-        const val HOST = "daymark.theclau.de"
+        /** Where a Daymark server draws wallpapers. */
+        const val DRAWN_PATH = "/wallpaper.png"
 
-        private const val DRAWN_PATH = "/wallpaper.png"
         private const val MAX_LENGTH = 4096
-        private const val HTTPS_PORT = 443
-        private val PHOTO_PATH = Regex("/p/[0-9A-Za-z_-]{1,64}\\.png")
         private val WEB_ADDRESS = Regex("https://\\S+", RegexOption.IGNORE_CASE)
 
         /** Accepts exactly one address, with nothing around it. */
@@ -68,20 +66,17 @@ class WallpaperLink private constructor(
                 } catch (_: URISyntaxException) {
                     return null
                 }
+            val host = uri.host
+            val isWeb = uri.scheme.equals("https", ignoreCase = true)
 
-            val isOurs =
-                uri.scheme.equals("https", ignoreCase = true) &&
-                    uri.host.equals(HOST, ignoreCase = true) &&
-                    uri.rawUserInfo == null &&
-                    (uri.port == -1 || uri.port == HTTPS_PORT)
-            val path = uri.rawPath.orEmpty()
+            if (!isWeb || host == null || uri.rawUserInfo != null) return null
 
-            if (!isOurs || (path != DRAWN_PATH && !PHOTO_PATH.matches(path))) return null
+            val server = if (uri.port == -1) host else "$host:${uri.port}"
 
-            return WallpaperLink(path, uri.rawQuery)
+            return WallpaperLink(server, uri.rawPath.orEmpty(), uri.rawQuery)
         }
 
-        /** Finds the first Daymark link in shared or pasted text. */
+        /** Finds the first link in shared or pasted text. */
         fun find(text: String): WallpaperLink? =
             WEB_ADDRESS
                 .findAll(text.take(MAX_LENGTH * 2))

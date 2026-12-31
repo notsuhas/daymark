@@ -4,20 +4,16 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import de.theclau.daymark.DaymarkApp
-import java.time.Duration
 
-/** Android gives an alarm a few seconds of network in deep sleep. The job covers the rest. */
+/**
+ * Starts the job, which Android allows for a few seconds after an alarm even in deep sleep. A
+ * download right here would fail, because the network opens a moment later than the alarm.
+ */
 class UpdateAlarm : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
-        val pending = goAsync()
-
-        DaymarkApp.updates(context).updateIfDue(TIME_LIMIT, pending::finish)
-    }
-
-    private companion object {
-        val TIME_LIMIT: Duration = Duration.ofSeconds(25)
+        DaymarkApp.updates(context).wake()
     }
 }

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Runs the journey on one emulator: ./e2e emulator-5554
+# It changes the wallpaper and turns the network off and on, so it never runs on a real phone.
+set -eu
+cd "$(dirname "$0")"
+
+case "${1:-}" in
+    emulator-*) ;;
+    *) echo "Usage: ./e2e emulator-5554 (see adb devices)" >&2; exit 1 ;;
+esac
+
+ANDROID_SERIAL="$1" exec ./gradlew connectedDebugAndroidTest

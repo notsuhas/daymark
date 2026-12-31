@@ -71,7 +71,9 @@ class Downloader(
         val location = connection.getHeaderField("Location") ?: return null
 
         return try {
-            WallpaperLink.parse(URI(from.url).resolve(URI(location)).toString())
+            WallpaperLink
+                .parse(URI(from.url).resolve(URI(location)).toString())
+                ?.takeIf { it.server == from.server }
         } catch (_: URISyntaxException) {
             null
         }
@@ -111,7 +113,7 @@ class Downloader(
         }
 
     companion object {
-        /** A photo wallpaper can take up to 24 MB on the site. */
+        /** A photo wallpaper can take up to 24 MB on the server. */
         const val MAX_BYTES = 32L * 1024 * 1024
 
         private const val MAX_REQUESTS = 3

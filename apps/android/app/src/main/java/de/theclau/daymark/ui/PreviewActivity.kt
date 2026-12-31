@@ -6,7 +6,6 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Button
 import android.widget.ImageView
-import android.widget.RadioGroup
 import android.widget.TextView
 import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
@@ -36,10 +35,6 @@ class PreviewActivity : Activity() {
         findViewById<Button>(R.id.preview_confirm).apply {
             setOnClickListener { confirm() }
             if (current != null) setText(R.string.preview_replace)
-        }
-
-        if (savedInstanceState == null && current?.target == Target.LOCK_AND_HOME) {
-            findViewById<RadioGroup>(R.id.preview_place).check(R.id.preview_both)
         }
 
         open(intent)
@@ -91,12 +86,10 @@ class PreviewActivity : Activity() {
     private fun confirm() {
         val wanted = link ?: return
         val shown = picture ?: return
-        val isBoth =
-            findViewById<RadioGroup>(R.id.preview_place).checkedRadioButtonId == R.id.preview_both
         val button = findViewById<Button>(R.id.preview_confirm)
 
         button.isEnabled = false
-        updates.turnOn(wanted, if (isBoth) Target.LOCK_AND_HOME else Target.LOCK, shown) {
+        updates.turnOn(wanted, shown) {
             if (it == null) openStatus() else showFailure(it)
         }
     }
@@ -123,6 +116,15 @@ class PreviewActivity : Activity() {
         picture = result
         findViewById<Button>(R.id.preview_confirm).isEnabled = true
         findViewById<ImageView>(R.id.preview_picture).showPicture(result.file)
+        findViewById<TextView>(R.id.preview_server).text =
+            getString(R.string.preview_server, link?.server)
+        findViewById<TextView>(R.id.preview_place).setText(
+            when (updates.settings().target) {
+                Target.LOCK -> R.string.preview_lock
+                Target.HOME -> R.string.preview_home
+                Target.BOTH -> R.string.preview_both
+            },
+        )
         setVisible(R.id.preview_loading, false)
         setVisible(R.id.preview_picture, true)
         setVisible(R.id.preview_note, !updates.fits(result))

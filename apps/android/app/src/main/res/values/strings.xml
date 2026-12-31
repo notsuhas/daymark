@@ -1,35 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-  <string name="app_name" translatable="false">Daymark</string>
-
   <!-- Getting a link -->
   <string name="choose_title">Add your wallpaper</string>
-  <string name="choose_text">Daymark downloads it once a day and puts it on your lock screen.</string>
+  <string name="choose_text">It\'s downloaded once a day and put on your lock screen.</string>
   <string name="choose_make">Make a wallpaper</string>
   <string name="choose_paste">Paste link</string>
-  <string name="choose_place">Change where it shows</string>
-  <string name="choose_hint">Already have a link from daymark.theclau.de? Copy it, then paste it here.</string>
-  <string name="choose_privacy">No account, ads or tracking. The app only connects to daymark.theclau.de.</string>
+  <string name="choose_hint">Already made one? Copy its link on the site, then paste it here.</string>
+  <string name="choose_privacy">No account, ads or tracking. The app only connects to the server in your link.</string>
   <string name="choose_nothing">There\'s nothing to paste. Copy your link on the site first.</string>
-  <string name="choose_wrong">That isn\'t a Daymark link. Copy your link on the site and try again.</string>
-  <string name="choose_no_browser">No browser found. Go to daymark.theclau.de on any device.</string>
+  <string name="choose_wrong">That isn\'t a wallpaper link. Copy your link on the site and try again.</string>
+  <string name="choose_no_browser">No browser found. You can make a wallpaper on any device and send yourself the link.</string>
 
   <!-- Preview -->
   <string name="preview_title">Today\'s wallpaper</string>
   <string name="preview_picture">Preview of today\'s wallpaper</string>
   <string name="preview_loading">Loading today\'s wallpaper</string>
-  <string name="preview_place">Show it on</string>
+  <string name="preview_server">From %1$s</string>
+  <string name="preview_lock">It goes on your lock screen. You can change this in Settings.</string>
+  <string name="preview_home">It goes on your home screen. You can change this in Settings.</string>
+  <string name="preview_both">It goes on your lock and home screens. You can change this in Settings.</string>
   <string name="preview_note">This was made for a screen with a different shape. All of it will show, but a link made for this phone fits better.</string>
-  <string name="preview_text">It updates by itself every day, just after midnight.</string>
   <string name="preview_confirm">Turn on</string>
   <string name="preview_replace">Use this wallpaper</string>
   <string name="preview_retry">Try again</string>
   <string name="preview_cancel">Not now</string>
   <string name="preview_close">Close</string>
-  <string name="preview_wrong_link">This isn\'t a Daymark wallpaper link. Make a new one on daymark.theclau.de.</string>
+  <string name="preview_wrong_link">This isn\'t a wallpaper link. Make a new one on the site.</string>
 
   <string name="place_lock">Lock screen</string>
-  <string name="place_both">Lock and home screen</string>
+  <string name="place_home">Home screen</string>
+  <string name="place_both">Lock and home screens</string>
 
   <!-- Status -->
   <string name="status_title">Daily updates are on</string>
@@ -38,6 +38,7 @@
   <string name="status_updated">Last updated</string>
   <string name="status_next">Next update</string>
   <string name="status_when_online">When you\'re online</string>
+  <string name="status_when_wifi">When you\'re on Wi-Fi</string>
   <string name="status_soon">Soon</string>
   <string name="status_update">Update now</string>
   <string name="status_updating">Updating</string>
@@ -45,25 +46,43 @@
   <string name="status_off">Turn off</string>
 
   <string name="off_title">Turn off daily updates?</string>
-  <string name="off_text">The current wallpaper stays until you choose another one. Daymark forgets your link.</string>
+  <string name="off_text">The current wallpaper stays until you choose another one. Your link is deleted from this phone.</string>
   <string name="off_confirm">Turn off</string>
   <string name="off_cancel">Keep on</string>
 
   <!-- Problems -->
   <string name="problem_offline">You\'re offline. Your wallpaper updates when you\'re connected again.</string>
-  <string name="problem_unreachable">Daymark can\'t reach its site. Check your connection. It keeps trying by itself.</string>
-  <string name="problem_server">The site had a problem. Daymark will try again later.</string>
-  <string name="problem_link_refused">This link doesn\'t work. Make a new one on daymark.theclau.de.</string>
-  <string name="problem_link_gone">This wallpaper was deleted. Make a new one on daymark.theclau.de.</string>
-  <string name="problem_bad_picture">The download was damaged, so your wallpaper hasn\'t changed. Daymark will try again.</string>
+  <string name="problem_unreachable">The server can\'t be reached. Check your connection.</string>
+  <string name="problem_server">The server had a problem. Try again later.</string>
+  <string name="problem_link_refused">This link doesn\'t work. Make a new one on the site.</string>
+  <string name="problem_link_gone">This wallpaper was deleted. Make a new one on the site.</string>
+  <string name="problem_bad_picture">This link didn\'t return a wallpaper, so nothing has changed.</string>
   <string name="problem_not_allowed">This phone doesn\'t let apps change the wallpaper. A work or school policy may block it.</string>
   <string name="problem_not_set">Your phone didn\'t accept the wallpaper. Try again.</string>
 
   <!-- Only shown after the phone stopped an update -->
   <string name="stopped_title">An update was late</string>
   <string name="stopped_open">Open app settings</string>
-  <string name="stopped_samsung">Your phone stopped Daymark in the background. In app settings, tap Battery and choose Unrestricted.</string>
-  <string name="stopped_xiaomi">Your phone stopped Daymark in the background. In app settings, turn on Autostart, then set Battery saver to No restrictions.</string>
-  <string name="stopped_oneplus">Your phone stopped Daymark in the background. In app settings, tap Battery usage and allow background activity and auto launch.</string>
-  <string name="stopped_other">Your phone stopped Daymark in the background. In app settings, tap Battery and allow background use.</string>
+  <string name="stopped_samsung">Your phone stopped the app in the background. In app settings, tap Battery and choose Unrestricted.</string>
+  <string name="stopped_xiaomi">Your phone stopped the app in the background. In app settings, turn on Autostart, then set Battery saver to No restrictions.</string>
+  <string name="stopped_oneplus">Your phone stopped the app in the background. In app settings, tap Battery usage and allow background activity and auto launch.</string>
+  <string name="stopped_other">Your phone stopped the app in the background. In app settings, tap Battery and allow background use.</string>
+
+  <!-- Settings -->
+  <string name="settings_title">Settings</string>
+  <string name="settings_target">Show the wallpaper on</string>
+  <string name="settings_time">Update time</string>
+  <string name="settings_midnight">Just after midnight</string>
+  <string name="settings_set_time">At a set time</string>
+  <string name="settings_set_time_chosen">At %1$s</string>
+  <string name="settings_wifi">Update on Wi-Fi only</string>
+  <string name="settings_server">Server</string>
+  <string name="settings_server_hint">The site that opens when you make a wallpaper. Links from any server work.</string>
+  <string name="settings_server_save">Save</string>
+  <string name="settings_server_reset">Reset</string>
+  <string name="settings_server_checking">Checking the server</string>
+  <string name="settings_server_saved">Saved</string>
+  <string name="settings_server_invalid">Enter an address like https://example.com.</string>
+  <string name="settings_server_offline">You\'re offline, so the server can\'t be checked. Nothing was saved.</string>
+  <string name="settings_server_failed">No wallpaper server answered there. Nothing was saved.</string>
 </resources>

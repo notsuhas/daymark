@@ -2,53 +2,40 @@ package de.theclau.daymark.link
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Test
 import java.time.ZoneId
 
 class WallpaperLinkTest {
-    private val site = "https://daymark.theclau.de"
     private val kolkata = ZoneId.of("Asia/Kolkata")
 
     @Test
-    fun `accepts drawn and photo wallpapers`() {
+    fun `accepts a link on any https server and keeps it as it is`() {
         val accepted =
             listOf(
-                "$site/wallpaper.png?cal=year&w=1080&h=2340&tz=Asia/Kolkata&mark=dot",
-                "$site/p/0123456789abcdef0123456789abcdef.png",
-                "HTTPS://DAYMARK.theclau.de:443/wallpaper.png?cal=year",
+                "https://daymark.example/wallpaper.png?cal=year&w=1080&h=2340&tz=Asia/Kolkata",
+                "https://daymark.example/p/0123456789abcdef0123456789abcdef.png",
+                "https://home.example:8443/art/today?size=large&title=Run%20%26%20rest",
             )
 
-        accepted.forEach { assertNotNull(it, WallpaperLink.parse(it)) }
+        accepted.forEach { assertEquals(it, WallpaperLink.parse(it)?.url) }
     }
 
     @Test
-    fun `refuses everything else`() {
+    fun `refuses what isn't a plain https link`() {
         val refused =
             listOf(
                 "",
                 "hello",
-                "http://daymark.theclau.de/wallpaper.png?cal=year",
-                "https://daymark.theclau.de.example.com/wallpaper.png",
-                "https://example.com/wallpaper.png",
-                "https://example.com#@daymark.theclau.de/wallpaper.png",
-                "https://daymark.theclau.de@example.com/wallpaper.png",
-                "https://user:pass@daymark.theclau.de/wallpaper.png",
-                "https://daymark.theclau.de\\@example.com/wallpaper.png",
-                "https://daymark.theclau.de:8443/wallpaper.png",
-                "https://sub.daymark.theclau.de/wallpaper.png",
-                "$site/",
-                "$site/wallpaper.png/",
-                "$site/wallpaper.png/../api/photos",
-                "$site/p/../wallpaper.png",
-                "$site/p/a/b.png",
-                "$site/p/%2e%2e.png",
-                "$site/p/.png",
-                "$site/p/abc.jpg",
-                "file:///data/data/de.theclau.daymark/x.png",
+                "http://daymark.example/wallpaper.png?cal=year",
+                "https://daymark.example@other.example/wallpaper.png",
+                "https://user:pass@daymark.example/wallpaper.png",
+                "https://daymark.example\\@other.example/wallpaper.png",
+                "https:///wallpaper.png",
+                "file:///data/data/x.png",
+                "content://media/1",
                 "javascript:alert(1)",
-                "$site/wallpaper.png?title=" + "a".repeat(5000),
+                "https://daymark.example/wallpaper.png?title=" + "a".repeat(5000),
             )
 
         refused.forEach { assertNull(it, WallpaperLink.parse(it)) }
@@ -56,39 +43,50 @@ class WallpaperLinkTest {
 
     @Test
     fun `finds a link inside shared text`() {
-        val link = WallpaperLink.find("My wallpaper:\n$site/wallpaper.png?cal=year&mark=dot.")
+        val link = WallpaperLink.find("Mine:\nhttps://daymark.example/wallpaper.png?cal=year.")
 
-        assertEquals("$site/wallpaper.png?cal=year&mark=dot", link?.url)
-        assertNull(WallpaperLink.find("See https://example.com/wallpaper.png"))
+        assertEquals("https://daymark.example/wallpaper.png?cal=year", link?.url)
+        assertNull(WallpaperLink.find("nothing to see at http://daymark.example"))
     }
 
     @Test
-    fun `reads the time zone`() {
-        assertEquals(kolkata, WallpaperLink.parse("$site/wallpaper.png?tz=Asia%2FKolkata")?.zone)
-        assertEquals(kolkata, WallpaperLink.parse("$site/wallpaper.png?a=1&tz=Asia/Kolkata")?.zone)
-        assertNull(WallpaperLink.parse("$site/wallpaper.png?tz=Mars/Base")?.zone)
-        assertNull(WallpaperLink.parse("$site/wallpaper.png?cal=year")?.zone)
+    fun `reads the time zone and ignores one that doesn't exist`() {
+        fun zone(value: String) =
+            WallpaperLink.parse("https://daymark.example/wallpaper.png?cal=year&tz=$value")?.zone
+
+        assertEquals(kolkata, zone("Asia%2FKolkata"))
+        assertEquals(kolkata, zone("Asia/Kolkata"))
+        assertNull(zone("Mars/Base"))
     }
 
     @Test
-    fun `asks for the phone's zone only when the link has none`() {
+    fun `adds the phone's zone only to a drawn wallpaper without one`() {
         fun request(link: String) = WallpaperLink.parse(link)?.requestUrl(kolkata)
 
         assertEquals(
-            "$site/wallpaper.png?cal=year&tz=Asia%2FKolkata",
-            request("$site/wallpaper.png?cal=year"),
+            "https://daymark.example/wallpaper.png?cal=year&tz=Asia%2FKolkata",
+            request("https://daymark.example/wallpaper.png?cal=year"),
         )
-        assertEquals(
-            "$site/wallpaper.png?cal=year&tz=Europe/Paris",
-            request("$site/wallpaper.png?cal=year&tz=Europe/Paris"),
-        )
-        assertEquals("$site/p/abc.png", request("$site/p/abc.png"))
+        listOf(
+            "https://daymark.example/wallpaper.png?cal=year&tz=Europe/Paris",
+            "https://daymark.example/p/abc.png",
+            "https://other.example/art.png?signature=abc",
+        ).forEach { assertEquals(it, request(it)) }
     }
 
     @Test
-    fun `never shows itself as text`() {
-        val link = WallpaperLink.parse("$site/wallpaper.png?cal=life&born=1996-03-14")
+    fun `never shows a birth date when it ends up in a message`() {
+        val link = WallpaperLink.parse("https://daymark.example/wallpaper.png?born=1996-03-14")
 
-        assertFalse("$link".contains("1996"))
+        assertFalse("$link ${link?.server}".contains("1996"))
+    }
+
+    @Test
+    fun `accepts a server the way people type it`() {
+        listOf("https://daymark.example", "daymark.example", " https://daymark.example/ ")
+            .forEach { assertEquals("https://daymark.example", Server.parse(it)?.address) }
+        assertEquals("https://home.example:8443", Server.parse("home.example:8443")?.address)
+        listOf("", "http://daymark.example", "https://daymark.example/setup", "a b", "https://")
+            .forEach { assertNull(it, Server.parse(it)) }
     }
 }

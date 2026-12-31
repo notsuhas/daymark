@@ -24,13 +24,15 @@ Chrome supports `intent:` links. Other browsers may not, so keep the button that
 
 `daymark://open?link=<LINK>` also opens the app, but does nothing when it isn't installed.
 
+The link can be on any server. The `package` is the application ID, so a site for another copy of the app uses that copy's ID.
+
 ## What the app does
 
-It shows a preview and waits for a tap. Opening a link never changes the wallpaper by itself, because any app or page can send one.
+It shows a preview with the name of the server and waits for a tap. Opening a link never changes the wallpaper by itself, because any app or page can send one.
 
 ## Verified links
 
-The app also handles `https://daymark.theclau.de/wallpaper.png` and `/p/…` links from other apps, such as one sent in a chat. From Android 12 this needs proof that the site and the app belong together. Until then those links open in the browser and the button still works.
+The app also handles `/wallpaper.png` and `/p/…` links on its default server, such as one sent in a chat. From Android 12 this needs proof that the site and the app belong together. Until then those links open in the browser and the button still works.
 
 The site has to serve this at `https://daymark.theclau.de/.well-known/assetlinks.json`, with status 200, type `application/json` and no redirect:
 
@@ -41,10 +43,12 @@ The site has to serve this at `https://daymark.theclau.de/.well-known/assetlinks
     "target": {
       "namespace": "android_app",
       "package_name": "de.theclau.daymark",
-      "sha256_cert_fingerprints": ["<SHA-256 of the release certificate>"]
+      "sha256_cert_fingerprints": [
+        "B0:45:B1:A8:0D:EF:95:E6:57:36:3B:90:C9:86:FB:6A:33:5B:8E:19:CB:79:9F:5A:60:E2:07:B6:A4:B9:6B:58"
+      ]
     }
   }
 ]
 ```
 
-The fingerprint comes from the real release key, so this has to wait until there is one. [release.md](release.md) shows how to print it. Right now the site answers that address with its home page. Android checks the file when the app is installed.
+The fingerprint belongs to the release key. A copy signed with another key needs its own. Android checks the file when the app is installed.

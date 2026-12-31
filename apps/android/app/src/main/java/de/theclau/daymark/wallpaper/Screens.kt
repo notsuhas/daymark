@@ -26,10 +26,13 @@ class Screens(
     /** Changes when anything replaces the wallpaper, so an unchanged mark means ours is showing. */
     fun mark(target: Target): String {
         val lock = wallpapers.getWallpaperId(WallpaperManager.FLAG_LOCK)
+        val home = wallpapers.getWallpaperId(WallpaperManager.FLAG_SYSTEM)
 
-        if (target == Target.LOCK) return "$lock"
-
-        return "$lock/${wallpapers.getWallpaperId(WallpaperManager.FLAG_SYSTEM)}"
+        return when (target) {
+            Target.LOCK -> "lock $lock"
+            Target.HOME -> "home $home"
+            Target.BOTH -> "lock $lock home $home"
+        }
     }
 
     /** Null means it worked. The old wallpaper stays when it didn't. */
@@ -56,7 +59,7 @@ class Screens(
     private fun send(
         file: File,
         target: Target,
-    ): Int = file.inputStream().use { wallpapers.setStream(it, null, false, flags(target)) }
+    ): Int = file.inputStream().use { wallpapers.setStream(it, null, false, target.flags) }
 
     private fun sendFramed(
         file: File,
@@ -64,7 +67,7 @@ class Screens(
     ): Int {
         val picture = BitmapFactory.decodeFile(file.path) ?: return 0
 
-        return wallpapers.setBitmap(frame(picture, screenSize()), null, false, flags(target))
+        return wallpapers.setBitmap(frame(picture, screenSize()), null, false, target.flags)
     }
 
     /** Fills the space around the picture with the color of its corner. */
@@ -94,10 +97,4 @@ class Screens(
             maxOf(mode.physicalWidth, mode.physicalHeight),
         )
     }
-
-    private fun flags(target: Target): Int =
-        when (target) {
-            Target.LOCK -> WallpaperManager.FLAG_LOCK
-            Target.LOCK_AND_HOME -> WallpaperManager.FLAG_LOCK or WallpaperManager.FLAG_SYSTEM
-        }
 }

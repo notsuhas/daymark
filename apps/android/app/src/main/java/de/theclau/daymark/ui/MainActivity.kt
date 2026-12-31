@@ -11,12 +11,12 @@ import android.widget.ImageView
 import android.widget.TextView
 import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
+import de.theclau.daymark.download.Connection
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.update.Subscription
 import de.theclau.daymark.update.Updates
 import de.theclau.daymark.wallpaper.Target
 import java.time.Instant
-import java.time.ZoneId
 
 /** Shows what is set and when it changes, or how to start when nothing is. */
 class MainActivity : Activity() {
@@ -33,7 +33,7 @@ class MainActivity : Activity() {
     override fun onStart() {
         super.onStart()
         updates.onChange = ::render
-        updates.updateIfDue()
+        updates.wake()
     }
 
     override fun onStop() {
@@ -73,6 +73,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.status_change).setOnClickListener {
             startActivity(Intent(this, ChooseActivity::class.java))
         }
+        findViewById<View>(R.id.status_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         findViewById<View>(R.id.status_off).setOnClickListener { confirmTurnOff() }
         findViewById<View>(R.id.status_stopped_open).setOnClickListener { openAppSettings() }
         findViewById<TextView>(R.id.status_stopped_text).setText(stoppedAdvice())
@@ -87,9 +90,10 @@ class MainActivity : Activity() {
         }
 
         findViewById<TextView>(R.id.status_place).setText(
-            when (subscription.target) {
+            when (updates.settings().target) {
                 Target.LOCK -> R.string.place_lock
-                Target.LOCK_AND_HOME -> R.string.place_both
+                Target.HOME -> R.string.place_home
+                Target.BOTH -> R.string.place_both
             },
         )
         findViewById<TextView>(R.id.status_updated).text = moment(subscription.updatedAt)
@@ -107,13 +111,26 @@ class MainActivity : Activity() {
     }
 
     private fun nextUpdate(subscription: Subscription): CharSequence {
-        val now = Instant.now()
-        val next = subscription.nextRun(now, ZoneId.systemDefault())
+        val now = updates.now()
+        val next = subscription.nextRun(now)
+        val connection = Connection(this)
 
         return when {
-            subscription.problem == Problem.OFFLINE -> getString(R.string.status_when_online)
-            next <= now -> getString(R.string.status_soon)
-            else -> moment(next)
+            next > now.at -> {
+                moment(next)
+            }
+
+            !connection.isOnline() -> {
+                getString(R.string.status_when_online)
+            }
+
+            updates.settings().isWifiOnly && connection.isMetered() -> {
+                getString(R.string.status_when_wifi)
+            }
+
+            else -> {
+                getString(R.string.status_soon)
+            }
         }
     }
 

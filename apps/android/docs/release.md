@@ -1,36 +1,42 @@
 # Making a release
 
-## Create the key once
+Releases are built and signed on one computer. The key is never in the repo or on a build server.
 
-```sh
-keytool -genkeypair -v -keystore daymark.jks -alias daymark -keyalg RSA -keysize 4096 -validity 10000
+## The key
+
+Gradle reads `~/.config/daymark/android/signing.properties`:
+
+```properties
+storeFile=release.jks
+storePassword=...
+keyAlias=daymark
+keyPassword=...
 ```
 
-Keep the file and its password in a password manager, with a second copy somewhere else. Android only accepts updates signed with the same key. If it's lost, everyone has to uninstall the app and set it up again. Never put it in the repo.
+`storeFile` is relative to that folder. Without this file, release builds are unsigned and can't be installed.
 
-Print the fingerprint to publish with each release and to use in `assetlinks.json`:
-
-```sh
-keytool -list -v -keystore daymark.jks -alias daymark | grep SHA256
-```
-
-## Build on your computer
+To make a key for your own copy:
 
 ```sh
-export DAYMARK_KEYSTORE=/path/to/daymark.jks
-export DAYMARK_KEY_ALIAS=daymark
-read -rs DAYMARK_KEYSTORE_PASSWORD && export DAYMARK_KEYSTORE_PASSWORD
-export DAYMARK_KEY_PASSWORD="$DAYMARK_KEYSTORE_PASSWORD"
-./gradlew --no-configuration-cache assembleRelease
+mkdir -p ~/.config/daymark/android && chmod 700 ~/.config/daymark ~/.config/daymark/android
+cd ~/.config/daymark/android
+keytool -genkeypair -keystore release.jks -alias daymark -keyalg RSA -keysize 4096 -validity 36500
 ```
 
-`--no-configuration-cache` keeps the password out of Gradle's cache. Without a key the APK is unsigned. `-PdebugSigned` signs it with your debug key, which is for testing only.
+Then write `signing.properties` and run `chmod 600` on both files.
 
-Raise `versionCode` and `versionName` in `app/build.gradle.kts` for every release.
+Keep a backup of the folder somewhere safe. Android only accepts updates signed with the same key. If it's lost, everyone has to uninstall the app and set it up again.
 
-## Build on GitHub
+## Build
 
-`android-release.yml` builds the same APK. It only runs when someone starts it from the Actions page, and it publishes nothing. The APK and its checksum are attached to the run.
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts`.
+2. Run `./check` and `./e2e emulator-5554`.
+3. Run `./gradlew assembleRelease`. The APK is `app/build/outputs/apk/release/app-release.apk`.
+4. Print what to publish next to it:
 
-1. Create an environment named `release` and add yourself as a required reviewer.
-2. Add these secrets to it: `DAYMARK_KEYSTORE_BASE64` (from `base64 -i daymark.jks`), `DAYMARK_KEYSTORE_PASSWORD`, `DAYMARK_KEY_ALIAS` and `DAYMARK_KEY_PASSWORD`.
+```sh
+shasum -a 256 app/build/outputs/apk/release/app-release.apk
+apksigner verify --print-certs app/build/outputs/apk/release/app-release.apk
+```
+
+The certificate's SHA-256 is `b045b1a80def95e657363b90c986fb6a335b8e19cb799f5a60e207b6a4b96b58`.

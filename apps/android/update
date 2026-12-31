@@ -24,10 +24,14 @@ pin() {
 agp=$(newest $google com/android/application com.android.application.gradle.plugin)
 junit=$(newest $central junit junit)
 ktlint=$(newest $central io/github/ktlint/core ktlint-cli)
+runner=$(newest $google androidx/test runner)
+uiautomator=$(newest $google androidx/test/uiautomator uiautomator)
 
 pin agp "$agp"
 pin junit "$junit"
 pin ktlint "$ktlint"
+pin testRunner "$runner"
+pin uiautomator "$uiautomator"
 
 current=$(curl -fsS https://services.gradle.org/versions/current)
 field() { printf '%s' "$current" | sed -n "s/.*\"$1\" : \"\([^\"]*\)\".*/\1/p"; }

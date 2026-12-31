@@ -9,11 +9,26 @@
 
   <LinearLayout style="@style/Page">
 
-    <TextView
-      style="@style/Text.Title"
-      android:accessibilityHeading="true"
-      android:text="@string/status_title"
-      tools:targetApi="28" />
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:gravity="center_vertical"
+      android:orientation="horizontal">
+
+      <TextView
+        style="@style/Text.Title"
+        android:layout_width="0dp"
+        android:layout_weight="1"
+        android:accessibilityHeading="true"
+        android:text="@string/status_title"
+        tools:targetApi="28" />
+
+      <ImageButton
+        android:id="@+id/status_settings"
+        style="@style/Button.Icon"
+        android:contentDescription="@string/settings_title"
+        android:src="@drawable/settings" />
+    </LinearLayout>
 
     <ImageView
       android:id="@+id/status_picture"
