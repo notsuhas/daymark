@@ -21,7 +21,7 @@ Required for `goal`: `title` (up to 32 Latin characters), `from` and `to` (YYYY-
 Optional for every calendar:
 
 - `tz`: IANA time zone, such as `Asia/Kolkata`. Without it, the location of the connection decides the date.
-- `mark`: `stroke`, `square`, `diamond` or `dot`
+- `mark`: `dot` (the default), `stroke`, `square` or `diamond`
 - `now`: `filled` or `outline`
 - `ground`: background color as six hex digits without `#`
 - `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity

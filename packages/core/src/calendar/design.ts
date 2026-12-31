@@ -41,7 +41,7 @@ const look = {
   w: size(320, 2200),
   h: size(568, 3600),
   tz: z.string().max(64).refine(isTimeZone, because("zone")).optional(),
-  mark: z.enum(["stroke", "square", "diamond", "dot"]).default("stroke"),
+  mark: z.enum(["dot", "stroke", "square", "diamond"]).default("dot"),
   now: z.enum(["filled", "outline"]).default("filled"),
   ground: z
     .string()

@@ -18,7 +18,7 @@ There are no accounts. A design is fully described by the query string of its li
 
 ## Links
 
-- `GET /wallpaper.png?cal=life&born=1996-03-14&w=1320&h=2868&tz=Asia/Kolkata` draws today's wallpaper. Optional: `years`, `group` (`whole`, `months`, `quarters`), `title`, `from`, `to`, `mark` (`stroke`, `square`, `diamond`, `dot`), `now` (`filled`, `outline`), `ground`, `lived`, `today`, `ahead`, `ink` (hex without `#`, with optional opacity digits), `label` (`0` hides the text), `quote` (`1` adds the quote of the day), `clock` (`small`, `regular`, `tall`), `stretch` (0 to 100, how far a tall clock is pulled down) and `widgets` (`none`, `top`, `bottom`) for the space an iPhone lock screen leaves free, `dx`, `dy` and `size` (percentages that move and scale the grid), and `lang` (`en`) for the language of the text.
+- `GET /wallpaper.png?cal=life&born=1996-03-14&w=1320&h=2868&tz=Asia/Kolkata` draws today's wallpaper. Optional: `years`, `group` (`whole`, `months`, `quarters`), `title`, `from`, `to`, `mark` (`dot`, `stroke`, `square`, `diamond`), `now` (`filled`, `outline`), `ground`, `lived`, `today`, `ahead`, `ink` (hex without `#`, with optional opacity digits), `label` (`0` hides the text), `quote` (`1` adds the quote of the day), `clock` (`small`, `regular`, `tall`), `stretch` (0 to 100, how far a tall clock is pulled down) and `widgets` (`none`, `top`, `bottom`) for the space an iPhone lock screen leaves free, `dx`, `dy` and `size` (percentages that move and scale the grid), and `lang` (`en`) for the language of the text.
 - `POST /api/photos` stores a baked photo wallpaper and returns its link.
 - `GET /p/<id>.png` draws it for today. `DELETE /p/<id>.png` removes it.
 
