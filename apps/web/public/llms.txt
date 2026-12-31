@@ -1,0 +1,40 @@
+# Daymark
+
+> Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts.
+
+Site: https://daymark.theclau.de
+
+## Make a wallpaper link
+
+GET https://daymark.theclau.de/wallpaper.png returns a PNG for today. The design is in the query string.
+
+Required for every calendar:
+
+- `cal`: `life`, `year` or `goal`
+- `w`, `h`: screen size in pixels, portrait. `w` is 320 to 2200 and `h` is 568 to 3600.
+
+Required for `life`: `born` (YYYY-MM-DD). Optional: `years` (60 to 100, default 90).
+Optional for `year`: `group` (`whole`, `months` or `quarters`).
+Required for `goal`: `title` (up to 32 Latin characters), `from` and `to` (YYYY-MM-DD, up to 1500 days).
+
+Optional for every calendar:
+
+- `tz`: IANA time zone, such as `Asia/Kolkata`. Without it, the location of the connection decides the date.
+- `mark`: `stroke`, `square`, `diamond` or `dot`
+- `now`: `filled` or `outline`
+- `ground`: background color as six hex digits without `#`
+- `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity
+- `label`: `0` hides the text
+- `line`: `1` adds a daily reminder
+- `dx`, `dy`: move the grid by -60 to 60 percent of the screen
+- `size`: scale the grid, 40 to 140 percent
+
+Example: https://daymark.theclau.de/wallpaper.png?cal=year&group=months&w=1206&h=2622&tz=Asia/Kolkata
+
+A wrong value returns status 400 and JSON with `message` and `field`.
+
+## Good to know
+
+- Links contain personal details such as a birth date. Don't publish someone's link.
+- Photo backgrounds can only be made on the site.
+- Setup steps for iPhone (Shortcuts) and Android (MacroDroid) are at https://daymark.theclau.de/#setup
