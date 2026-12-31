@@ -70,7 +70,7 @@ function shapeOf(mark: TMark, scale: number): TShape {
     case "square":
       return roundedBox(0.34 * scale, 0.34 * scale, 0.06);
     case "dot":
-      return (dx, dy) => Math.hypot(dx, dy) <= 0.35 * scale;
+      return (dx, dy) => dx * dx + dy * dy <= (0.35 * scale) ** 2;
     case "diamond":
       return (dx, dy) => dx + dy <= 0.39 * scale;
   }
@@ -81,11 +81,11 @@ function roundedBox(halfWidth: number, halfHeight: number, radius: number): TSha
     const outsideX = Math.max(dx - (halfWidth - radius), 0);
     const outsideY = Math.max(dy - (halfHeight - radius), 0);
 
-    return Math.hypot(outsideX, outsideY) <= radius;
+    return outsideX * outsideX + outsideY * outsideY <= radius * radius;
   };
 }
 
-export interface IStencils {
+interface IStencils {
   pitch: number;
   normal: Uint8Array;
   today: Uint8Array;

@@ -13,7 +13,7 @@ export interface ISlice {
 /** Must return raw deflate output finished with a full flush. */
 export type TDeflate = (raw: Uint8Array) => Uint8Array;
 
-export interface IPngHeader {
+interface IPngHeader {
   width: number;
   height: number;
   colorType: 2 | 3;
@@ -75,14 +75,18 @@ function joinAdler(first: number, second: number, secondLength: number): number 
   return ((b << 16) | a) >>> 0;
 }
 
-export function sliceOf(raw: Uint8Array, deflate: TDeflate): ISlice {
+export function sliceOf(
+  raw: Uint8Array,
+  deflate: TDeflate,
+  checksum?: (bytes: Uint8Array) => number,
+): ISlice {
   const deflated = deflate(raw);
 
   return {
     deflated,
     rawLength: raw.length,
     adler: adler32(raw),
-    crc: crc32(IDAT, deflated),
+    crc: checksum ? checksum(deflated) : crc32(IDAT, deflated),
   };
 }
 

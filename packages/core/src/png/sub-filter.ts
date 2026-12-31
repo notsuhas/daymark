@@ -29,6 +29,11 @@ export function unfilterRows(filtered: Uint8Array, width: number, height: number
     const from = y * (rowBytes + 1) + 1;
     const to = y * rowBytes;
 
+    if (filtered[from - 1] === 0) {
+      rgb.set(filtered.subarray(from, from + rowBytes), to);
+      continue;
+    }
+
     for (let i = 0; i < rowBytes; i++) {
       const left = i < CHANNELS ? 0 : (rgb[to + i - CHANNELS] ?? 0);
 
@@ -37,4 +42,16 @@ export function unfilterRows(filtered: Uint8Array, width: number, height: number
   }
 
   return rgb;
+}
+
+/** Repainted bands use stored blocks, so horizontal differencing buys no compression. */
+export function plainRows(rgb: Uint8Array, width: number, height: number) {
+  const stride = width * CHANNELS;
+  const rows = new Uint8Array((stride + 1) * height);
+
+  for (let y = 0; y < height; y++) {
+    rows.set(rgb.subarray(y * stride, (y + 1) * stride), y * (stride + 1) + 1);
+  }
+
+  return rows;
 }

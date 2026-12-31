@@ -4,6 +4,9 @@ import { isTimeZone, parseDay } from "./dates";
 import { GLYPHS } from "../text/glyphs.gen";
 import { THEMES } from "../colors/themes";
 
+// Zod otherwise tries to compile validators with eval, which the site's security policy blocks.
+z.config({ jitless: true });
+
 export const MAX_TITLE_LENGTH = 32;
 export const MAX_GOAL_DAYS = 1500;
 const DEFAULT = THEMES[0];
@@ -47,7 +50,7 @@ const look = {
   size: z.coerce.number().min(40).max(140).default(100),
 };
 
-export const designSchema = z
+const designSchema = z
   .discriminatedUnion("cal", [
     z.object({
       cal: z.literal("life"),

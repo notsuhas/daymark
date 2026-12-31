@@ -15,7 +15,7 @@ export interface ITextLine {
 
 type TPoint = readonly [x: number, y: number];
 
-export function measureText(text: string, size: number): number {
+function measureText(text: string, size: number): number {
   const units = Array.from(text).reduce((sum, char) => sum + (GLYPHS[char]?.[0] ?? 0), 0);
 
   return (units / UNITS) * size;

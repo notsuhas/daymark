@@ -25,7 +25,7 @@ export function design(query: string, size = "w=400&h=868"): TDesign {
   return parsed.design;
 }
 
-export interface IDecoded {
+interface IDecoded {
   width: number;
   height: number;
   /** Row bytes with their filter byte. */

@@ -1,5 +1,5 @@
 /** Four colors make a wallpaper: the ground, and a mark that is lived, today or still ahead. */
-export interface IColors {
+interface IColors {
   ground: string;
   lived: string;
   today: string;
@@ -9,9 +9,10 @@ export interface IColors {
 export interface ITheme extends IColors {
   id: string;
   name: string;
+  isLight?: boolean;
 }
 
-export const THEMES = [
+export const THEMES: readonly [ITheme, ...ITheme[]] = [
   {
     id: "harbor",
     name: "Harbor",
@@ -37,6 +38,7 @@ export const THEMES = [
     lived: "17405c",
     today: "e0367a",
     ahead: "b4cbd8",
+    isLight: true,
   },
   {
     id: "carbon",
@@ -46,4 +48,4 @@ export const THEMES = [
     today: "3ddc97",
     ahead: "2c2c2c",
   },
-] as const satisfies readonly ITheme[];
+];

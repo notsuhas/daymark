@@ -66,7 +66,7 @@ function textBand({ line, text }: ILabel, width: number): IBand {
   return { y: line.y, height: line.height, pixels };
 }
 
-export function fillGaps(bands: readonly IBand[], height: number): IBand[] {
+function fillGaps(bands: readonly IBand[], height: number): IBand[] {
   const filled: IBand[] = [];
   let y = 0;
 
