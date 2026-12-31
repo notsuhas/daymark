@@ -2,6 +2,7 @@ import type { TDay } from "@daymark/core";
 import { useState } from "react";
 
 import { CALENDARS, GUIDES, PANEL, SETUP, type TPlatform } from "../content";
+import { OPENER } from "../home/opener";
 import { designOf, phoneFields, platformOf, type IDraft } from "../design/draft";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
@@ -48,6 +49,7 @@ export function SetupPanel(props: ISetupPanel) {
     <Panel
       isOpen={isOpen}
       label={CALENDARS[draft.cal].name}
+      returnTo={`${OPENER}[data-calendar="${draft.cal}"]`}
       onOpenChange={(isNowOpen) => {
         if (!isNowOpen) onClose();
       }}

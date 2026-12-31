@@ -15,6 +15,8 @@ interface IPanel {
   header?: ReactNode;
   /** A list leaves more of what's behind it in view. */
   size?: "page" | "list";
+  /** Matches what gets focus once the panel closes. Without it, that's whatever had focus before. */
+  returnTo?: string;
   /** The part that scrolls. */
   scrollRef?: Ref<HTMLDivElement>;
 }
@@ -28,7 +30,8 @@ function keepOwnDrag(event: PointerEvent) {
 
 /** A sheet docked to the bottom of the window. Escape, the backdrop or a drag down closes it. */
 export function Panel(props: IPanel) {
-  const { isOpen, onOpenChange, label, children, header, size = "page", scrollRef } = props;
+  const { isOpen, onOpenChange, label, children, header, size = "page" } = props;
+  const { returnTo = "trigger", scrollRef } = props;
   const content = useRef<HTMLDivElement>(null);
 
   const focusHeading = () => {
@@ -53,6 +56,7 @@ export function Panel(props: IPanel) {
         data-size={size}
         aria-label={label}
         initialFocus={focusHeading}
+        finalFocus={returnTo}
         onPointerDownCapture={keepOwnDrag}
       >
         <div className="ui-grip" aria-hidden="true" />
