@@ -1,4 +1,4 @@
-export interface ISetupStep {
+interface ISetupStep {
   title: string;
   detail: string;
   copiesLink?: true;

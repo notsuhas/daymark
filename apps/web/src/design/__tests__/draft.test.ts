@@ -42,6 +42,7 @@ describe("the address", () => {
   test.each([
     ["/nowhere", blank],
     ["/life?group=decades&mark=star&now=glowing&label=2&line=yes", blank],
+    ["/life?tz=Mars/Olympus", blank],
     ["/life?constructor=1&__proto__=2&unknown=3", blank],
   ])("%s falls back to the defaults", (address, expected) => {
     expect(open(address)).toEqual(expected);

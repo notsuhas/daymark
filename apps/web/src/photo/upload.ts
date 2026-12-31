@@ -4,7 +4,7 @@ import { LINK } from "../content/strings";
 import type { IBakeRequest } from "./bake.worker";
 import { renderPhoto, type IPhoto } from "./photo";
 
-export type TUpload = { ok: true; path: string } | { ok: false; message: string };
+type TUpload = { ok: true; path: string } | { ok: false; message: string };
 
 export async function uploadWallpaper(photo: IPhoto, design: TDesign): Promise<TUpload> {
   try {

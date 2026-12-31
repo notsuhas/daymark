@@ -5,16 +5,16 @@ export type TCalendar = TDesign["cal"];
 export const SITE = {
   name: "Daymark",
   nav: { make: "Make yours", setup: "Setup", questions: "Questions" },
-  footer: "Daymark is free and has no accounts. Type set in Overpass.",
+  footer: "Free. No account needed.",
 } as const;
 
 export const HERO = {
-  title: "A long life is about 4,680 weeks.",
-  lead: "Daymark puts them on your lock screen and fills one in as each week goes by. It can count a year or a goal, too.",
-  bornLabel: "When were you born?",
+  title: "A lock screen that counts your weeks.",
+  lead: "Each mark is one week of your life, and the wallpaper updates by itself. You can also count the days in a year, or the days until a goal.",
+  bornLabel: "Your birthday",
   action: "Make your wallpaper",
-  place: (week: string, total: string) => `This is week ${week} of ${total}.`,
-  empty: "Add your birthday to find this week.",
+  place: (week: string, total: string) => `You're in week ${week} of ${total}.`,
+  empty: "Enter your birthday to see which week you're in.",
   phone: "A phone showing a life calendar wallpaper",
   field: "Every week of a 90-year life, one mark each",
 } as const;
@@ -22,30 +22,34 @@ export const HERO = {
 export const CALENDARS: Record<TCalendar, { name: string; detail: string; title: string }> = {
   life: {
     name: "Life",
-    detail: "A mark for each week",
+    detail: "One mark per week, from birth to 90",
     title: "Life calendar wallpaper for your lock screen | Daymark",
   },
   year: {
     name: "Year",
-    detail: "A mark for each day",
+    detail: "One mark per day, January to December",
     title: "Year calendar wallpaper for your lock screen | Daymark",
   },
   goal: {
     name: "Goal",
-    detail: "A mark for each day until it's here",
+    detail: "One mark per day until your deadline",
     title: "Goal countdown wallpaper for your lock screen | Daymark",
   },
 };
 
 export const SHOWCASE = {
-  title: "Three ways to count",
+  title: "Pick a calendar",
   goal: "Run the Lisbon half",
-  pick: { life: "Set up a life", year: "Set up a year", goal: "Set up a goal" },
+  pick: {
+    life: "Make a life calendar",
+    year: "Make a year calendar",
+    goal: "Make a goal calendar",
+  },
 } as const;
 
 export const FORM = {
   title: "Make your wallpaper",
-  calendar: "What should it count?",
+  calendar: "Calendar",
   born: "Birthday",
   years: "Count to age",
   group: "Arrange days",
@@ -70,7 +74,7 @@ export const ZONE = {
 } as const;
 
 export const LOOK = {
-  title: "Choose the look",
+  title: "Colors and style",
   theme: "Colors",
   own: "Your own",
   fromPhoto: "From photo",
@@ -81,8 +85,8 @@ export const LOOK = {
   colors: { ground: "Background", lived: "Past", today: "Now", ahead: "Ahead", ink: "Text" },
   opacity: (name: string) => `${name} opacity`,
   label: "Show the count",
-  line: "Add a daily line",
-  lineHint: "A short thought under the grid, new each day.",
+  line: "Daily reminder",
+  lineHint: "A short line under the grid. It changes every day.",
 } as const;
 
 export const PHOTO = {
@@ -110,11 +114,11 @@ export const PREVIEW = {
 
 export const LINK = {
   title: "Put it on your phone",
-  incomplete: "Your link appears here when the design is complete.",
+  incomplete: "Fill in the details above to get your link.",
   ready:
-    "This link always shows today's wallpaper. Anyone who has it can see your design, so keep it to yourself.",
+    "This link always opens today's wallpaper. Your details are part of it, so don't post it publicly.",
   readyPhoto:
-    "Creating the link uploads the finished wallpaper so your phone can fetch it. Your original photo stays here.",
+    "This uploads the finished wallpaper so your phone can download it. Your original photo isn't uploaded.",
   field: "Your link",
   copy: "Copy link",
   copied: "Copied",
@@ -129,8 +133,8 @@ export const LINK = {
 } as const;
 
 export const SETUP = {
-  title: "Set it up once",
-  lead: (app: string) => `A daily automation in ${app} does the rest.`,
+  title: "Setup",
+  lead: (app: string) => `You do this once, in the ${app} app.`,
   platforms: { iphone: "iPhone", android: "Android" },
   trouble: "If something goes wrong",
 } as const;
