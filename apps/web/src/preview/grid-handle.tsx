@@ -1,8 +1,10 @@
-import { activeDesign, layoutOf, type TDay, type TDesign } from "@daymark/core";
-import type { KeyboardEvent } from "react";
+import type { TDay, TDesign } from "@daymark/core";
+import { useState, type KeyboardEvent } from "react";
 
 import { PREVIEW } from "../content";
 import type { TChange } from "../design/use-draft";
+import { boxOf } from "./grid-box";
+import { reached, snap, stopsFor } from "./snap";
 import { useDrag } from "./use-drag";
 
 const LIMIT = 60;
@@ -19,35 +21,25 @@ function within(value: number, min: number, max: number): string {
   return String(Math.round(Math.min(Math.max(value, min), max) * 10) / 10);
 }
 
-/** The grid's box as shares of the screen. */
-function boxOf(design: TDesign, today: TDay) {
-  const { strips, pitch } = layoutOf(activeDesign(design, today), today);
-  const cells = strips.flatMap((strip) => strip.cells.map((cell) => cell.x));
-  const left = cells.reduce((least, x) => Math.min(least, x), design.w);
-  const right = cells.reduce((most, x) => Math.max(most, x), 0) + pitch;
-  const top = strips[0]?.y ?? 0;
-  const bottom = (strips.at(-1)?.y ?? 0) + pitch;
-
-  return {
-    left: left / design.w,
-    top: top / design.h,
-    width: (right - left) / design.w,
-    height: (bottom - top) / design.h,
-  };
-}
-
 export function GridHandle(props: IGridHandle) {
   const { design, today, onChange } = props;
   const { dx, dy, size, w, h } = design;
   const box = boxOf(design, today);
+  const stops = stopsFor(boxOf({ ...design, dx: 0, dy: 0 }, today));
+  const [isMoving, setIsMoving] = useState(false);
   const percent = (share: number) => `${share * 100}%`;
 
   const move = (x: number, y: number) =>
     onChange({ dx: within(x, -LIMIT, LIMIT), dy: within(y, -LIMIT, LIMIT) });
   const resize = (next: number) => onChange({ size: within(next, SIZE.min, SIZE.max) });
 
-  const moving = useDrag({ dx, dy }, (start, by) =>
-    move(start.dx + by.x * 100, start.dy + by.y * 100),
+  const moving = useDrag(
+    { dx, dy },
+    (start, by) => {
+      setIsMoving(true);
+      move(snap(start.dx + by.x * 100, "x", stops), snap(start.dy + by.y * 100, "y", stops));
+    },
+    () => setIsMoving(false),
   );
 
   // Pulling a corner scales the grid by how much further it gets from the middle.
@@ -90,28 +82,38 @@ export function GridHandle(props: IGridHandle) {
   };
 
   return (
-    <div
-      className="grid-handle"
-      role="group"
-      tabIndex={0}
-      aria-label={PREVIEW.grid}
-      style={{
-        left: percent(box.left),
-        top: percent(box.top),
-        width: percent(box.width),
-        height: percent(box.height),
-      }}
-      onKeyDown={onKeyDown}
-      {...moving}
-    >
-      {CORNERS.map((corner) => (
-        <span
-          key={corner}
-          className={`grid-corner ${corner}`}
-          title={PREVIEW.corner}
-          {...resizing}
-        />
-      ))}
-    </div>
+    <>
+      {isMoving &&
+        reached(box, stops).map(({ axis, at, kind }) => (
+          <span
+            key={`${axis}-${kind}`}
+            className={`snap-line snap-${axis} snap-${kind}`}
+            style={{ [axis === "x" ? "left" : "top"]: percent(at) }}
+          />
+        ))}
+      <div
+        className="grid-handle"
+        role="group"
+        tabIndex={0}
+        aria-label={PREVIEW.grid}
+        style={{
+          left: percent(box.left),
+          top: percent(box.top),
+          width: percent(box.width),
+          height: percent(box.height),
+        }}
+        onKeyDown={onKeyDown}
+        {...moving}
+      >
+        {CORNERS.map((corner) => (
+          <span
+            key={corner}
+            className={`grid-corner ${corner}`}
+            title={PREVIEW.corner}
+            {...resizing}
+          />
+        ))}
+      </div>
+    </>
   );
 }

@@ -329,6 +329,27 @@ legend {
   background: none;
 }
 
+.snap-line {
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.snap-x {
+  inset-block: 0;
+  border-left: 1px solid #ffd23f;
+}
+
+.snap-y {
+  inset-inline: 0;
+  border-top: 1px solid #ffd23f;
+}
+
+.snap-start {
+  border-color: rgb(255 255 255 / 0.7);
+  border-style: dashed;
+}
+
 .grid-corner {
   position: absolute;
   width: 44px;

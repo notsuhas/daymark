@@ -9,11 +9,18 @@ interface IPoint {
  * Reports how far the pointer has moved, as a share of the phone's size, together with the value
  * the drag started from. Extra fingers are ignored.
  */
-export function useDrag<T>(value: T, onMove: (start: T, move: IPoint, from: IPoint) => void) {
+export function useDrag<T>(
+  value: T,
+  onMove: (start: T, move: IPoint, from: IPoint) => void,
+  onEnd?: () => void,
+) {
   const drag = useRef<{ pointer: number; start: T; from: IPoint; box: DOMRect }>(undefined);
 
   const stop = (event: PointerEvent) => {
-    if (drag.current?.pointer === event.pointerId) drag.current = undefined;
+    if (drag.current?.pointer !== event.pointerId) return;
+
+    drag.current = undefined;
+    onEnd?.();
   };
 
   return {

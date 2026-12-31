@@ -1,3 +1,4 @@
+/// <reference lib="dom" />
 import type { Locator, Page } from "@playwright/test";
 
 import { LOCK, PREVIEW } from "../../src/content";
@@ -13,6 +14,20 @@ async function centerOf(handle: Locator) {
   if (!box) throw new Error("There is nothing to drag");
 
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+}
+
+/** How many pixels are between the middle of the grid and the middle of the screen. */
+async function offCenter(setup: Setup): Promise<number> {
+  return setup.screen.evaluate((screen, name) => {
+    const middleOf = (element: Element | null | undefined) => {
+      const { top = 0, height = 0 } = element?.getBoundingClientRect() ?? {};
+
+      return top + height / 2;
+    };
+    const grid = screen.parentElement?.querySelector(`[aria-label="${name}"]`);
+
+    return Math.abs(middleOf(grid) - middleOf(screen));
+  }, PREVIEW.grid);
 }
 
 async function drag(page: Page, handle: Locator, by: { x: number; y: number }) {
@@ -42,6 +57,40 @@ test("dragging moves the marks and leaves the panel open", async ({ page }) => {
 
   await page.getByRole("button", { name: PREVIEW.reset }).click();
   await setup.expectLink({ dx: "0", dy: "0", size: "100" });
+});
+
+test("a dragged grid sticks to the middle of the screen and shows a line there", async ({
+  page,
+}) => {
+  const setup = new Setup(page);
+  const lines = page.locator(".snap-line");
+
+  await setup.open("/year");
+
+  const { x, y } = await centerOf(setup.grid);
+  const screen = await setup.screen.boundingBox();
+
+  if (!screen) throw new Error("The preview should be visible");
+
+  const middle = screen.y + screen.height / 2;
+
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect(lines).toHaveCount(0);
+  await page.mouse.move(x + 60, y + 90, { steps: 4 });
+  await expect.poll(async () => Number((await setup.query())["dx"])).toBeGreaterThan(10);
+  await expect(lines).toHaveCount(0);
+
+  await page.mouse.move(x + 3, middle + 3, { steps: 4 });
+  await expect(page.locator(".snap-center")).toHaveCount(2);
+  // Reading both at once keeps scrolling out of it.
+  await expect.poll(() => offCenter(setup)).toBeLessThan(2);
+
+  await page.mouse.move(x + 3, y - 3, { steps: 4 });
+  await expect(page.locator(".snap-start")).toHaveCount(1);
+  await page.mouse.up();
+  await expect(lines).toHaveCount(0);
+  await setup.expectLink({ dx: "0", dy: "0" });
 });
 
 test("dragging a corner resizes the marks", async ({ page }) => {
