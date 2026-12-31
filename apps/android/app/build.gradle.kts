@@ -61,6 +61,8 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
+            // It only looks for Git in this folder, and the repo starts two folders up.
+            vcsInfo.include = false
         }
     }
 

@@ -6,6 +6,9 @@ export const DEPLOYMENT = {
   repo: "https://github.com/notsuhas/daymark",
   /** The Android app's ID, for the button that opens it. */
   androidApp: "de.theclau.daymark",
+  /** The SHA-256 of the key that signs that app. Android then lets it open this site's links. */
+  androidKey:
+    "B0:45:B1:A8:0D:EF:95:E6:57:36:3B:90:C9:86:FB:6A:33:5B:8E:19:CB:79:9F:5A:60:E2:07:B6:A4:B9:6B:58",
   /** Where the daily quotes come from: JSON with a list of `text` and `author`. */
   quotes: "https://cdn.jsdelivr.net/gh/storopoli/stoic-quotes@main/data/quotes.json",
   worker: "daymark",

@@ -9,7 +9,19 @@ import { DEPLOYMENT } from "./site.config";
 const filled = (text: string) =>
   text.replaceAll("%URL%", DEPLOYMENT.url).replaceAll("%REPO%", DEPLOYMENT.repo);
 
-/** Writes this deployment's addresses into the page and llms.txt. */
+/** Android reads this file to check that the app may open links to this site. */
+const appLinks = [
+  {
+    relation: ["delegate_permission/common.handle_all_urls"],
+    target: {
+      namespace: "android_app",
+      package_name: DEPLOYMENT.androidApp,
+      sha256_cert_fingerprints: [DEPLOYMENT.androidKey],
+    },
+  },
+];
+
+/** Writes this deployment's addresses into the page, llms.txt and the file for Android. */
 const addresses: Plugin = {
   name: "daymark-addresses",
   applyToEnvironment: ({ name }) => name === "client",
@@ -18,6 +30,11 @@ const addresses: Plugin = {
     const source = filled(await readFile(new URL("llms.txt", import.meta.url), "utf8"));
 
     this.emitFile({ type: "asset", fileName: "llms.txt", source });
+    this.emitFile({
+      type: "asset",
+      fileName: ".well-known/assetlinks.json",
+      source: JSON.stringify(appLinks),
+    });
   },
 };
 

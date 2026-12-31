@@ -11,3 +11,18 @@ test("the page and llms.txt give this deployment's address and source", async ({
   expect(guide).toContain(DEPLOYMENT.repo);
   expect(`${page}${guide}`).not.toMatch(/%[A-Z]+%/);
 });
+
+test("Android can check that the app may open this site's links", async ({ request }) => {
+  const response = await request.get("/.well-known/assetlinks.json", { maxRedirects: 0 });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["content-type"]).toContain("application/json");
+  expect(await response.json()).toMatchObject([
+    {
+      target: {
+        package_name: DEPLOYMENT.androidApp,
+        sha256_cert_fingerprints: [DEPLOYMENT.androidKey],
+      },
+    },
+  ]);
+});
