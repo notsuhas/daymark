@@ -43,6 +43,8 @@
   <string name="status_update">Update now</string>
   <string name="status_updating">Updating</string>
   <string name="status_change">Change wallpaper</string>
+  <string name="status_copy">Copy link</string>
+  <string name="status_copied">Link copied</string>
   <string name="status_off">Turn off</string>
 
   <string name="off_title">Turn off daily updates?</string>

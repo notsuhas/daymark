@@ -125,9 +125,14 @@
         android:text="@string/status_change" />
 
       <Button
-        android:id="@+id/status_off"
+        android:id="@+id/status_copy"
         style="@style/Button"
-        android:text="@string/status_off" />
+        android:text="@string/status_copy" />
     </LinearLayout>
+
+    <Button
+      android:id="@+id/status_off"
+      style="@style/Button"
+      android:text="@string/status_off" />
   </LinearLayout>
 </ScrollView>

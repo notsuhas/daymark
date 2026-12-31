@@ -8,6 +8,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
+import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.After
@@ -46,7 +47,7 @@ class JourneyTest {
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
         )
         find(R.string.choose_paste)
-        copy("${BuildConfig.SERVER}/wallpaper.png?cal=year&w=1080&h=2400&tz=Asia/Kolkata")
+        copy(LINK)
         find(R.string.choose_paste).click()
 
         find(R.string.preview_confirm)
@@ -65,12 +66,28 @@ class JourneyTest {
         find(R.string.problem_offline)
         assertEquals("The old wallpaper stays", shown, lockScreen)
         assertNotNull(plannedJob())
+
+        copy("")
+        scrollTo(R.string.status_copy)
+        find(R.string.status_copy).click()
+        assertTrue("The link can be edited on the site", device.wait({ copied() == LINK }, WAIT_MS))
     }
 
     private fun find(text: Int) =
         requireNotNull(device.wait(Until.findObject(By.text(app.getString(text))), WAIT_MS)) {
             "Not on screen: ${app.getString(text)}"
         }
+
+    /** Only scrolls when it has to. A tap while the page stretches at its end does nothing. */
+    private fun scrollTo(text: Int) {
+        val wanted = By.text(app.getString(text))
+
+        if (device.hasObject(wanted)) return
+
+        device
+            .findObject(By.scrollable(true))
+            .scrollUntil(Direction.DOWN, Until.hasObject(wanted))
+    }
 
     private fun plannedJob() =
         requireNotNull(app.getSystemService(JobScheduler::class.java).allPendingJobs.singleOrNull())
@@ -83,6 +100,18 @@ class JourneyTest {
         }
     }
 
+    private fun copied(): String {
+        var text = ""
+
+        instrumentation.runOnMainSync {
+            val clip = app.getSystemService(ClipboardManager::class.java).primaryClip
+
+            text = clip?.getItemAt(0)?.text.toString()
+        }
+
+        return text
+    }
+
     private fun setNetwork(isOn: Boolean) {
         val state = if (isOn) "enable" else "disable"
 
@@ -91,6 +120,8 @@ class JourneyTest {
     }
 
     private companion object {
+        const val LINK =
+            "${BuildConfig.SERVER}/wallpaper.png?cal=year&w=1080&h=2400&tz=Asia/Kolkata"
         const val WAIT_MS = 20_000L
     }
 }

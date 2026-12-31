@@ -72,6 +72,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.status_change).setOnClickListener {
             startActivity(Intent(this, ChooseActivity::class.java))
         }
+        findViewById<View>(R.id.status_copy).setOnClickListener {
+            updates.current()?.let { copyLink(it.link) }
+        }
         findViewById<View>(R.id.header_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }

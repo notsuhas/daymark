@@ -161,7 +161,7 @@ class PhoneView(
 
     private companion object {
         /** Leaves room for the text and buttons under the phone. */
-        const val SHARE_OF_SCREEN = 0.42f
+        const val SHARE_OF_SCREEN = 0.36f
         const val BEZEL = 0.035f
         const val RING = 0.0085f
         const val CORNER = 0.135f
