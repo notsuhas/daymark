@@ -1,6 +1,7 @@
 import {
   DEVICES,
   formatDay,
+  type IDevice,
   isTimeZone,
   dayInTimeZone,
   parseDesign,
@@ -31,6 +32,9 @@ export interface IDraft {
   ink: string;
   label: "0" | "1";
   line: "0" | "1";
+  clock: "small" | "regular" | "tall";
+  stretch: string;
+  widgets: "none" | "top" | "bottom";
   dx: string;
   dy: string;
   size: string;
@@ -40,7 +44,7 @@ export const CUSTOM_PHONE = "custom";
 /** Leaves the zone out of the link, so the Worker uses the phone's location. */
 export const FOLLOW_PHONE = "auto";
 export const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
-const DEFAULT_PHONE = "iphone-17";
+const DEFAULT_PHONE = "iphone-18-pro";
 const GOAL_DAYS = 100;
 const GOAL_SAMPLE = "Your goal";
 const SAMPLE_AGE_DAYS = 30 * 365;
@@ -61,6 +65,14 @@ export function platformOf(phone: string): "iphone" | "android" {
   return DEVICES.find((device) => device.id === phone)?.platform ?? "android";
 }
 
+/** Switches the design to a phone. Only iPhones have the clock and widget settings. */
+export function phoneFields(device: IDevice): Partial<IDraft> {
+  const { id, width, height, platform } = device;
+  const size = { phone: id, w: String(width), h: String(height) };
+
+  return platform === "iphone" ? size : { ...size, clock: "regular", widgets: "none" };
+}
+
 function defaults(): IDraft {
   const phone = DEVICES.find((device) => device.id === DEFAULT_PHONE) ?? DEVICES[0];
   const [theme] = THEMES;
@@ -77,7 +89,7 @@ function defaults(): IDraft {
     tz: TIME_ZONE,
     w: String(phone?.width ?? 1206),
     h: String(phone?.height ?? 2622),
-    mark: "stroke",
+    mark: "dot",
     now: "filled",
     ground: theme.ground,
     lived: theme.lived,
@@ -86,6 +98,9 @@ function defaults(): IDraft {
     ink: theme.lived,
     label: "1",
     line: "0",
+    clock: "regular",
+    stretch: "100",
+    widgets: "none",
     dx: "0",
     dy: "0",
     size: "100",
@@ -99,6 +114,8 @@ const CHOICES = new Map<string, readonly string[]>([
   ["now", ["filled", "outline"]],
   ["label", ["0", "1"]],
   ["line", ["0", "1"]],
+  ["clock", ["small", "regular", "tall"]],
+  ["widgets", ["none", "top", "bottom"]],
 ]);
 
 function isUsableZone(value: string): boolean {

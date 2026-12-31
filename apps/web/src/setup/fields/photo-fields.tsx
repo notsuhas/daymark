@@ -1,8 +1,8 @@
 import { useRef, useState } from "react";
 
-import { PHOTO } from "../content/strings";
-import { openPhoto, type IPhoto } from "../photo/photo";
-import { Slider } from "../ui/field";
+import { PHOTO } from "../../content/strings";
+import { openPhoto, type IPhoto } from "../../photo/photo";
+import { Slider } from "../../ui/fields/slider";
 
 interface IPhotoFields {
   photo: IPhoto | undefined;
@@ -26,38 +26,44 @@ export function PhotoFields(props: IPhotoFields) {
   };
 
   return (
-    <fieldset className="fields photo-fields">
-      <legend>{PHOTO.title}</legend>
-      <input
-        ref={input}
-        type="file"
-        accept="image/*"
-        hidden
-        aria-label={PHOTO.add}
-        onChange={(event) => {
-          void open(event.target.files?.[0]);
-          event.target.value = "";
-        }}
-      />
-      <div className="actions">
-        <button
-          type="button"
-          className="button button-quiet"
-          onClick={() => input.current?.click()}
-        >
-          {photo ? PHOTO.change : PHOTO.add}
-        </button>
-        {photo && (
-          <button type="button" className="link" onClick={() => onChange(undefined)}>
-            {PHOTO.remove}
+    <>
+      <fieldset className="background">
+        <legend>{PHOTO.title}</legend>
+        <input
+          ref={input}
+          type="file"
+          accept="image/*"
+          hidden
+          aria-label={PHOTO.add}
+          onChange={(event) => {
+            void open(event.target.files?.[0]);
+            event.target.value = "";
+          }}
+        />
+        <div className="background-options">
+          <button
+            type="button"
+            className="tile"
+            aria-pressed={!photo}
+            onClick={() => onChange(undefined)}
+          >
+            {PHOTO.plain}
           </button>
+          <button
+            type="button"
+            className="tile"
+            aria-pressed={Boolean(photo)}
+            onClick={() => input.current?.click()}
+          >
+            {photo ? PHOTO.change : PHOTO.add}
+          </button>
+        </div>
+        {isUnreadable && (
+          <p className="error" role="alert">
+            {PHOTO.unreadable}
+          </p>
         )}
-      </div>
-      {isUnreadable && (
-        <p className="field-error" role="alert">
-          {PHOTO.unreadable}
-        </p>
-      )}
+      </fieldset>
       {photo && (
         <>
           <Slider
@@ -65,6 +71,7 @@ export function PhotoFields(props: IPhotoFields) {
             min={100}
             max={400}
             value={Math.round(photo.zoom * 100)}
+            format={(value) => `${value}%`}
             onChange={(zoom) => onChange({ ...photo, zoom: zoom / 100 })}
           />
           <Slider
@@ -72,11 +79,11 @@ export function PhotoFields(props: IPhotoFields) {
             min={0}
             max={90}
             value={photo.dim}
+            format={(value) => `${value}%`}
             onChange={(dim) => onChange({ ...photo, dim })}
           />
           <Slider
             label={PHOTO.blur}
-            unit=""
             min={0}
             max={30}
             value={photo.blur}
@@ -84,6 +91,6 @@ export function PhotoFields(props: IPhotoFields) {
           />
         </>
       )}
-    </fieldset>
+    </>
   );
 }

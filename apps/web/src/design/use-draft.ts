@@ -1,10 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
-import { CALENDARS } from "../content/strings";
+import { CALENDARS, type TCalendar } from "../content/strings";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
 
 const SAVE_DELAY = 300;
-
 const HOME_TITLE = document.title;
 
 type TFields = Partial<IDraft>;
@@ -12,34 +11,48 @@ type TFields = Partial<IDraft>;
 /** Takes a function when the new value builds on the current one. */
 export type TChange = (change: TFields | ((current: IDraft) => TFields)) => void;
 
-/** The front page starts as a life calendar. */
-function calendarInAddress(): string {
-  return window.location.pathname.slice(1) || "life";
+interface IEditor {
+  draft: IDraft;
+  /** Whether the setup panel is open. The home page is the only address without a calendar. */
+  isOpen: boolean;
+  change: TChange;
+  open: (calendar: TCalendar) => void;
+  close: () => void;
 }
 
-export function useDraft(): [IDraft, TChange] {
+function isCalendarAddress(): boolean {
+  return window.location.pathname !== "/";
+}
+
+/** The design being made. The address holds it too, so a refresh or the Back button keeps it. */
+export function useDraft(): IEditor {
   const [draft, setDraft] = useState(() => draftFromAddress(window.location));
-  const [isTouched, setIsTouched] = useState(false);
-  const calendar = useRef(calendarInAddress());
+  const [isOpen, setIsOpen] = useState(isCalendarAddress);
 
   const change = useCallback<TChange>((next) => {
-    setIsTouched(true);
     setDraft((current) => ({ ...current, ...(typeof next === "function" ? next(current) : next) }));
   }, []);
 
+  const open = (cal: TCalendar) => {
+    const next = { ...draft, cal };
+
+    window.history.pushState(null, "", addressOf(next));
+    setDraft(next);
+    setIsOpen(true);
+  };
+
+  const close = () => {
+    window.history.pushState(null, "", "/");
+    setIsOpen(false);
+  };
+
   useEffect(() => {
     const restore = () => {
-      // Only a change of calendar adds a page to go back to. Anything else is a jump down the page,
-      // which keeps the design and saves it to the address again.
-      if (calendarInAddress() === calendar.current) {
-        setDraft((current) => ({ ...current }));
+      const isNowOpen = isCalendarAddress();
 
-        return;
-      }
+      setIsOpen(isNowOpen);
 
-      calendar.current = calendarInAddress();
-      setIsTouched(false);
-      setDraft(draftFromAddress(window.location));
+      if (isNowOpen) setDraft(draftFromAddress(window.location));
     };
 
     window.addEventListener("popstate", restore);
@@ -48,27 +61,19 @@ export function useDraft(): [IDraft, TChange] {
   }, []);
 
   useEffect(() => {
-    const isHome = !isTouched && window.location.pathname === "/";
-
-    document.title = isHome ? HOME_TITLE : CALENDARS[draft.cal].title;
-  }, [draft.cal, isTouched]);
+    document.title = isOpen ? CALENDARS[draft.cal].title : HOME_TITLE;
+  }, [draft.cal, isOpen]);
 
   useEffect(() => {
-    if (!isTouched) return;
+    if (!isOpen) return;
 
     // Browsers limit how often the address may change, and dragging changes the draft constantly.
     const timer = setTimeout(() => {
-      const isOtherCalendar = calendarInAddress() !== draft.cal;
-      const address = addressOf(draft) + window.location.hash;
-
-      if (isOtherCalendar) window.history.pushState(null, "", address);
-      else window.history.replaceState(null, "", address);
-
-      calendar.current = draft.cal;
+      window.history.replaceState(null, "", addressOf(draft));
     }, SAVE_DELAY);
 
     return () => clearTimeout(timer);
-  }, [draft, isTouched]);
+  }, [draft, isOpen]);
 
-  return [draft, change];
+  return { draft, isOpen, change, open, close };
 }

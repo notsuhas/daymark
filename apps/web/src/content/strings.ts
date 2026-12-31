@@ -1,66 +1,91 @@
 import type { TDesign } from "@daymark/core";
 
 export type TCalendar = TDesign["cal"];
+export type TPlatform = "iphone" | "android";
 
 export const SITE = {
   name: "Daymark",
-  nav: { make: "Make yours", setup: "Setup", questions: "Questions" },
-  footer: "Free. No account needed.",
+  footer: "Free, with no account and no ads.",
 } as const;
 
 export const HERO = {
-  title: "A lock screen that counts your weeks.",
-  lead: "Each mark is one week of your life, and the wallpaper updates by itself. You can also count the days in a year, or the days until a goal.",
-  bornLabel: "Your birthday",
+  title: "Your life in weeks, on your lock screen.",
+  lead: "A wallpaper that marks off the weeks of your life, the days of the year or the days until a goal. It keeps itself up to date.",
   action: "Make your wallpaper",
-  place: (week: string, total: string) => `You're in week ${week} of ${total}.`,
-  empty: "Enter your birthday to see which week you're in.",
-  phone: "A phone showing a life calendar wallpaper",
-  field: "Every week of a 90-year life, one mark each",
+  note: "Free for iPhone and Android",
+  phone: "A phone with a year calendar on its lock screen",
 } as const;
 
 export const CALENDARS: Record<TCalendar, { name: string; detail: string; title: string }> = {
   life: {
-    name: "Life",
-    detail: "One mark per week, from birth to 90",
-    title: "Life calendar wallpaper for your lock screen | Daymark",
+    name: "Life calendar",
+    detail: "One mark for each week, up to age 90",
+    title: "Life calendar wallpaper | Daymark",
   },
   year: {
-    name: "Year",
-    detail: "One mark per day, January to December",
-    title: "Year calendar wallpaper for your lock screen | Daymark",
+    name: "Year calendar",
+    detail: "One mark for each day of the year",
+    title: "Year calendar wallpaper | Daymark",
   },
   goal: {
-    name: "Goal",
-    detail: "One mark per day until your deadline",
-    title: "Goal countdown wallpaper for your lock screen | Daymark",
+    name: "Goal calendar",
+    detail: "One mark for each day until a date",
+    title: "Goal calendar wallpaper | Daymark",
   },
 };
 
 export const SHOWCASE = {
-  title: "Pick a calendar",
+  title: "Calendars",
   goal: "Run the Lisbon half",
-  pick: {
-    life: "Make a life calendar",
-    year: "Make a year calendar",
-    goal: "Make a goal calendar",
-  },
+  open: "Set up",
+} as const;
+
+export const HOW = {
+  title: "How it works",
+  steps: [
+    {
+      title: "Design it",
+      detail:
+        "Choose a calendar, your phone and your colors. One of your photos can be the background.",
+    },
+    {
+      title: "Connect your phone",
+      detail:
+        "Add a small automation in Shortcuts on iPhone or MacroDroid on Android. You do this once.",
+    },
+    {
+      title: "Leave it running",
+      detail: "Each day your phone downloads a new wallpaper, with the marks moved along.",
+    },
+  ],
+} as const;
+
+export const PANEL = {
+  phoneTitle: "What phone do you use?",
+  phoneLead: "The setup steps depend on it.",
+  platforms: { iphone: "iPhone", android: "Android" },
+  apps: { iphone: "With Shortcuts", android: "With MacroDroid" },
+  title: "Set up your wallpaper",
+  lead: (app: string) => `Design it here, then connect it once in ${app}.`,
+  design: "Design your wallpaper",
+  changePhone: "Change phone",
+  missing: "The setup didn't load. Check your connection.",
+  reload: "Reload the page",
+  done: "Done",
 } as const;
 
 export const FORM = {
-  title: "Make your wallpaper",
-  calendar: "Calendar",
-  born: "Birthday",
+  born: "Your birthday",
   years: "Count to age",
-  group: "Arrange days",
-  groups: { whole: "All together", months: "By month", quarters: "By quarter" },
+  group: "Layout",
+  groups: { whole: "All days", months: "Months", quarters: "Quarters" },
   goal: "Goal",
   goalHint: "Run the Lisbon half",
   from: "Start date",
   to: "Deadline",
-  phone: "Phone",
-  phoneSearch: "Search by brand or model",
-  phoneEmpty: "No phone by that name. Pick Another screen size at the end of the list.",
+  phone: "Phone model",
+  phoneSearch: "Search phones",
+  phoneEmpty: "No phone by that name. Choose Another screen size below.",
   custom: "Another screen size",
   width: "Width in pixels",
   height: "Height in pixels",
@@ -69,31 +94,41 @@ export const FORM = {
 export const ZONE = {
   label: "Time zone",
   follow: "Wherever my phone is",
-  hint: "A new mark appears at midnight here, even when you travel.",
-  followHint: "Uses the location of your internet connection, so a VPN can shift the day.",
+  hint: "The day changes at midnight here, even when you travel.",
+  followHint: "Based on your internet connection, so a VPN can shift the day.",
 } as const;
 
 export const LOOK = {
-  title: "Colors and style",
   theme: "Colors",
-  own: "Custom colors",
+  own: "Custom",
   fromPhoto: "From photo",
-  mark: "Mark",
-  marks: { stroke: "Stroke", square: "Square", diamond: "Diamond", dot: "Dot" },
-  now: "Current mark",
-  nows: { filled: "Filled", outline: "Outline" },
-  colors: { ground: "Background", lived: "Past", today: "Now", ahead: "Ahead", ink: "Text" },
-  opacity: (name: string) => `${name} opacity`,
-  label: "Show the count",
-  line: "Daily reminder",
-  lineHint: "A short line under the grid. It changes every day.",
+  mark: "Marks",
+  marks: { dot: "Dot", square: "Square", stroke: "Line", diamond: "Diamond" },
+  now: "Today",
+  nows: { filled: "Filled", outline: "Outlined" },
+  colors: { ground: "Background", lived: "Past", today: "Today", ahead: "Ahead", ink: "Text" },
+  label: "Progress text",
+  labelHint: "A small count under the marks.",
+  line: "Daily line",
+  lineHint: "One short sentence, different every day.",
+} as const;
+
+export const LOCK = {
+  clock: "Clock size",
+  clocks: { small: "Small", regular: "Standard", tall: "Tall" },
+  stretch: "Clock height",
+  widgets: "Widgets",
+  places: { none: "None", top: "Under clock", bottom: "At bottom" },
+  hint: "Match your lock screen, and the marks move out of the way.",
+  smallHint: "The small clock needs iOS 27.",
+  androidHint: "Android lock screens vary, so drag the marks to fit around your clock.",
 } as const;
 
 export const PHOTO = {
-  title: "Photo background",
-  add: "Add a photo",
+  title: "Background",
+  plain: "Plain",
+  add: "Add photo",
   change: "Change photo",
-  remove: "Remove photo",
   zoom: "Zoom",
   dim: "Darken",
   blur: "Blur",
@@ -101,41 +136,40 @@ export const PHOTO = {
 } as const;
 
 export const PREVIEW = {
+  title: "Preview",
   label: "Preview of today's wallpaper",
+  moveLabel: "What dragging moves",
   moveMarks: "Move marks",
   movePhoto: "Move photo",
-  hintMarks: "Drag the grid to move it, or a corner to resize it.",
-  hintPhoto: "Drag to move the photo.",
-  grid: "Grid position. Use the arrow keys to move it, and plus or minus to resize it.",
+  hintMarks: "Drag the marks to move them, or a corner to resize.",
+  hintPhoto: "Drag the photo to move it.",
+  grid: "Position of the marks. Use the arrow keys to move them, and plus or minus to resize.",
   photo: "Photo position. Use the arrow keys to move it.",
-  corner: "Resize the grid",
-  reset: "Reset position",
+  corner: "Resize the marks",
+  reset: "Reset",
 } as const;
 
 export const LINK = {
-  title: "Put it on your phone",
-  incomplete: "Fill in the details above to get your link.",
-  ready:
-    "This link always opens today's wallpaper. Your details are part of it, so don't post it publicly.",
-  readyPhoto:
-    "This uploads the finished wallpaper so your phone can download it. Your original photo isn't uploaded.",
+  incomplete: "Finish the design above to get your link.",
+  privacy: "Your link contains your details, so keep it private.",
+  photo:
+    "Creating the link uploads the finished wallpaper. Your original photo stays on this device.",
   field: "Your link",
-  copy: "Copy link",
+  copy: "Copy",
   copied: "Copied",
-  open: "Open today's wallpaper",
+  open: "See today's wallpaper",
   create: "Create link",
   creating: "Creating link",
   remove: "Delete this wallpaper",
   removed: "Wallpaper deleted. Its link no longer works.",
-  stale: "The design has changed since this link was made. Create a new link to use it.",
+  stale: "You've changed the design since making this link. Create a new one to use it.",
   failed: "The upload didn't go through. Check your connection and try again.",
   blocked: "The link couldn't be copied. Select it and copy it by hand.",
 } as const;
 
 export const SETUP = {
-  title: "Setup",
-  lead: (app: string) => `You do this once, in the ${app} app.`,
-  platforms: { iphone: "iPhone", android: "Android" },
+  title: "Setup guide",
+  names: { iphone: "Set it up on iPhone", android: "Set it up on Android" },
   trouble: "If something goes wrong",
 } as const;
 

@@ -1,0 +1,243 @@
+.header {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  display: flex;
+  align-items: center;
+  height: 3.75rem;
+  padding-inline: var(--gutter);
+  border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px);
+}
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  text-decoration: none;
+}
+
+.wordmark svg {
+  width: 1.25rem;
+  fill: var(--text);
+}
+
+.wordmark .wordmark-today {
+  fill: var(--accent);
+}
+
+.wordmark .wordmark-ahead {
+  opacity: 0.35;
+}
+
+main {
+  overflow-x: clip;
+}
+
+main > section {
+  margin-inline: var(--gutter);
+}
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 24rem);
+  align-items: center;
+  gap: 3rem;
+  min-height: min(50rem, calc(100svh - 3.75rem));
+  padding-block: 3.5rem;
+}
+
+/* A soft light behind the phone, so its dark edge stands out from the page. */
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -20% -30% -10% 25%;
+  background: radial-gradient(closest-side, #232a38, transparent);
+}
+
+.hero h1 {
+  max-width: 11.5em;
+  font-size: clamp(2.6rem, 5.4vw, 4.25rem);
+  letter-spacing: -0.045em;
+  line-height: 1;
+}
+
+.hero-lead {
+  max-width: 26.5em;
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: 1.1875rem;
+  text-wrap: balance;
+}
+
+.hero-action {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.25rem;
+  margin-top: 2.25rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+.hero-phone {
+  display: grid;
+  justify-items: center;
+}
+
+.hero-phone .phone {
+  width: min(100%, 19.5rem);
+}
+
+.calendars {
+  scroll-margin-top: 5.5rem;
+}
+
+.calendars ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.calendar-card {
+  display: grid;
+  justify-items: center;
+  padding: 2.25rem 1.75rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  text-align: center;
+}
+
+.calendar-card h2 {
+  font-size: 1.375rem;
+}
+
+.calendar-card > p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+.calendar-card .phone {
+  width: min(100%, 13.5rem);
+  margin-block: 2rem;
+}
+
+.calendar-card > button {
+  width: 100%;
+}
+
+.how {
+  margin-top: 7rem;
+}
+
+.how ol {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2rem;
+  counter-reset: step;
+}
+
+.how li {
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line-strong);
+  counter-increment: step;
+}
+
+.how h3::before {
+  content: counter(step) ".";
+  margin-right: 0.4em;
+  color: var(--accent);
+}
+
+.how li p {
+  max-width: 34ch;
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+
+/* A title on the left, and what it's about on the right. */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 1.5rem;
+  margin-top: 6rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.footer {
+  margin-top: 7rem;
+  padding: 2rem var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-s);
+  text-align: center;
+}
+
+.setup-list-guide {
+  display: grid;
+  gap: 2rem;
+}
+
+.setup-list-guide dl {
+  display: grid;
+  gap: 1rem;
+  margin-top: -1rem;
+}
+
+.setup-list-guide dt {
+  color: var(--text);
+  font-weight: 600;
+}
+
+@media (max-width: 55.99rem) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    min-height: 0;
+    padding-block: 3.5rem 4.5rem;
+    text-align: center;
+  }
+
+  .hero::before {
+    inset: 40% -20% -5%;
+  }
+
+  .hero-action {
+    justify-content: center;
+  }
+
+  .hero-lead {
+    margin-inline: auto;
+  }
+
+  .hero-phone .phone {
+    width: min(74vw, 17.5rem);
+  }
+
+  .calendars ul,
+  .how ol,
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .calendar-card .phone {
+    width: min(62vw, 14.5rem);
+  }
+
+  .how {
+    margin-top: 5rem;
+  }
+
+  .split {
+    margin-top: 4.5rem;
+  }
+}

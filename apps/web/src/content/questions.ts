@@ -1,51 +1,50 @@
-export interface IQuestion {
-  question: string;
-  answer: string;
-}
-
-export const QUESTIONS: readonly IQuestion[] = [
+export const QUESTIONS: readonly { title: string; body: string }[] = [
   {
-    question: "How does the wallpaper update itself?",
-    answer:
-      "Your phone opens your Daymark link once a day and sets the picture it gets as your lock screen. The picture is drawn for that day, so the marks move on by themselves. You set this up once, using Shortcuts on iPhone or MacroDroid on Android.",
+    title: "What is a life calendar?",
+    body: "It's your whole life drawn as a grid, with one mark for each week. The weeks behind you are filled in, and the rest are still open. A 90-year life comes to 4,680 marks.",
   },
   {
-    question: "Which phones does it work on?",
-    answer:
-      "The size list covers iPhones from the iPhone 8 on, and many recent Android phones. The setup steps are written for iOS 26 and iOS 27, and for Android phones that can run MacroDroid. Menus may look a little different on other versions.",
+    title: "Whose idea was it?",
+    body: "The version most people know is Your Life in Weeks, a 2014 post by Tim Urban on the blog Wait But Why.",
   },
   {
-    question: "What happens at the end of the year, or after my deadline?",
-    answer:
-      "A year calendar starts again on January 1. A goal fills its last mark on the deadline and congratulates you the day after. Then it switches to the year calendar, so your lock screen stays useful.",
+    title: "How does the wallpaper change by itself?",
+    body: "Your phone opens your Daymark link once a day and sets the picture it gets as your lock screen. The picture is drawn for that day.",
   },
   {
-    question: "Can I change my design later?",
-    answer:
-      "Yes. Make a new design, copy its link and paste it over the old one in Shortcuts or MacroDroid. The rest of your setup stays the same.",
+    title: "Which phones work?",
+    body: "iPhones on iOS 26 or 27, and Android phones that can run MacroDroid. If your model isn't listed, enter its screen size.",
   },
   {
-    question: "Do I need an account?",
-    answer:
-      "No. There is nothing to sign up for. Your link holds the whole design, so keep a copy if you want to use it again.",
+    title: "Will it fit around my clock and widgets?",
+    body: "Yes. Choose your clock size and where your widgets sit, and the marks move out of the way. You can also drag them anywhere.",
   },
   {
-    question: "Can I use my own photo?",
-    answer:
-      "Yes. The photo is turned into a wallpaper in your browser, and the original never leaves it. Only the finished wallpaper is uploaded, so your phone can fetch it each day.",
+    title: "Can I use my own photo?",
+    body: "Yes. It becomes the background, and you can zoom, darken or blur it.",
   },
   {
-    question: "What do you store, and who can see it?",
-    answer:
-      "Without a photo, nothing is saved on a server. Your design, including your birth date if you add one, is in the link itself. With a photo, the finished wallpaper is stored until you delete it with the button shown after you create it. Anyone who has a link can see its wallpaper, so share it with care.",
+    title: "Is my photo private?",
+    body: "Your original photo never leaves your browser. The finished wallpaper is uploaded so your phone can download it, and you can delete it with the button shown after you make the link. Anyone with the link can see it.",
   },
   {
-    question: "How do I stop it?",
-    answer:
-      "Turn off or delete the automation in Shortcuts, or the macro in MacroDroid. Then choose another wallpaper. If you used a photo, delete the stored wallpaper with the button shown after you created it.",
+    title: "What do you store?",
+    body: "Without a photo, nothing. Your design and your birthday are part of the link itself, so keep that link private.",
   },
   {
-    question: "What does it cost?",
-    answer: "Daymark is free. Shortcuts is free too, and MacroDroid has a free version with ads.",
+    title: "What happens after the year or my deadline ends?",
+    body: "A year calendar starts again on January 1. A goal calendar congratulates you for a day, then turns into a year calendar.",
+  },
+  {
+    title: "How do I change the design?",
+    body: "Make a new one and paste its link over the old link in Shortcuts or MacroDroid.",
+  },
+  {
+    title: "How do I stop it?",
+    body: "Delete the automation in Shortcuts, or the macro in MacroDroid. Then choose another wallpaper.",
+  },
+  {
+    title: "Is it free?",
+    body: "Yes. Shortcuts is free too, and MacroDroid has a free version with ads.",
   },
 ];

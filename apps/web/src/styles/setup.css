@@ -1,0 +1,443 @@
+.setup {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem;
+  padding: 2.5rem clamp(1.25rem, 6vw, 4.5rem) 3rem;
+}
+
+.setup-title p {
+  color: var(--muted);
+}
+
+.setup-title h2 {
+  margin-block: 0.35rem 0.75rem;
+  font-size: 2rem;
+}
+
+.setup-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 3.5rem 2.5rem;
+}
+
+.part > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.part-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-s);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--text-m);
+  letter-spacing: 0;
+}
+
+.fields {
+  display: grid;
+  align-content: start;
+  gap: 1.5rem;
+  min-width: 0;
+}
+
+.fields .hint {
+  margin-top: -0.75rem;
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr));
+  gap: 1.5rem 0.75rem;
+}
+
+legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.background-options,
+.theme-options {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.background-options {
+  grid-template-columns: 1fr 1fr;
+}
+
+.theme-options {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem 0.5rem;
+}
+
+.tile {
+  min-height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--raised);
+  color: var(--muted);
+  font-size: var(--text-m);
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 160ms ease;
+}
+
+.tile[aria-pressed="true"] {
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.theme {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+  cursor: pointer;
+}
+
+.theme svg {
+  width: 100%;
+  border-radius: var(--radius-s);
+  box-shadow: 0 0 0 1px var(--line-strong);
+  transition: box-shadow 160ms ease;
+}
+
+.theme[aria-pressed="true"] {
+  color: var(--text);
+}
+
+.theme[aria-pressed="true"] svg {
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 0 3.5px var(--text);
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    border-color: var(--line-strong);
+    color: var(--text);
+  }
+
+  .tile[aria-pressed="true"]:hover {
+    border-color: var(--text);
+  }
+
+  .theme:hover {
+    color: var(--text);
+  }
+}
+
+.colors {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.toggles {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.toggles > * {
+  padding: 0.85rem 1rem;
+}
+
+.toggles > * + * {
+  border-top: 1px solid var(--line);
+}
+
+.preview {
+  display: grid;
+  margin-top: 2.5rem;
+  align-content: start;
+  justify-items: center;
+  gap: 1rem;
+  min-width: 0;
+  text-align: center;
+}
+
+.preview .phone {
+  width: min(100%, 17rem);
+}
+
+.preview .hint {
+  max-width: 17rem;
+}
+
+.preview-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: min(100%, 17rem);
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+@media (min-width: 52rem) {
+  .part-design .part-body {
+    margin-left: 2.9rem;
+  }
+
+  .setup-guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .part-design {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+    column-gap: 4rem;
+  }
+
+  .part-design > h3 {
+    grid-column: 1 / -1;
+  }
+
+  /* The phone stays in view while the controls beside it scroll. */
+  .preview {
+    position: sticky;
+    top: 2rem;
+    margin-top: 0;
+    align-self: start;
+  }
+
+  .preview .phone,
+  .preview-title {
+    width: min(100%, 19rem, calc((100svh - 14rem) * 0.47));
+  }
+}
+
+.guide-box {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.guide-box ol {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  counter-reset: guide;
+}
+
+.guide-box li {
+  position: relative;
+  padding-left: 1.6rem;
+  counter-increment: guide;
+}
+
+.guide-box li::before {
+  content: counter(guide) ".";
+  position: absolute;
+  left: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-warning {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.guide-warning strong {
+  color: var(--accent);
+}
+
+.guide-warning p {
+  margin-top: 0.2rem;
+  color: color-mix(in srgb, var(--accent) 40%, var(--text));
+  font-size: var(--text-m);
+}
+
+.guide-note {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+.link-box {
+  display: grid;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.link-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.link-row input {
+  flex: 1;
+  min-width: 0;
+  height: var(--control);
+  padding-inline: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--bg);
+  color: var(--muted);
+  font-size: var(--text-m);
+  text-overflow: ellipsis;
+}
+
+.link-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.setup-end {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.phone-step {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-height: min(34rem, 70svh);
+  padding: 3rem 1.25rem;
+  text-align: center;
+}
+
+.phone-step h2 {
+  font-size: 2rem;
+}
+
+.phone-step > p {
+  margin-top: 0.6rem;
+  color: var(--muted);
+}
+
+.phone-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  width: min(100%, 28rem);
+  margin-top: 2.25rem;
+}
+
+.phone-options button {
+  display: grid;
+  justify-items: center;
+  padding: 1.75rem 1rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    transform 160ms var(--ease-out),
+    background-color 160ms ease;
+}
+
+.phone-options button:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) {
+  .phone-options button:hover {
+    border-color: var(--line-strong);
+    background: var(--raised);
+  }
+}
+
+.phone-options svg {
+  width: 2.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.phone-options span {
+  color: var(--muted);
+  font-size: var(--text-s);
+}
+
+.grid-handle,
+.photo-handle {
+  position: absolute;
+  touch-action: none;
+  cursor: grab;
+}
+
+.grid-handle:active,
+.photo-handle:active {
+  cursor: grabbing;
+}
+
+.photo-handle {
+  inset: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.grid-corner {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  touch-action: none;
+}
+
+.grid-corner::before {
+  content: "";
+  position: absolute;
+  inset: 16px;
+  border: 2px solid var(--accent);
+  border-radius: 50%;
+  background: var(--bg);
+}
+
+.top-left {
+  top: -22px;
+  left: -22px;
+  cursor: nwse-resize;
+}
+
+.top-right {
+  top: -22px;
+  right: -22px;
+  cursor: nesw-resize;
+}
+
+.bottom-left {
+  bottom: -22px;
+  left: -22px;
+  cursor: nesw-resize;
+}
+
+.bottom-right {
+  right: -22px;
+  bottom: -22px;
+  cursor: nwse-resize;
+}
+
+/* With a mouse, the corners wait until the phone is pointed at. */
+@media (hover: hover) {
+  .grid-corner::before {
+    opacity: 0;
+    transition: opacity 160ms ease;
+  }
+
+  .phone:hover .grid-corner::before,
+  .grid-handle:focus-visible .grid-corner::before {
+    opacity: 1;
+  }
+}

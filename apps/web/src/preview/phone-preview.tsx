@@ -5,7 +5,8 @@ import { PREVIEW } from "../content/strings";
 import type { TChange } from "../design/use-draft";
 import { movePhoto, renderPhoto, type IPhoto } from "../photo/photo";
 import { PhoneFrame } from "../phone/phone-frame";
-import { Choice } from "../ui/choice";
+import { Button } from "../ui/button";
+import { Choice } from "../ui/fields/choice";
 import { GridHandle } from "./grid-handle";
 import { isLight, paintWallpaper } from "./paint";
 import { useDrag } from "./use-drag";
@@ -33,12 +34,25 @@ export function PhonePreview(props: IPhonePreview) {
   }, [design, today, background]);
 
   return (
-    <div className="preview">
+    <div className="preview" data-no-drag>
+      <div className="preview-title">
+        <span>{PREVIEW.title}</span>
+        <Button
+          variant="ghost"
+          disabled={!isMoved}
+          onClick={() => onChange({ dx: "0", dy: "0", size: "100" })}
+        >
+          {PREVIEW.reset}
+        </Button>
+      </div>
       <PhoneFrame
         platform={platform}
         width={w}
         height={h}
         isDarkText={!photo && isLight(design.ground)}
+        clock={design.clock}
+        stretch={design.stretch}
+        widgets={design.widgets}
       >
         <canvas ref={canvas} role="img" aria-label={PREVIEW.label} />
         {isMovingPhoto ? (
@@ -49,7 +63,8 @@ export function PhonePreview(props: IPhonePreview) {
       </PhoneFrame>
       {photo && (
         <Choice
-          label=""
+          isLabelHidden
+          label={PREVIEW.moveLabel}
           value={target}
           options={[
             { value: "marks", label: PREVIEW.moveMarks },
@@ -58,18 +73,7 @@ export function PhonePreview(props: IPhonePreview) {
           onChange={setTarget}
         />
       )}
-      <p className="hint">
-        {isMovingPhoto ? PREVIEW.hintPhoto : PREVIEW.hintMarks}{" "}
-        {isMoved && (
-          <button
-            type="button"
-            className="link"
-            onClick={() => onChange({ dx: "0", dy: "0", size: "100" })}
-          >
-            {PREVIEW.reset}
-          </button>
-        )}
-      </p>
+      <p className="hint">{isMovingPhoto ? PREVIEW.hintPhoto : PREVIEW.hintMarks}</p>
     </div>
   );
 }

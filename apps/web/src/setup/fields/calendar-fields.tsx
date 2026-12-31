@@ -1,12 +1,14 @@
 import { DEVICES, MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
 
-import { CALENDARS, FORM } from "../content/strings";
-import { CUSTOM_PHONE, type IDraft } from "../design/draft";
-import type { TChange } from "../design/use-draft";
-import { Choice } from "../ui/choice";
-import { Field, Slider } from "../ui/field";
-import { PhonePicker } from "../ui/phone-picker";
-import { ZonePicker } from "../ui/zone-picker";
+import { FORM } from "../../content/strings";
+import { CUSTOM_PHONE, phoneFields, type IDraft } from "../../design/draft";
+import type { TChange } from "../../design/use-draft";
+import { Choice } from "../../ui/fields/choice";
+import { DateField } from "../../ui/fields/date-field";
+import { PhonePicker } from "../../ui/fields/phone-picker";
+import { Slider } from "../../ui/fields/slider";
+import { TextField } from "../../ui/fields/text-field";
+import { ZonePicker } from "../../ui/fields/zone-picker";
 
 interface ICalendarFields {
   draft: IDraft;
@@ -24,32 +26,16 @@ export function CalendarFields(props: ICalendarFields) {
   const pickPhone = (id: string) => {
     const phone = DEVICES.find((device) => device.id === id);
 
-    onChange(
-      phone
-        ? { phone: id, w: String(phone.width), h: String(phone.height) }
-        : { phone: CUSTOM_PHONE },
-    );
+    onChange(phone ? phoneFields(phone) : { phone: CUSTOM_PHONE });
   };
 
   return (
-    <div className="fields">
-      <Choice
-        isLarge
-        label={FORM.calendar}
-        value={draft.cal}
-        options={(["life", "year", "goal"] as const).map((value) => ({
-          value,
-          label: CALENDARS[value].name,
-        }))}
-        onChange={(cal) => onChange({ cal })}
-      />
-
+    <>
       {draft.cal === "life" && (
         <>
-          <Field
+          <DateField
+            isBirthday
             label={FORM.born}
-            type="date"
-            autoComplete="bday"
             min="1900-01-01"
             value={draft.born}
             error={errorFor("born")}
@@ -57,7 +43,6 @@ export function CalendarFields(props: ICalendarFields) {
           />
           <Slider
             label={FORM.years}
-            unit=""
             min={60}
             max={100}
             value={Number(draft.years)}
@@ -68,6 +53,7 @@ export function CalendarFields(props: ICalendarFields) {
 
       {draft.cal === "year" && (
         <Choice
+          isWide
           label={FORM.group}
           value={draft.group}
           options={(["whole", "months", "quarters"] as const).map((value) => ({
@@ -80,7 +66,7 @@ export function CalendarFields(props: ICalendarFields) {
 
       {draft.cal === "goal" && (
         <>
-          <Field
+          <TextField
             label={FORM.goal}
             placeholder={FORM.goalHint}
             maxLength={MAX_TITLE_LENGTH}
@@ -89,16 +75,14 @@ export function CalendarFields(props: ICalendarFields) {
             onChange={(title) => onChange({ title })}
           />
           <div className="field-pair">
-            <Field
+            <DateField
               label={FORM.from}
-              type="date"
               value={draft.from}
               error={errorFor("from")}
               onChange={(from) => onChange({ from })}
             />
-            <Field
+            <DateField
               label={FORM.to}
-              type="date"
               value={draft.to}
               error={errorFor("to")}
               onChange={(to) => onChange({ to })}
@@ -108,18 +92,16 @@ export function CalendarFields(props: ICalendarFields) {
       )}
 
       <PhonePicker value={draft.phone} onChange={pickPhone} />
-      <ZonePicker value={draft.tz} onChange={(tz) => onChange({ tz })} />
-
       {draft.phone === CUSTOM_PHONE && (
         <div className="field-pair">
-          <Field
+          <TextField
             label={FORM.width}
             inputMode="numeric"
             value={draft.w}
             error={errorFor("w")}
             onChange={(w) => onChange({ w })}
           />
-          <Field
+          <TextField
             label={FORM.height}
             inputMode="numeric"
             value={draft.h}
@@ -128,6 +110,7 @@ export function CalendarFields(props: ICalendarFields) {
           />
         </div>
       )}
-    </div>
+      <ZonePicker value={draft.tz} onChange={(tz) => onChange({ tz })} />
+    </>
   );
 }

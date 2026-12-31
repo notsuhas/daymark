@@ -2,25 +2,26 @@ import { formatDay, type TDay } from "@daymark/core";
 
 import { CALENDARS, SHOWCASE, type TCalendar } from "../content/strings";
 import { WallpaperPhone } from "../phone/wallpaper-phone";
+import { Button } from "../ui/button";
+
+const SAMPLE_AGE_DAYS = 31 * 365;
 
 interface ICalendars {
   born: string;
   today: TDay;
-  onPick: (calendar: TCalendar) => void;
+  onOpen: (calendar: TCalendar) => void;
 }
-
-const SAMPLE_AGE_DAYS = 31 * 365;
 
 /** The three calendars side by side, each as it would look on a phone today. */
 export function Calendars(props: ICalendars) {
-  const { born, today, onPick } = props;
+  const { born, today, onOpen } = props;
   const samples = [
     {
       cal: "life",
       theme: "harbor",
-      design: { cal: "life", born: born || formatDay(today - SAMPLE_AGE_DAYS) },
+      design: { cal: "life", mark: "dot", born: born || formatDay(today - SAMPLE_AGE_DAYS) },
     },
-    { cal: "year", theme: "chart", design: { cal: "year", group: "months", mark: "square" } },
+    { cal: "year", theme: "chart", design: { cal: "year", group: "months", mark: "dot" } },
     {
       cal: "goal",
       theme: "brick",
@@ -35,22 +36,26 @@ export function Calendars(props: ICalendars) {
   ] as const;
 
   return (
-    <section className="calendars" id="calendars">
-      <h2>{SHOWCASE.title}</h2>
+    <section className="calendars" id="calendars" aria-label={SHOWCASE.title}>
       <ul>
         {samples.map(({ cal, theme, design }) => (
-          <li key={cal}>
+          <li key={cal} className="calendar-card">
+            <h2>{CALENDARS[cal].name}</h2>
+            <p>{CALENDARS[cal].detail}</p>
             <WallpaperPhone
               design={design}
               theme={theme}
               today={today}
               label={CALENDARS[cal].name}
             />
-            <h3>{CALENDARS[cal].name}</h3>
-            <p>{CALENDARS[cal].detail}</p>
-            <a className="button button-quiet" href="#make" onClick={() => onPick(cal)}>
-              {SHOWCASE.pick[cal]}
-            </a>
+            <Button
+              variant="secondary"
+              size="l"
+              aria-label={`${SHOWCASE.open}: ${CALENDARS[cal].name}`}
+              onClick={() => onOpen(cal)}
+            >
+              {SHOWCASE.open}
+            </Button>
           </li>
         ))}
       </ul>

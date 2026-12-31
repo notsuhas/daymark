@@ -8,6 +8,8 @@ import {
   addressOf,
   designOf,
   draftFromAddress,
+  phoneFields,
+  platformOf,
   previewOf,
   todayHere,
   type IDraft,
@@ -41,7 +43,7 @@ describe("the address", () => {
 
   test.each([
     ["/nowhere", blank],
-    ["/life?group=decades&mark=star&now=glowing&label=2&line=yes", blank],
+    ["/life?group=decades&mark=star&now=glowing&label=2&line=yes&clock=huge&widgets=left", blank],
     ["/life?tz=Mars/Olympus", blank],
     ["/life?constructor=1&__proto__=2&unknown=3", blank],
   ])("%s falls back to the defaults", (address, expected) => {
@@ -49,7 +51,7 @@ describe("the address", () => {
   });
 
   test("only what differs from the defaults is kept", () => {
-    expect(addressOf({ ...blank, years: "90", mark: "dot" })).toBe("/life?mark=dot");
+    expect(addressOf({ ...blank, years: "90", mark: "square" })).toBe("/life?mark=square");
   });
 
   test("every field survives a round trip", () => {
@@ -74,6 +76,9 @@ describe("the address", () => {
       ink: "0a0b0c",
       label: "0",
       line: "1",
+      clock: "tall",
+      stretch: "40",
+      widgets: "bottom",
       dx: "-12.5",
       dy: "7",
       size: "85",
@@ -105,6 +110,41 @@ describe("the time zone", () => {
   });
 });
 
+describe("the phone", () => {
+  const deviceOf = (platform: "iphone" | "android") => {
+    const device = DEVICES.find((candidate) => candidate.platform === platform);
+
+    if (!device) throw new Error(`There should be a listed ${platform}`);
+
+    return device;
+  };
+
+  test("brings its own screen size and platform", () => {
+    const { id, width, height } = deviceOf("android");
+
+    expect(phoneFields(deviceOf("android"))).toMatchObject({
+      phone: id,
+      w: String(width),
+      h: String(height),
+    });
+    expect(platformOf(id)).toBe("android");
+    expect(platformOf(blank.phone)).toBe("iphone");
+  });
+
+  test("keeps the clock and widgets between iPhones, and drops them on Android", () => {
+    const tall = { ...blank, clock: "tall", widgets: "bottom" } satisfies IDraft;
+
+    expect({ ...tall, ...phoneFields(deviceOf("iphone")) }).toMatchObject({
+      clock: "tall",
+      widgets: "bottom",
+    });
+    expect({ ...tall, ...phoneFields(deviceOf("android")) }).toMatchObject({
+      clock: "regular",
+      widgets: "none",
+    });
+  });
+});
+
 describe("the preview", () => {
   const today = formatDay(todayHere());
 
@@ -120,6 +160,7 @@ describe("the preview", () => {
     ["a wide screen", { cal: "year", phone: "custom", w: "2000", h: "1000" }],
     ["a broken color", { cal: "year", ground: "zzz" }],
     ["a grid moved off the screen", { cal: "year", dx: "900" }],
+    ["a clock stretched too far", { cal: "year", clock: "tall", stretch: "900" }],
   ] satisfies [string, Partial<IDraft>][])("still shows something with %s", (_, change) => {
     expect(previewOf({ ...blank, ...change })).toMatchObject({
       ok: true,

@@ -26,6 +26,9 @@ Optional for every calendar:
 - `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity
 - `label`: `0` hides the text
 - `line`: `1` adds a daily reminder
+- `clock`: `small`, `regular` or `tall`, to match an iPhone lock screen
+- `stretch`: 0 to 100, how far down a `tall` clock reaches
+- `widgets`: `none`, `top` or `bottom`
 - `dx`, `dy`: move the grid by -60 to 60 percent of the screen
 - `size`: scale the grid, 40 to 140 percent
 
