@@ -15,7 +15,11 @@ export function frontPage(): PluginOption {
   return [homePlugin(), stylesPlugin()];
 }
 
-/** Moves the styles into the page, so the browser can show it without asking for anything else. */
+/**
+ * Moves the styles into the page, so the browser can show it without asking for anything else. Its
+ * font loads along with it. One that still comes late waits for the next page, because switching
+ * fonts makes the text jump.
+ */
 function stylesPlugin(): Plugin {
   return {
     name: "daymark:front-page-styles",
@@ -30,9 +34,14 @@ function stylesPlugin(): Plugin {
           if (styles?.type !== "asset" || typeof styles.source !== "string")
             throw new Error(`The build has no ${file}`);
 
+          const font = /\/assets\/instrument-sans-latin-wght[^)"']+/.exec(styles.source)?.[0];
+          const source = styles.source.replaceAll("font-display:swap", "font-display:optional");
+
+          if (!font || source === styles.source) throw new Error("The styles have no font to load");
+
           delete bundle[file];
 
-          return `<style>${styles.source}</style>`;
+          return `<link rel="preload" as="font" type="font/woff2" crossorigin href="${font}"><style>${source}</style>`;
         });
       },
     },

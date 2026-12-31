@@ -29,6 +29,33 @@ test.describe("without JavaScript", () => {
   });
 });
 
+test("the text stays put when the font comes late, and the browser keeps the font", async ({
+  page,
+}) => {
+  await page.route(/\.woff2$/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 800));
+    await route.continue();
+  });
+
+  const font = page.waitForResponse(/instrument-sans-latin-wght.*\.woff2$/);
+  const lead = page.getByText(HERO.lead);
+
+  await page.goto("/", { waitUntil: "commit" });
+
+  const before = await lead.evaluate(async (element) => {
+    await new Promise((resolve) => setTimeout(resolve, 400));
+
+    return element.getBoundingClientRect().toJSON();
+  });
+
+  expect((await font).headers()["cache-control"]).toContain("immutable");
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(200);
+  expect(await lead.evaluate((element) => element.getBoundingClientRect().toJSON())).toEqual(
+    before,
+  );
+});
+
 test("the panel loads once a button comes into view", async ({ page }) => {
   const files: string[] = [];
 
