@@ -2,14 +2,18 @@ import type { TLanguage } from "@daymark/core";
 
 import * as en from "./en";
 
+import type { IGuide } from "./types";
+
 export type * from "./types";
 
 /** The same text in another language: any words, but every key and the same functions. */
 type TTranslated<T> = T extends string
   ? string
-  : T extends (...values: infer V) => string
-    ? (...values: V) => string
-    : { readonly [K in keyof T]: TTranslated<T[K]> };
+  : T extends IGuide
+    ? IGuide
+    : T extends (...values: infer V) => string
+      ? (...values: V) => string
+      : { readonly [K in keyof T]: TTranslated<T[K]> };
 
 const TEXT: Record<TLanguage, TTranslated<typeof en>> = { en };
 

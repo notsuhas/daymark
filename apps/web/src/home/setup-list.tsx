@@ -1,17 +1,18 @@
 import { GUIDES, SETUP } from "../content";
+import { DownloadApp } from "../setup/app-links";
 import { GuideParts } from "../setup/guide-parts";
 import { Accordion } from "../ui/accordion";
 
 /** The phone steps, for anyone who wants to see what's involved before designing something. */
 export function SetupList() {
-  const items = (["iphone", "android"] as const).map((platform) => ({
-    title: SETUP.names[platform],
+  const items = (["shortcuts", "app", "macrodroid"] as const).map((method) => ({
+    title: SETUP.names[method],
     body: (
       <div className="setup-list-guide">
-        <GuideParts parts={GUIDES[platform].parts} />
+        <GuideParts parts={GUIDES[method].parts} slots={{ download: <DownloadApp /> }} />
         <h3>{SETUP.trouble}</h3>
         <dl>
-          {GUIDES[platform].troubleshooting.map(({ title, body }) => (
+          {GUIDES[method].troubleshooting.map(({ title, body }) => (
             <div key={title}>
               <dt>{title}</dt>
               <dd>{body}</dd>

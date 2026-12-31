@@ -13,7 +13,7 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Which phones work?",
-    body: "iPhones on iOS 26 or 27, and Android phones that can run MacroDroid. If your model isn't listed, enter its screen size.",
+    body: "iPhones on iOS 26 or 27, and phones with Android 8 or newer. If your model isn't listed, enter its screen size.",
   },
   {
     title: "Will it fit around my clock and widgets?",
@@ -41,14 +41,14 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "How do I change the design?",
-    body: "Make a new one and paste its link over the old link in Shortcuts or MacroDroid.",
+    body: "Make a new one and paste its link over the old link in Shortcuts or MacroDroid. In the Daymark app, tap Change wallpaper.",
   },
   {
     title: "How do I stop it?",
-    body: "Delete the automation in Shortcuts, or the macro in MacroDroid. Then choose another wallpaper.",
+    body: "Delete the automation in Shortcuts or the macro in MacroDroid, or tap Turn off in the Daymark app. Then choose another wallpaper.",
   },
   {
     title: "Is it free?",
-    body: "Yes. Shortcuts is free too, and MacroDroid has a free version with ads.",
+    body: "Yes, and so are Shortcuts and the Daymark app. If you prefer MacroDroid, its free version has ads.",
   },
 ];

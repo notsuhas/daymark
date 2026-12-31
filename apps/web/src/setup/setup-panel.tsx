@@ -1,12 +1,14 @@
 import type { TDay } from "@daymark/core";
 import { useState } from "react";
 
-import { CALENDARS, GUIDES, PANEL, type TPlatform } from "../content";
+import { CALENDARS, GUIDES, PANEL, SETUP, type TPlatform } from "../content";
 import { designOf, phoneFields, platformOf, type IDraft } from "../design/draft";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
 import { Button } from "../ui/button";
+import { Choice } from "../ui/fields/choice";
 import { Panel } from "../ui/panel";
+import { DownloadApp } from "./app-links";
 import { DesignStep } from "./design-step";
 import { GuideParts } from "./guide-parts";
 import { LinkBox } from "./link-box";
@@ -32,7 +34,9 @@ export function SetupPanel(props: ISetupPanel) {
   const [hasPhone, setHasPhone] = useState(() => window.location.search !== "");
   const [photo, setPhoto] = useState<IPhoto>();
   const platform = platformOf(draft.phone);
-  const guide = GUIDES[platform];
+  const [androidMethod, setAndroidMethod] = useState<"app" | "macrodroid">("app");
+  const method = platform === "iphone" ? "shortcuts" : androidMethod;
+  const guide = GUIDES[method];
 
   const pickPlatform = (next: TPlatform) => {
     if (next !== platform) onChange(phoneFields(FIRST_PHONE[next]));
@@ -62,11 +66,25 @@ export function SetupPanel(props: ISetupPanel) {
             onChange={onChange}
             onPhotoChange={setPhoto}
           />
+          {platform === "android" && (
+            <Choice
+              label={SETUP.method}
+              value={androidMethod}
+              options={(["app", "macrodroid"] as const).map((value) => ({
+                value,
+                label: SETUP.methods[value],
+              }))}
+              onChange={setAndroidMethod}
+            />
+          )}
           <div className="setup-guide">
             <GuideParts
               parts={guide.parts}
               firstNumber={2}
-              link={<LinkBox result={designOf(draft)} photo={photo} />}
+              slots={{
+                download: <DownloadApp />,
+                link: <LinkBox result={designOf(draft)} photo={photo} hasApp={method === "app"} />,
+              }}
             />
           </div>
           <footer className="setup-end">

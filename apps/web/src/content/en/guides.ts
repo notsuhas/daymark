@@ -1,7 +1,7 @@
-import type { IGuide, TPlatform } from "../types";
+import type { IGuide, TMethod } from "../types";
 
-export const GUIDES: Record<TPlatform, IGuide> = {
-  iphone: {
+export const GUIDES: Record<TMethod, IGuide> = {
+  shortcuts: {
     app: "Shortcuts",
     parts: [
       {
@@ -18,7 +18,7 @@ export const GUIDES: Record<TPlatform, IGuide> = {
       {
         title: "Set the wallpaper",
         steps: [
-          { text: "Add **Get Contents of URL** and paste in your link.", hasLink: true },
+          { text: "Add **Get Contents of URL** and paste in your link.", slot: "link" },
           {
             text: "Below it, add **Set Wallpaper Photo**. Tap **Wallpaper** and pick the one to replace.",
           },
@@ -50,7 +50,48 @@ export const GUIDES: Record<TPlatform, IGuide> = {
       },
     ],
   },
-  android: {
+  app: {
+    app: "the Daymark app",
+    parts: [
+      {
+        title: "Get the app",
+        steps: [
+          { text: "On your phone, download the app and open the file.", slot: "download" },
+          {
+            text: "Android asks if your browser may install apps. Allow it, then tap **Install**.",
+          },
+        ],
+        note: "Android asks because the app isn't from Google Play. It's free, has no ads or tracking, and its code is public. You need Android 8 or newer.",
+      },
+      {
+        title: "Set the wallpaper",
+        steps: [
+          { text: "Send your link to the app, or copy it and paste it there.", slot: "link" },
+          { text: "Check the preview and tap **Turn on**." },
+        ],
+        note: "The settings in the app have the time of the update, which screens it changes and whether it waits for Wi-Fi.",
+      },
+    ],
+    troubleshooting: [
+      {
+        title: "Android won't install it",
+        body: "In your phone's settings, open your browser under Apps and allow it to install unknown apps. If an older copy is installed from somewhere else, remove that first.",
+      },
+      {
+        title: "The wallpaper is cropped",
+        body: "Make a new link with your exact phone model and open it in the app. If your phone isn't listed, enter its screen size in pixels.",
+      },
+      {
+        title: "Nothing happened overnight",
+        body: "Open the app. It says what went wrong, and updates the wallpaper once it can. Some phones stop apps in the background, and the app shows which setting to change.",
+      },
+      {
+        title: "The day is off by one",
+        body: "Your link keeps the time zone it was made with, so make a new one if you've moved.",
+      },
+    ],
+  },
+  macrodroid: {
     app: "MacroDroid",
     parts: [
       {
@@ -69,7 +110,7 @@ export const GUIDES: Record<TPlatform, IGuide> = {
         steps: [
           {
             text: "Add the **HTTP Request** action. Choose **GET** and paste in your link.",
-            hasLink: true,
+            slot: "link",
           },
           {
             text: "Turn on **Block next action until complete**. Then choose **Save HTTP response to file** and name the file **daymark.png**.",

@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import type { IGuidePart } from "../content";
+import type { IGuidePart, TGuideSlot } from "../content";
 
 /** Shows **words** as the name of something to look for on the phone. */
 function RichText(props: { text: string }) {
@@ -13,12 +13,12 @@ interface IGuideParts {
   parts: readonly IGuidePart[];
   /** The number of the first part, when they continue a list. Left out, parts aren't numbered. */
   firstNumber?: number;
-  /** Goes under the step that asks for the link. */
-  link?: ReactNode;
+  /** What goes under the steps that ask for it. */
+  slots: Partial<Record<TGuideSlot, ReactNode>>;
 }
 
 export function GuideParts(props: IGuideParts) {
-  const { parts, firstNumber, link } = props;
+  const { parts, firstNumber, slots } = props;
 
   return parts.map(({ title, steps, warning, note }, at) => (
     <section key={title} className="part">
@@ -29,10 +29,10 @@ export function GuideParts(props: IGuideParts) {
       <div className="part-body">
         <div className="guide-box">
           <ol>
-            {steps.map(({ text, hasLink }) => (
+            {steps.map(({ text, slot }) => (
               <li key={text}>
                 <RichText text={text} />
-                {hasLink && link}
+                {slot && slots[slot]}
               </li>
             ))}
           </ol>

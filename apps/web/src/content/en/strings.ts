@@ -49,7 +49,7 @@ export const HOW = {
     {
       title: "Connect your phone",
       detail:
-        "Add a small automation in Shortcuts on iPhone or MacroDroid on Android. You do this once.",
+        "Add a small automation in Shortcuts on iPhone, or install the Daymark app on Android. You do this once.",
     },
     {
       title: "Leave it running",
@@ -62,7 +62,7 @@ export const PANEL = {
   phoneTitle: "What phone do you use?",
   phoneLead: "The setup steps depend on it.",
   platforms: { iphone: "iPhone", android: "Android" },
-  apps: { iphone: "With Shortcuts", android: "With MacroDroid" },
+  apps: { iphone: "With Shortcuts", android: "With the Daymark app" },
   title: "Set up your wallpaper",
   lead: (app: string) => `Design it here, then connect it once in ${app}.`,
   design: "Design your wallpaper",
@@ -166,6 +166,7 @@ export const LINK = {
   copy: "Copy",
   copied: "Copied",
   open: "See today's wallpaper",
+  openInApp: "Open in the app",
   create: "Create link",
   creating: "Creating link",
   remove: "Delete this wallpaper",
@@ -179,7 +180,15 @@ export const LINK = {
 
 export const SETUP = {
   title: "Setup guide",
-  names: { iphone: "Set it up on iPhone", android: "Set it up on Android" },
+  names: {
+    shortcuts: "Set it up on iPhone",
+    app: "Set it up on Android",
+    macrodroid: "Set it up on Android with MacroDroid",
+  },
+  method: "Update it with",
+  methods: { app: "Daymark app", macrodroid: "MacroDroid" },
+  download: "Download for Android",
+  source: "See its code",
   trouble: "If something goes wrong",
 } as const;
 

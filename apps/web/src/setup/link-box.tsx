@@ -2,31 +2,45 @@ import { designToQuery, type TDesign, type TParsedDesign } from "@daymark/core";
 import { useState } from "react";
 
 import { LINK } from "../content";
+import { TIME_ZONE } from "../design/draft";
 import type { IPhoto } from "../photo/photo";
 import { deleteWallpaper, uploadWallpaper } from "../photo/upload";
 import { Button } from "../ui/button";
 import { CopyButton } from "../ui/copy-button";
+import { OpenInApp } from "./app-links";
 
 interface ILinkBox {
   result: TParsedDesign;
   photo: IPhoto | undefined;
+  /** Offers to open the link in the Android app. */
+  hasApp: boolean;
 }
 
 export function LinkBox(props: ILinkBox) {
-  const { result, photo } = props;
+  const { result, photo, hasApp } = props;
 
   if (!result.ok) return <p className="link-box hint">{LINK.incomplete}</p>;
-  if (photo) return <PhotoLink design={result.design} photo={photo} />;
+  if (photo) return <PhotoLink design={result.design} photo={photo} hasApp={hasApp} />;
 
   return (
     <div className="link-box">
-      <Link link={`${window.location.origin}/wallpaper.png?${designToQuery(result.design)}`} />
+      <Link
+        link={`${window.location.origin}/wallpaper.png?${designToQuery(result.design)}`}
+        zone={result.design.tz}
+        hasApp={hasApp}
+      />
     </div>
   );
 }
 
-function Link(props: { link: string }) {
-  const { link } = props;
+interface ILink {
+  link: string;
+  zone: string | undefined;
+  hasApp: boolean;
+}
+
+function Link(props: ILink) {
+  const { link, zone = TIME_ZONE, hasApp } = props;
 
   return (
     <>
@@ -39,6 +53,7 @@ function Link(props: { link: string }) {
         />
         <CopyButton text={link} variant="primary" />
       </div>
+      {hasApp && <OpenInApp link={link} zone={zone} />}
       <p className="hint">
         {LINK.privacy}{" "}
         <a href={link} target="_blank" rel="noreferrer">
@@ -52,15 +67,18 @@ function Link(props: { link: string }) {
 interface IPhotoLink {
   design: TDesign;
   photo: IPhoto;
+  hasApp: boolean;
 }
 
-interface ISaved extends IPhotoLink {
+interface ISaved {
+  design: TDesign;
+  photo: IPhoto;
   path: string;
 }
 
 /** A photo wallpaper has to be uploaded before it has a link. */
 function PhotoLink(props: IPhotoLink) {
-  const { design, photo } = props;
+  const { design, photo, hasApp } = props;
   const [saved, setSaved] = useState<ISaved>();
   const [isCreating, setIsCreating] = useState(false);
   const [notice, setNotice] = useState<string>();
@@ -93,7 +111,9 @@ function PhotoLink(props: IPhotoLink) {
 
   return (
     <div className="link-box">
-      {saved && <Link link={window.location.origin + saved.path} />}
+      {saved && (
+        <Link link={window.location.origin + saved.path} zone={saved.design.tz} hasApp={hasApp} />
+      )}
       {(!saved || isStale) && <p className="hint">{isStale ? LINK.stale : LINK.photo}</p>}
       <div className="link-actions">
         {(!saved || isStale) && (

@@ -94,7 +94,7 @@ test("Android and then iPhone each bring their own phone and steps", async ({ pa
   const setup = new Setup(page);
 
   await setup.open("/year", "android");
-  await expect(setup.panel.getByText(PANEL.lead("MacroDroid"))).toBeVisible();
+  await expect(setup.panel.getByText(PANEL.lead("the Daymark app"))).toBeVisible();
   await expect(setup.picker(FORM.phone)).toHaveValue("Samsung Galaxy S26");
   await setup.expectLink({ w: "1080", h: "2340" });
   await setup.expectPng(1080, 2340);
