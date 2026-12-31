@@ -1,0 +1,23 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "daymark",
+  "main": "src/worker/index.ts",
+  "compatibility_date": "2026-12-31",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "assets": {
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/wallpaper.png", "/p/*"],
+  },
+  "kv_namespaces": [{ "binding": "PHOTOS" }],
+  "ratelimits": [
+    { "name": "UPLOADS", "namespace_id": "4101", "simple": { "limit": 5, "period": 60 } },
+  ],
+  // Links hold birth dates, so requests are never logged or traced. Only errors are.
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "invocation_logs": false },
+    "traces": { "enabled": false },
+  },
+  "routes": [{ "pattern": "daymark.theclau.de", "custom_domain": true }],
+}

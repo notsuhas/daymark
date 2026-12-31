@@ -5,8 +5,10 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "test:e2e": "playwright test",
     "deploy": "vite build && wrangler deploy",
-    "types": "wrangler types src/worker/worker-configuration.d.ts"
+    "types": "wrangler types src/worker/worker-configuration.d.ts",
+    "images": "bun scripts/share-images.ts"
   },
   "dependencies": {
     "@daymark/core": "workspace:*",
@@ -16,8 +18,8 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "^2.2.3",
-    "@types/pako": "^2.0.4",
+    "@cloudflare/vite-plugin": "1",
+    "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",

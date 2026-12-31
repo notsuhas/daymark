@@ -11,6 +11,7 @@
     "build": "bun run --cwd apps/web build",
     "deploy": "bun run --cwd apps/web deploy",
     "test": "bun test packages apps",
+    "test:e2e": "bun run --cwd apps/web test:e2e",
     "prepare": "sh .githooks/prepare",
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --deny-warnings --format unix",
