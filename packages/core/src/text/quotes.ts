@@ -31,42 +31,63 @@ const MAX_AUTHOR = 40;
 
 /**
  * The quote for a day, from a list that someone else keeps. Entries that are too long, or have
- * letters that the fonts don't, are left out.
+ * letters that the fonts don't, are skipped. Checking the whole list first would take too long.
  */
 export function quoteOn(list: unknown, today: TDay): IQuote | undefined {
   if (!Array.isArray(list)) return undefined;
 
-  const entries = spread(list.flatMap((entry: unknown) => readEntry(entry) ?? []));
-  const entry = entries.at(today % entries.length);
+  const entries = spread(list.filter(isEntry));
+  // Days before 1970 are negative.
+  const first = ((today % entries.length) + entries.length) % entries.length;
+  // The stand-in for a skipped quote is half the list away, so it isn't tomorrow's quote too.
+  const next = (first + Math.floor(entries.length / 2)) % entries.length;
 
-  if (!entry) return undefined;
+  for (const entry of [
+    ...entries.slice(first, first + 1),
+    ...entries.slice(next),
+    ...entries.slice(0, next),
+  ]) {
+    const quote = quoteOf(entry);
 
-  const lines = balance(wordsOf(entry.text));
+    if (quote) return quote;
+  }
 
-  return {
-    lines: lines.map(({ text }) => text),
-    author: entry.author,
-    width: widestOf(lines) * (QUOTE.size / UNITS),
-  };
+  return undefined;
 }
 
-function readEntry(value: unknown): IEntry | undefined {
-  if (typeof value !== "object" || !value || !("text" in value && "author" in value))
-    return undefined;
-  if (typeof value.text !== "string" || typeof value.author !== "string") return undefined;
-  if (value.text.length > MAX_TEXT || value.author.length > MAX_AUTHOR) return undefined;
+function isEntry(value: unknown): value is IEntry {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "text" in value &&
+    "author" in value &&
+    typeof value.text === "string" &&
+    typeof value.author === "string"
+  );
+}
 
-  const text = value.text
+function quoteOf(entry: IEntry): IQuote | undefined {
+  if (entry.text.length > MAX_TEXT || entry.author.length > MAX_AUTHOR) return undefined;
+
+  const text = entry.text
     .trim()
     .replaceAll(/(^|\s)"/g, "$1“")
     .replaceAll('"', "”")
     .replaceAll("'", "’");
-  const author = value.author.trim().toUpperCase();
+  const author = entry.author.trim().toUpperCase();
   const isDrawable = author && widthOf(author, GLYPHS) >= 0 && widthOf(text, SERIF) > 0;
 
-  return isDrawable && wrap(wordsOf(text), MAX_WIDTH).length <= QUOTE.lines
-    ? { text, author }
-    : undefined;
+  if (!isDrawable) return undefined;
+
+  const lines = balance(wordsOf(text));
+
+  return lines.length > QUOTE.lines
+    ? undefined
+    : {
+        lines: lines.map((line) => line.text),
+        author,
+        width: widestOf(lines) * (QUOTE.size / UNITS),
+      };
 }
 
 /** NaN when the font doesn't have every letter. */
