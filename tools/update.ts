@@ -66,6 +66,9 @@ await updateTools();
 await updateActions();
 await updateWorkerDate();
 
+// The letters of the wallpaper come from font packages, which may have changed.
+await $`bun run --cwd packages/core text`.quiet();
+
 const blood = await $`bun run --cwd packages/core kernel --update`.nothrow();
 const checks = await $`bun run fix && bun run check && bun run build`.nothrow();
 // The Android app needs Google's SDK, which not everyone has.
