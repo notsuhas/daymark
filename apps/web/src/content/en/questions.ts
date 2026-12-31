@@ -41,7 +41,7 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "How do I change the design?",
-    body: "Paste your link under Already have a wallpaper? on this page and change what you like. Then paste the new link over the old one in Shortcuts or MacroDroid, or tap Change wallpaper in the Daymark app.",
+    body: "Copy your link from Shortcuts or MacroDroid, or tap Copy link in the Daymark app. Paste it under Already have a wallpaper? on this page and change what you like. Then paste the new link over the old one, or tap Change wallpaper in the app.",
   },
   {
     title: "How do I stop it?",
