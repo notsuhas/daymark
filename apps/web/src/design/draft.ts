@@ -8,6 +8,7 @@ import {
 } from "@daymark/core";
 
 import { DATE, LANGUAGE } from "../content";
+import { CUSTOM_PHONES, phoneOfSize } from "./phone/phones";
 import { FOLLOW_PHONE, TIME_ZONE, todayHere, todayIn } from "./today";
 
 /** Everything the form holds. Kept as text, like the link it becomes. */
@@ -39,8 +40,6 @@ export interface IDraft {
 }
 
 export { FOLLOW_PHONE, TIME_ZONE, todayHere } from "./today";
-/** Phones that aren't in the list, where the size is typed in. */
-export const CUSTOM_PHONES = { iphone: "custom-iphone", android: "custom" } as const;
 const DEFAULT_PHONE = "iphone-18-pro";
 const GOAL_DAYS = 100;
 const GOAL_SAMPLE = "Your goal";
@@ -49,25 +48,6 @@ const PAIRS = [
   ["from", "to"],
   ["w", "h"],
 ];
-
-export function platformOf(phone: string): "iphone" | "android" {
-  if (phone === CUSTOM_PHONES.iphone) return "iphone";
-
-  return DEVICES.find((device) => device.id === phone)?.platform ?? "android";
-}
-
-export function isCustom(phone: string): boolean {
-  return Object.values<string>(CUSTOM_PHONES).includes(phone);
-}
-
-/** Switches the design to a phone. Only iPhones have the clock and widget settings. */
-export function phoneFields(phone: string): Partial<IDraft> {
-  const device = DEVICES.find(({ id }) => id === phone);
-  const size = device && { w: String(device.width), h: String(device.height) };
-  const lock = { clock: "regular", widgets: "none" } as const;
-
-  return { phone, ...size, ...(platformOf(phone) === "android" && lock) };
-}
 
 function defaults(): IDraft {
   const phone = DEVICES.find((device) => device.id === DEFAULT_PHONE) ?? DEVICES[0];
@@ -115,8 +95,8 @@ function isUsableZone(value: string): boolean {
 }
 
 /**
- * Reads the address, so a refresh or a shared address keeps the design. Without a phone in it, the
- * design is for the phone that the page is open on.
+ * Reads the address, so a refresh or a shared address keeps the design. Without a phone or
+ * a size in it, the design is for the phone that the page is open on.
  */
 export function draftFromAddress(
   location: Pick<Location, "pathname" | "search">,
@@ -137,9 +117,17 @@ export function draftFromAddress(
     return isKnown ? [[key, value]] : [];
   });
 
-  const phone = query.has("phone") ? undefined : thisPhone;
+  const design = { ...draft, ...Object.fromEntries(saved) };
 
-  return { ...draft, ...Object.fromEntries(saved), ...phone };
+  if (query.has("phone")) return design;
+  // It comes from the link of a finished wallpaper, which has a size but no phone.
+  if (query.has("w") && query.has("h")) {
+    const hasLock = design.clock !== "regular" || design.widgets !== "none";
+
+    return { ...design, phone: phoneOfSize(design.w, design.h, hasLock) };
+  }
+
+  return { ...design, ...thisPhone };
 }
 
 /**

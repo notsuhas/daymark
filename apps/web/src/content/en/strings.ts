@@ -10,6 +10,7 @@ export const HERO = {
   title: "Your life in weeks, on your lock screen.",
   lead: "A wallpaper that marks off the weeks of your life, the days of the year or the days until a goal. It keeps itself up to date.",
   action: "Make your wallpaper",
+  edit: "Edit yours",
   note: "Free for iPhone and Android",
   phone: "A phone with a year calendar on its lock screen",
 } as const;
@@ -36,6 +37,17 @@ export const SHOWCASE = {
   title: "Calendars",
   goal: "Run the Lisbon half",
   open: "Set up",
+} as const;
+
+export const EDIT = {
+  title: "Already have a wallpaper?",
+  lead: "Paste its link to change the design. Then replace the old link on your phone with the new one.",
+  field: "Link of your wallpaper",
+  placeholder: "Paste your link",
+  action: "Edit",
+  unknown: "This isn't a Daymark link. Copy the whole link from Shortcuts or MacroDroid.",
+  photo:
+    "Wallpapers with a photo can't be edited, because your original photo never left your device. Make a new one and add the photo again.",
 } as const;
 
 export const HOW = {

@@ -1,5 +1,6 @@
 import { LOCK } from "../../content";
-import { platformOf, type IDraft } from "../../design/draft";
+import type { IDraft } from "../../design/draft";
+import { platformOf } from "../../design/phone/phones";
 import type { TChange } from "../../design/use-draft";
 import { Choice } from "../../ui/fields/choice";
 import { Slider } from "../../ui/fields/slider";

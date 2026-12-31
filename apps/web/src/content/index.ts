@@ -24,6 +24,7 @@ export const {
   CALENDARS,
   COLOR,
   DATE,
+  EDIT,
   FORM,
   GUIDES,
   HERO,

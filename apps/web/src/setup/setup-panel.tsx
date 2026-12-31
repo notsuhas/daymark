@@ -3,8 +3,9 @@ import { useState } from "react";
 
 import { CALENDARS, GUIDES, PANEL, SETUP, type TPlatform } from "../content";
 import { OPENER } from "../home/opener";
-import { designOf, phoneFields, platformOf, type IDraft } from "../design/draft";
-import { THIS_PHONE } from "../design/this-phone";
+import { designOf, type IDraft } from "../design/draft";
+import { phoneFields, platformOf } from "../design/phone/phones";
+import { THIS_PHONE } from "../design/phone/this-phone";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
 import { Button } from "../ui/button";

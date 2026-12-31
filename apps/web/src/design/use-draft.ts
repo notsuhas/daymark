@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CALENDARS, type TCalendar } from "../content";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
-import { THIS_PHONE } from "./this-phone";
+import { THIS_PHONE } from "./phone/this-phone";
 
 const SAVE_DELAY = 300;
 const HOME_TITLE = document.title;

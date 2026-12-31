@@ -1,4 +1,4 @@
-import { phoneFrom } from "./phone-from-screen";
+import { phoneFrom } from "./from-screen";
 
 /** The phone this page is open on, or nothing on a computer. */
 export const THIS_PHONE = phoneFrom(navigator.userAgent, {

@@ -2,6 +2,7 @@ import { DEPLOYMENT } from "../../site.config";
 import { PANEL, QUESTIONS, QUESTIONS_TITLE, SITE } from "../content";
 import { Accordion } from "../ui/accordion";
 import { Calendars } from "./calendars";
+import { EditSection } from "./edit/edit-section";
 import { Header } from "./header";
 import { Hero } from "./hero";
 import { HowItWorks } from "./how-it-works";
@@ -15,6 +16,7 @@ export function Home() {
       <main>
         <Hero />
         <Calendars />
+        <EditSection />
         <HowItWorks />
         <SetupList />
         <section className="split" id="questions">

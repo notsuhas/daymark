@@ -182,6 +182,60 @@ main > section {
   color: var(--muted);
 }
 
+.edit {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 1.5rem 3rem;
+  margin-top: 1.5rem;
+  padding: 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-l);
+  background: var(--surface);
+  scroll-margin-top: 5.5rem;
+}
+
+.edit h2 {
+  font-size: 1.375rem;
+}
+
+.edit p {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+.edit-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.edit input {
+  flex: 1;
+  min-width: 0;
+  height: 3rem;
+  padding: 0 1rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 1rem;
+}
+
+.edit input::placeholder {
+  color: var(--muted);
+}
+
+.edit input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.edit [data-problem] {
+  color: var(--text);
+}
+
 /* A title on the left, and what it's about on the right. */
 .split {
   display: grid;
@@ -243,6 +297,7 @@ main > section {
 
   .calendars ul,
   .how ol,
+  .edit,
   .split {
     grid-template-columns: minmax(0, 1fr);
   }

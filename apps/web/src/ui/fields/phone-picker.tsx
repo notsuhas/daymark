@@ -1,7 +1,7 @@
 import { DEVICES } from "@daymark/core";
 
 import { FORM } from "../../content";
-import { CUSTOM_PHONES } from "../../design/draft";
+import { CUSTOM_PHONES } from "../../design/phone/phones";
 import type { ISearchItem } from "../picker/rows";
 import { SearchPicker } from "../picker/search-picker";
 

@@ -13,6 +13,9 @@ export function Hero() {
           <a className={lookOf({ variant: "primary", size: "l" })} href="#calendars">
             {HERO.action}
           </a>
+          <a className={lookOf({ variant: "ghost", size: "l" })} href="#edit">
+            {HERO.edit}
+          </a>
           <span>{HERO.note}</span>
         </div>
       </div>

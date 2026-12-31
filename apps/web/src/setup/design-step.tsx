@@ -2,7 +2,8 @@ import { hasRoomForQuote, type TDay } from "@daymark/core";
 import { useDeferredValue, useMemo } from "react";
 
 import { PANEL } from "../content";
-import { designOf, platformOf, previewOf, type IDraft } from "../design/draft";
+import { designOf, previewOf, type IDraft } from "../design/draft";
+import { platformOf } from "../design/phone/phones";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
 import { PhonePreview } from "../preview/phone-preview";

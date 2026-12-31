@@ -1,4 +1,4 @@
-import { CALENDARS, FORM, LINK, LOOK, SHOWCASE } from "../../src/content";
+import { CALENDARS, EDIT, FORM, HERO, LINK, LOOK, SHOWCASE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -76,6 +76,37 @@ test("the copy button puts the link on the clipboard", async ({ page, context })
   await expect(copied).toBeVisible();
   expect(await page.evaluate("navigator.clipboard.readText()")).toBe(link);
   await expect(copied).toBeHidden();
+});
+
+test("a finished link can be pasted on the front page and changed", async ({ page }) => {
+  const setup = new Setup(page);
+  const field = page.getByRole("textbox", { name: EDIT.field });
+  const edit = page.getByRole("button", { name: EDIT.action, exact: true });
+
+  await setup.open(
+    "/goal?title=Ship+it+%26+rest&quote=1&widgets=bottom&dx=5&today=ff000080&phone=iphone-15-pro-max&w=1290&h=2796",
+  );
+  await setup.expectLink({ title: "Ship it & rest", w: "1290" });
+
+  const before = await setup.query();
+  const link = await setup.link.inputValue();
+
+  await page.goto("/");
+  await page.getByRole("link", { name: HERO.edit }).click();
+  await field.fill("not a link");
+  await edit.click();
+  await expect(page.getByText(EDIT.unknown)).toBeVisible();
+
+  await field.fill(link);
+  await expect(page.getByText(EDIT.unknown)).toBeHidden();
+  await field.press("Enter");
+  await setup.expectReady();
+  await setup.expectOpen("goal");
+  expect(await setup.query()).toEqual(before);
+  await expect(setup.picker(FORM.phone)).toHaveValue("iPhone 15 Pro Max");
+
+  await setup.field(FORM.goal).fill("Ship it again");
+  await setup.expectLink({ ...before, title: "Ship it again" });
 });
 
 test("Back returns to the design after opening the wallpaper", async ({ page }) => {

@@ -1,6 +1,7 @@
 import { DEVICES, type IDevice } from "@daymark/core";
 
-import { CUSTOM_PHONES, phoneFields, type IDraft } from "./draft";
+import type { IDraft } from "../draft";
+import { CUSTOM_PHONES, iphoneAmong, phoneFields } from "./phones";
 
 interface IScreen {
   width: number;
@@ -33,10 +34,8 @@ export function phoneFrom(
       device.platform === platform && isClose(w, device.width) && isClose(h, device.height),
   );
   const size = { w: String(alike[0]?.width ?? w), h: String(alike[0]?.height ?? h) };
-  // Android phones of many brands share a size, so any name would mostly be wrong.
-  const model = platform === "iphone" ? likeliest(alike) : undefined;
 
-  return { ...phoneFields(model?.id ?? CUSTOM_PHONES[platform]), ...size };
+  return { ...phoneFields(iphoneAmong(alike)?.id ?? CUSTOM_PHONES[platform]), ...size };
 }
 
 function platformIn(userAgent: string): IDevice["platform"] | undefined {
@@ -44,9 +43,4 @@ function platformIn(userAgent: string): IDevice["platform"] | undefined {
   if (/Android.*Mobile/.test(userAgent)) return "android";
 
   return undefined;
-}
-
-/** The newest Pro, or else the newest. */
-function likeliest(devices: readonly IDevice[]): IDevice | undefined {
-  return devices.find(({ name }) => name.includes("Pro")) ?? devices[0];
 }

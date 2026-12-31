@@ -8,13 +8,11 @@ import {
   addressOf,
   designOf,
   draftFromAddress,
-  CUSTOM_PHONES,
-  phoneFields,
-  platformOf,
   previewOf,
   todayHere,
   type IDraft,
 } from "../draft";
+import { CUSTOM_PHONES, phoneFields, platformOf } from "../phone/phones";
 
 function open(address: string): IDraft {
   const { pathname, search } = new URL(address, "https://daymark.test");
