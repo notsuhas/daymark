@@ -1,0 +1,21 @@
+#!/bin/sh
+set -eu
+
+# Run against the index, including staged configs, without stashing local edits.
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+ln -s "$PWD/node_modules" "$snapshot/node_modules"
+ln -s "$PWD/packages/core/node_modules" "$snapshot/packages/core/node_modules"
+
+# The installed @daymark/core symlink points back into the working tree.
+web=apps/web/node_modules
+mkdir -p "$snapshot/$web/@daymark"
+ln -s "$snapshot/packages/core" "$snapshot/$web/@daymark/core"
+for dependency in "$web"/*; do
+  [ "$dependency" = "$web/@daymark" ] || ln -s "$PWD/$dependency" "$snapshot/$dependency"
+done
+
+cd "$snapshot"
+bun run format:check
+bun run lint

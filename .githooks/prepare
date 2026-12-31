@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+git rev-parse --git-dir >/dev/null 2>&1 || exit 0
+case "$(git config --get core.hooksPath || true)" in
+  "") git config --local core.hooksPath .githooks ;;
+  .githooks) ;;
+  *) echo "Keeping existing core.hooksPath. Run .githooks/pre-commit manually." >&2 ;;
+esac

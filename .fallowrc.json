@@ -1,0 +1,6 @@
+{
+  "entry": ["apps/web/src/worker/index.ts", "apps/web/src/main.tsx"],
+  "supportEntry": ["tools/lint.config.ts"],
+  "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.wrangler/**"],
+  "ignoreDependencies": ["@fontsource/overpass"]
+}
