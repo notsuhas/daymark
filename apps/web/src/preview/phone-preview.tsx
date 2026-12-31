@@ -1,0 +1,115 @@
+import type { TDay, TDesign } from "@daymark/core";
+import { useEffect, useMemo, useRef, useState } from "react";
+
+import { PREVIEW } from "../content/strings";
+import type { TChange } from "../design/use-draft";
+import { movePhoto, renderPhoto, type IPhoto } from "../photo/photo";
+import { PhoneFrame } from "../phone/phone-frame";
+import { Choice } from "../ui/choice";
+import { GridHandle } from "./grid-handle";
+import { isLight, paintWallpaper } from "./paint";
+import { useDrag } from "./use-drag";
+
+interface IPhonePreview {
+  design: TDesign;
+  today: TDay;
+  platform: "iphone" | "android";
+  photo: IPhoto | undefined;
+  onChange: TChange;
+  onPhotoChange: (photo: IPhoto) => void;
+}
+
+export function PhonePreview(props: IPhonePreview) {
+  const { design, today, platform, photo, onChange, onPhotoChange } = props;
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [target, setTarget] = useState<"marks" | "photo">("marks");
+  const { w, h } = design;
+  const isMovingPhoto = photo !== undefined && target === "photo";
+  const isMoved = design.dx !== 0 || design.dy !== 0 || design.size !== 100;
+  const background = useMemo(() => photo && renderPhoto(photo, w, h), [photo, w, h]);
+
+  useEffect(() => {
+    if (canvas.current) paintWallpaper(canvas.current, design, today, background);
+  }, [design, today, background]);
+
+  return (
+    <div className="preview">
+      <PhoneFrame
+        platform={platform}
+        width={w}
+        height={h}
+        isDarkText={!photo && isLight(design.ground)}
+      >
+        <canvas ref={canvas} role="img" aria-label={PREVIEW.label} />
+        {isMovingPhoto ? (
+          <PhotoHandle photo={photo} design={design} onChange={onPhotoChange} />
+        ) : (
+          <GridHandle design={design} today={today} onChange={onChange} />
+        )}
+      </PhoneFrame>
+      {photo && (
+        <Choice
+          label=""
+          value={target}
+          options={[
+            { value: "marks", label: PREVIEW.moveMarks },
+            { value: "photo", label: PREVIEW.movePhoto },
+          ]}
+          onChange={setTarget}
+        />
+      )}
+      <p className="hint">
+        {isMovingPhoto ? PREVIEW.hintPhoto : PREVIEW.hintMarks}{" "}
+        {isMoved && (
+          <button
+            type="button"
+            className="link"
+            onClick={() => onChange({ dx: "0", dy: "0", size: "100" })}
+          >
+            {PREVIEW.reset}
+          </button>
+        )}
+      </p>
+    </div>
+  );
+}
+
+interface IPhotoHandle {
+  photo: IPhoto;
+  design: TDesign;
+  onChange: (photo: IPhoto) => void;
+}
+
+const PHOTO_KEY_STEP = 40;
+
+function PhotoHandle(props: IPhotoHandle) {
+  const { photo, design, onChange } = props;
+  const drag = useDrag(photo, (start, move) => {
+    const by = { x: move.x * design.w, y: move.y * design.h };
+
+    onChange({ ...movePhoto({ ...photo, x: start.x, y: start.y }, by, design.w, design.h) });
+  });
+  const steps: Record<string, { x: number; y: number }> = {
+    ArrowLeft: { x: -PHOTO_KEY_STEP, y: 0 },
+    ArrowRight: { x: PHOTO_KEY_STEP, y: 0 },
+    ArrowUp: { x: 0, y: -PHOTO_KEY_STEP },
+    ArrowDown: { x: 0, y: PHOTO_KEY_STEP },
+  };
+
+  return (
+    <button
+      type="button"
+      className="photo-handle"
+      aria-label={PREVIEW.photo}
+      {...drag}
+      onKeyDown={(event) => {
+        const step = steps[event.key];
+
+        if (!step) return;
+
+        event.preventDefault();
+        onChange(movePhoto(photo, step, design.w, design.h));
+      }}
+    />
+  );
+}

@@ -1,0 +1,237 @@
+/* Every size below is a share of the phone's own width, so it scales as one object. */
+.phone {
+  position: relative;
+  width: min(100%, 20rem);
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.phone-body {
+  position: relative;
+  padding: 3.6cqw;
+  border-radius: 17cqw;
+  background: #050506;
+  box-shadow:
+    inset 0 0 0 0.35cqw #1b1c1f,
+    inset 0 0 0 1.1cqw #8d9097,
+    inset 0 0 0 1.45cqw #3a3c41,
+    inset 0 0 1cqw 1.7cqw rgba(0, 0, 0, 0.9),
+    0 6cqw 14cqw -4cqw rgba(0, 0, 0, 0.55);
+}
+
+/* Light catching the metal band along the top left and bottom right. */
+.phone-body::before {
+  content: "";
+  position: absolute;
+  inset: 0.35cqw;
+  padding: 0.8cqw;
+  border-radius: 16.7cqw;
+  background: conic-gradient(
+    from 210deg,
+    rgba(255, 255, 255, 0) 0deg,
+    rgba(255, 255, 255, 0.75) 70deg,
+    rgba(255, 255, 255, 0.05) 130deg,
+    rgba(255, 255, 255, 0) 200deg,
+    rgba(255, 255, 255, 0.5) 260deg,
+    rgba(255, 255, 255, 0) 330deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+.phone-key {
+  position: absolute;
+  left: -0.75cqw;
+  width: 1.2cqw;
+  border-radius: 0.5cqw 0 0 0.5cqw;
+  background: linear-gradient(90deg, #5a5d63, #a3a6ad 45%, #4a4c52);
+}
+
+.phone-key-action {
+  top: 15%;
+  height: 4%;
+}
+
+.phone-key-up {
+  top: 22%;
+  height: 7.2%;
+}
+
+.phone-key-down {
+  top: 31%;
+  height: 7.2%;
+}
+
+.phone-key-power {
+  top: 25%;
+  right: -0.75cqw;
+  left: auto;
+  height: 11.5%;
+  border-radius: 0 0.5cqw 0.5cqw 0;
+  transform: scaleX(-1);
+}
+
+.phone-screen {
+  position: relative;
+  overflow: hidden;
+  border-radius: 13.6cqw;
+  background: #000;
+}
+
+.phone-screen > canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.phone-android .phone-body {
+  border-radius: 11cqw;
+}
+
+.phone-android .phone-body::before {
+  border-radius: 10.7cqw;
+}
+
+.phone-android .phone-screen {
+  border-radius: 7.6cqw;
+}
+
+.phone-android .phone-key-action {
+  display: none;
+}
+
+.lock {
+  position: absolute;
+  inset: 0;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, system-ui, sans-serif;
+  pointer-events: none;
+}
+
+.phone-dark-text .lock {
+  color: #101418;
+}
+
+.lock svg {
+  display: block;
+  fill: currentColor;
+}
+
+.lock svg[fill="none"] {
+  fill: none;
+}
+
+.lock > span {
+  position: absolute;
+}
+
+.lock .lock-cutout {
+  top: 1.5%;
+  left: 50%;
+  width: 27cqw;
+  height: 7.6cqw;
+  border-radius: 4cqw;
+  background: #000;
+  transform: translateX(-50%);
+}
+
+.phone-android .lock .lock-cutout {
+  width: 5.4cqw;
+  height: 5.4cqw;
+}
+
+.lock .lock-status {
+  top: 2.4%;
+  right: 7.5cqw;
+  display: flex;
+  align-items: center;
+  gap: 1.3cqw;
+}
+
+.lock-status svg {
+  height: 2.9cqw;
+}
+
+.lock .lock-date,
+.lock .lock-time {
+  inset-inline: 0;
+  text-align: center;
+}
+
+.lock .lock-date {
+  top: 9%;
+  font-size: 5.2cqw;
+  font-weight: 600;
+}
+
+.lock .lock-time {
+  top: 11.2%;
+  font-size: 25cqw;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  font-variant-numeric: tabular-nums;
+}
+
+.lock .lock-shortcut {
+  bottom: 4.6%;
+  display: grid;
+  place-items: center;
+  width: 11.6cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(120, 124, 132, 0.34);
+  box-shadow: inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(6px);
+}
+
+.lock-shortcut svg {
+  width: 5.6cqw;
+}
+
+.lock .lock-torch {
+  left: 10.5cqw;
+}
+
+.lock .lock-camera {
+  right: 10.5cqw;
+}
+
+.lock .lock-bar {
+  bottom: 1.1%;
+  left: 50%;
+  width: 33cqw;
+  height: 1.2cqw;
+  border-radius: 1cqw;
+  background: currentColor;
+  transform: translateX(-50%);
+}
+
+.calendars ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: 4rem clamp(1.5rem, 5vw, 5rem);
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+.calendars li {
+  display: grid;
+  justify-items: start;
+  gap: 0.35rem;
+}
+
+.calendars .phone {
+  width: min(100%, 17rem);
+  margin-bottom: 1.5rem;
+}
+
+.calendars p {
+  color: var(--soft);
+}
+
+.calendars .button {
+  margin-top: 0.75rem;
+}

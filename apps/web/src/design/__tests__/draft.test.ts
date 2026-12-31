@@ -1,0 +1,137 @@
+/// <reference lib="dom" />
+import { DEVICES, formatDay } from "@daymark/core";
+import { describe, expect, test } from "bun:test";
+
+import {
+  FOLLOW_PHONE,
+  TIME_ZONE,
+  addressOf,
+  designOf,
+  draftFromAddress,
+  previewOf,
+  todayHere,
+  type IDraft,
+} from "../draft";
+
+function open(address: string): IDraft {
+  const { pathname, search } = new URL(address, "https://daymark.test");
+
+  return draftFromAddress({ pathname, search });
+}
+
+const blank = open("/");
+
+describe("the address", () => {
+  test("starts on a life calendar for a listed phone", () => {
+    const phone = DEVICES.find((device) => device.id === blank.phone);
+
+    expect(blank.cal).toBe("life");
+    expect(phone).toMatchObject({ width: Number(blank.w), height: Number(blank.h) });
+  });
+
+  test.each(["life", "year", "goal"] as const)("/%s picks the calendar", (cal) => {
+    expect(open(`/${cal}`)).toEqual({ ...blank, cal });
+    expect(addressOf({ ...blank, cal })).toBe(`/${cal}`);
+  });
+
+  test("the path wins over a calendar in the query", () => {
+    expect(open("/goal?cal=year").cal).toBe("goal");
+    expect(open("/?cal=year").cal).toBe("year");
+  });
+
+  test.each([
+    ["/nowhere", blank],
+    ["/life?group=decades&mark=star&now=glowing&label=2&line=yes", blank],
+    ["/life?constructor=1&__proto__=2&unknown=3", blank],
+  ])("%s falls back to the defaults", (address, expected) => {
+    expect(open(address)).toEqual(expected);
+  });
+
+  test("only what differs from the defaults is kept", () => {
+    expect(addressOf({ ...blank, years: "90", mark: "dot" })).toBe("/life?mark=dot");
+  });
+
+  test("every field survives a round trip", () => {
+    const draft: IDraft = {
+      cal: "goal",
+      born: "1996-03-14",
+      years: "80",
+      group: "quarters",
+      title: "50% off & más = +1?",
+      from: "2026-11-01",
+      to: "2027-03-14",
+      phone: "custom",
+      tz: "Pacific/Auckland",
+      w: "1000",
+      h: "2000",
+      mark: "diamond",
+      now: "outline",
+      ground: "010203",
+      lived: "11223344",
+      today: "aabbcc",
+      ahead: "ffffff40",
+      ink: "0a0b0c",
+      label: "0",
+      line: "1",
+      dx: "-12.5",
+      dy: "7",
+      size: "85",
+    };
+
+    expect(open(addressOf(draft))).toEqual(draft);
+  });
+
+  test("a cleared field stays cleared", () => {
+    expect(open(addressOf({ ...blank, cal: "goal", to: "" })).to).toBe("");
+  });
+});
+
+describe("the time zone", () => {
+  test("goes into the link", () => {
+    expect(designOf({ ...blank, cal: "year", tz: "Pacific/Auckland" })).toMatchObject({
+      design: { tz: "Pacific/Auckland" },
+    });
+  });
+
+  test("stays out of the link when it follows the phone", () => {
+    const parsed = designOf({ ...blank, cal: "year", tz: FOLLOW_PHONE });
+
+    expect(parsed.ok && parsed.design.tz).toBeUndefined();
+  });
+
+  test("ignores a zone that doesn't exist", () => {
+    expect(open("/year?tz=Mars/Base").tz).toBe(TIME_ZONE);
+  });
+});
+
+describe("the preview", () => {
+  const today = formatDay(todayHere());
+
+  test.each([
+    ["no birthday", { cal: "life" }],
+    ["a half-typed birthday", { cal: "life", born: "1996-" }],
+    ["no goal name", { cal: "goal", title: "  " }],
+    ["a goal name that's too long", { cal: "goal", title: "W".repeat(60) }],
+    ["a deadline before its start", { cal: "goal", title: "Ship", from: today, to: "2020-01-01" }],
+    ["no dates", { cal: "goal", title: "Ship", from: "", to: "" }],
+    ["a half-typed screen size", { cal: "year", phone: "custom", w: "10", h: "2000" }],
+    ["no screen size", { cal: "year", phone: "custom", w: "", h: "" }],
+    ["a wide screen", { cal: "year", phone: "custom", w: "2000", h: "1000" }],
+    ["a broken color", { cal: "year", ground: "zzz" }],
+    ["a grid moved off the screen", { cal: "year", dx: "900" }],
+  ] satisfies [string, Partial<IDraft>][])("still shows something with %s", (_, change) => {
+    expect(previewOf({ ...blank, ...change })).toMatchObject({
+      ok: true,
+      design: { cal: change.cal },
+    });
+  });
+
+  test("shows a finished form as it is", () => {
+    const draft = { ...blank, cal: "goal", title: "Ship", mark: "dot" } satisfies IDraft;
+
+    expect(previewOf(draft)).toMatchObject({
+      ok: true,
+      design: { title: "Ship", mark: "dot", from: draft.from, to: draft.to },
+    });
+  });
+});

@@ -31,4 +31,4 @@ There are no accounts. A design is fully described by the query string of its li
 ## Constraints
 
 - Workers Free allows 10 ms of CPU per request and 100,000 requests a day. Drawing must stay well under that.
-- "Today" is the day in the link's time zone.
+- "Today" is the day in the link's time zone. A link without one uses the location of the phone's connection.
