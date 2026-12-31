@@ -25,7 +25,7 @@ for (const [way, leave] of WAYS_OUT) {
     await setUp(page, "year").click();
     await setup.expectOpen("year");
     await setup.pickPlatform("iphone");
-    await expect(setup.grid).toBeVisible();
+    await setup.expectReady();
 
     await leave(page);
     await setup.expectClosed();

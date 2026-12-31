@@ -30,8 +30,12 @@ export class Setup {
 
     if (!address.includes("?")) await this.pickPlatform(platform);
 
+    await this.expectReady();
+  }
+
+  /** The panel hears the keyboard once focus is in it, a few frames after it shows. */
+  async expectReady() {
     await expect(this.grid).toBeVisible();
-    // The panel hears the keyboard once focus is in it, a few frames after it shows.
     await expect(this.page.locator("[role=dialog]:focus, [role=dialog] :focus")).toHaveCount(1);
   }
 

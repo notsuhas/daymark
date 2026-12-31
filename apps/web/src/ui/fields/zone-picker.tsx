@@ -49,8 +49,13 @@ let zones: ISearchItem[] | undefined;
 /** Working out 400 offsets takes a moment, so it waits until someone opens the list. */
 function allZones(): ISearchItem[] {
   zones ??= [...new Set([TIME_ZONE, ...Intl.supportedValuesOf("timeZone")])]
-    .sort((a, b) => Number(b.includes("/")) - Number(a.includes("/")) || a.localeCompare(b))
-    .map(itemOf);
+    .map(itemOf)
+    .sort(
+      (a, b) =>
+        Number(a.group === SEARCH.otherZones) - Number(b.group === SEARCH.otherZones) ||
+        a.group.localeCompare(b.group) ||
+        a.name.localeCompare(b.name),
+    );
 
   return zones;
 }

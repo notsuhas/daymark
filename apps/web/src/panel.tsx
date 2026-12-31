@@ -1,4 +1,5 @@
 import { StrictMode, useEffect } from "react";
+import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import "./styles/ui/index.css";
@@ -46,9 +47,13 @@ export function mountPanel() {
 
   if (!root) throw new Error("The page has no place for the panel");
 
-  createRoot(root).render(
-    <StrictMode>
-      <App />
-    </StrictMode>,
+  // The caller has just stopped following the buttons. A press before React listens to them
+  // would leave the page, so this can't wait for React's own time.
+  flushSync(() =>
+    createRoot(root).render(
+      <StrictMode>
+        <App />
+      </StrictMode>,
+    ),
   );
 }
