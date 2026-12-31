@@ -28,7 +28,7 @@ export function LookFields(props: ILookFields) {
       <fieldset className="themes">
         <legend>{LOOK.theme}</legend>
         <div className="theme-options">
-          {THEMES.map(({ id, ground, lived, today, ahead }) => (
+          {THEMES.map(({ id, ground, lived, today, ahead, ink }) => (
             <ThemeButton
               key={id}
               name={LOOK.themes[id]}
@@ -36,7 +36,7 @@ export function LookFields(props: ILookFields) {
               isChosen={!isEditing && theme?.id === id}
               onClick={() => {
                 setIsEditing(false);
-                onChange({ ground, lived, today, ahead, ink: lived });
+                onChange({ ground, lived, today, ahead, ink });
               }}
             />
           ))}

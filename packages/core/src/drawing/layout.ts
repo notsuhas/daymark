@@ -42,9 +42,9 @@ interface IGrid {
 }
 
 /** The space at the sides, as a share of the width. */
-const MARGIN = 0.1;
+const MARGIN = 0.115;
 /** With less height than this, a life may put two years in a row. */
-const ROOMY = 0.5;
+const ROOMY = 0.45;
 /** The least height for the marks and a quote together, as a share of the width. */
 const QUOTE_ROOM = 0.6;
 
@@ -75,12 +75,13 @@ export function layoutOf(design: TDesign, today: TDay): ILayout {
   const x = clamp((design.w - gridWidth) / 2 + (design.dx / 100) * design.w, design.w - gridWidth);
   const y = clamp(centeredY + (design.dy / 100) * design.h, design.h - blockHeight);
   const edge = Math.round(margin / 2);
+  const center = x + gridWidth / 2;
   const gridTop = y + sizes.headline.height;
   const captionTop = gridTop + gridHeight;
 
   const line = (at: number, { size, height }: ITextSize): ITextLine | undefined =>
     height
-      ? { face: "plain", x, y: at, size, height, left: edge, right: design.w - edge }
+      ? { face: "plain", center, y: at, size, height, left: edge, right: design.w - edge }
       : undefined;
   const { quote, quoteGap } = sizes;
   const quoteTop = captionTop + sizes.caption.height + quoteGap;
@@ -119,8 +120,8 @@ function textSizes(design: TDesign) {
     return { size, height: isShown ? Math.round(size * leading) : 0 };
   };
   const hasLabel = design.label === "1";
-  const headline = measure(0.058, 1.8, hasLabel && design.cal === "goal");
-  const caption = measure(0.036, 2.2, hasLabel);
+  const headline = measure(0.038, 3, hasLabel && design.cal === "goal");
+  const caption = measure(0.028, 4.4, hasLabel);
   const quote = measure(QUOTE.size, 1.4, design.quote === "1" && hasRoomForQuote(design));
   const quoteGap = Math.round(quote.height / 2);
   const total = headline.height + caption.height + quoteGap + quote.height * (QUOTE.lines + 1);

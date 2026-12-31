@@ -22,7 +22,7 @@ Optional for every calendar:
 
 - `tz`: IANA time zone, such as `Asia/Kolkata`. Without it, the location of the connection decides the date.
 - `ground`: background color as six hex digits without `#`
-- `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity
+- `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity. `ink` is the title and the percentage, the count and the author use `today`, and the quote uses `lived`
 - `label`: `0` hides the text
 - `quote`: `1` adds a short quote, a new one every day. A tall clock with widgets can leave no room for it.
 - `clock`: `small`, `regular` or `tall`, to match an iPhone lock screen

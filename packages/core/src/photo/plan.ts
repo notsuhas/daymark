@@ -7,7 +7,7 @@ import type { ITextLine } from "../text/text";
 /** Below this, marks can touch the edge of their cell, so filtered cells can't be moved around. */
 const FILTERED_PITCH = 12;
 /** How tall captions and quotes really are, for their size. The rest of their line stays photo. */
-const INK_HEIGHT = 1.2;
+const INK_HEIGHT = 1.3;
 const LEAP_DAY = parseDay("2024-02-29") ?? 0;
 const COMMON_DAY = parseDay("2023-01-01") ?? 0;
 

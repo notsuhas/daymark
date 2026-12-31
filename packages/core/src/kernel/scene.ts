@@ -1,7 +1,7 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { fillGaps, sceneOf } from "../drawing/bands";
-import { colorOf, type ILabel } from "../drawing/labels";
+import type { ILabel } from "../drawing/labels";
 import { PALETTE_OFFSET, type ISegment } from "../drawing/marks";
 import type { IQuote } from "../text/quotes";
 import { placeText } from "../text/text";
@@ -71,10 +71,12 @@ export class SceneWriter {
     for (const { x, count, state } of segments) this.put(x, count, STATE[state]);
   }
 
-  private text({ line, text }: ILabel, width: number) {
-    const { glyphs, baseline, size, left, right } = placeText(text, width, line);
+  private text({ line, spans: [first, second] }: ILabel, width: number) {
+    const texts = [first.text, second?.text] as const;
+    const { glyphs, baseline, size, left, right, split } = placeText(texts, width, line);
 
-    this.put(line.height, baseline, size, left, right, PALETTE_OFFSET[colorOf(line)]);
+    this.put(line.height, baseline, size, left, right);
+    this.put(PALETTE_OFFSET[first.color], split, PALETTE_OFFSET[(second ?? first).color]);
     this.put(glyphs.length);
 
     for (const { x, outline } of glyphs) {

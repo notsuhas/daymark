@@ -1,7 +1,7 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { parseColor } from "../colors/colors";
-import { colorOf, type ILabel } from "../drawing/labels";
+import type { ILabel } from "../drawing/labels";
 import { CHUNK, type ISlice } from "../png/assemble";
 import { paletteOf } from "../png/flat";
 import { storeRows } from "../png/stored";
@@ -100,12 +100,12 @@ function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number)
     },
 
     drawText(design, label, { chunk, rawLength, adler }) {
+      const [first, second = first] = label.spans;
+      const { rgb, alpha } = parseColor(design[second.color]);
+
       band.set(chunk);
       look[ADLER] = adler;
-      setLook(
-        { w: design.w, height: label.line.height },
-        design[colorOf(label.line)] ?? design.lived,
-      );
+      setLook({ w: design.w, height: label.line.height }, design[first.color], ...rgb, alpha);
       scene.writeText(label, design.w);
       change(
         "blend_text",

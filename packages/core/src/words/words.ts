@@ -3,11 +3,11 @@ import { EN } from "./en";
 /** Everything the wallpaper itself can say, and why a link can't be used. */
 export interface IWords {
   weeks: (count: number) => string;
-  weekOf: (week: number, total: number) => string;
-  daysLeft: (days: number, year: number) => string;
+  daysLeft: (days: number) => string;
+  percent: (share: number) => string;
+  percentOfLife: (share: number, years: number) => string;
   lastDay: (year: number) => string;
   startsIn: (days: number) => string;
-  daysToGo: (days: number) => string;
   goalToday: string;
   goalReached: string;
   problems: {

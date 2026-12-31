@@ -5,7 +5,7 @@
     "": {
       "name": "daymark",
       "devDependencies": {
-        "@fontsource/overpass": "^6.0.2",
+        "@fontsource/inter": "^6.0.2",
         "@types/bun": "^1.5.0",
         "@types/node": "^26.6.12",
         "@types/opentype.js": "^1.3.10",
@@ -118,9 +118,9 @@
 
     "@fontsource/instrument-sans": ["@fontsource/instrument-sans@6.0.1", "", {}, "sha512-qgFpBfGIDMdTDkoEiklMbcrBFmY0lx2swverLkdBkXtUq7Y+jTRDSYmXnHi4TQbyPkFaJA1Jk13EBC3qYx1/4Q=="],
 
-    "@fontsource/noto-serif": ["@fontsource/noto-serif@6.0.2", "", {}, "sha512-SQWKbS+H5V9LiK9vYaNwnngUJZ+pO/uzWzy3S74yk38BVEARGtj7zQ0wX9mdYAySoY+TsvH0H55MJjQG7DIeBg=="],
+    "@fontsource/inter": ["@fontsource/inter@6.0.2", "", {}, "sha512-lQb2D94cYgDZBCXDv8N9LUyogl7BaUOoCsn1moNssfGnNXQ0tb237OOjIor8CbF4j6i0QGPwn1pLi501eKofog=="],
 
-    "@fontsource/overpass": ["@fontsource/overpass@6.0.2", "", {}, "sha512-xQRGsmhWp/UKIfeuXtHVkffMVc/56hiW5odkMnlmqYtzYAQof2csMvW8UyWtuWJEfgy4ue84vUVJnQoSRpYrZQ=="],
+    "@fontsource/noto-serif": ["@fontsource/noto-serif@6.0.2", "", {}, "sha512-SQWKbS+H5V9LiK9vYaNwnngUJZ+pO/uzWzy3S74yk38BVEARGtj7zQ0wX9mdYAySoY+TsvH0H55MJjQG7DIeBg=="],
 
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 

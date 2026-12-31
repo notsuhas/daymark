@@ -16,11 +16,11 @@ describe.each(LANGUAGES)("the words in %s", (language) => {
       words.goalReached,
       ...counts.flatMap((count) => [
         words.weeks(count),
-        words.weekOf(count, 4680),
-        words.daysLeft(count, 2027),
+        words.daysLeft(count),
+        words.percent(count / 1234),
+        words.percentOfLife(count / 1234, 90),
         words.lastDay(2027),
         words.startsIn(count),
-        words.daysToGo(count),
       ]),
     ].join("");
 

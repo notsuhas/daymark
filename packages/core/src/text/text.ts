@@ -13,21 +13,23 @@ interface IFace {
   tracking: number;
   /** The size of the letters, as a share of the size of their line. */
   scale: number;
+  /** Moves the letters down, by a share of the size of their line. */
+  drop: number;
 }
 
 const FACES: Record<TFace, IFace> = {
-  plain: { glyphs: GLYPHS, tracking: 0, scale: 1 },
-  quote: { glyphs: SERIF, tracking: 0, scale: 1 },
-  author: { glyphs: GLYPHS, tracking: 90, scale: 0.6 },
+  plain: { glyphs: GLYPHS, tracking: 0, scale: 1, drop: 0 },
+  quote: { glyphs: SERIF, tracking: 0, scale: 1, drop: 0 },
+  author: { glyphs: GLYPHS, tracking: 90, scale: 0.7, drop: 0.25 },
 };
 
 export interface ITextLine {
   face: TFace;
-  x: number;
+  center: number;
   y: number;
   size: number;
   height: number;
-  /** Text starts at `x` but slides left, then shrinks, to stay between these edges. */
+  /** Text slides off its center, then shrinks, to stay between these edges. */
   left: number;
   right: number;
 }
@@ -38,6 +40,8 @@ interface IInk {
   top: number;
   width: number;
   levels: Uint8Array;
+  /** The column where the second text starts. */
+  split: number;
 }
 
 /** Where each letter of a line goes. */
@@ -48,22 +52,36 @@ interface IPlacedText {
   /** Every pixel the text can touch is between these columns. */
   left: number;
   right: number;
+  /** The column where the second text starts, or `right` without one. */
+  split: number;
 }
 
-export function placeText(text: string, width: number, line: ITextLine): IPlacedText {
-  const { glyphs: table, tracking, scale } = FACES[line.face];
-  const letters = Array.from(text, (char) => table[char]).filter((glyph) => glyph !== undefined);
+type TTexts = readonly [first: string, second?: string | undefined];
+
+/** Places one or two texts after each other. The second one has to start with a space. */
+export function placeText(texts: TTexts, width: number, line: ITextLine): IPlacedText {
+  const { glyphs: table, tracking, scale, drop } = FACES[line.face];
+  const lettersOf = (text = "") =>
+    Array.from(text, (char) => table[char]).filter((glyph) => glyph !== undefined);
+  const first = lettersOf(texts[0]);
+  const space = lettersOf(texts[1])[0];
+  const letters = [...first, ...lettersOf(texts[1])];
   const units = letters.reduce((sum, [advance]) => sum + advance + tracking, 0);
   const full = line.size * scale;
-  const natural = (units / UNITS) * full;
+  // The space after the last letter would push the text off its center.
+  const natural = ((units - tracking) / UNITS) * full;
   const available = line.right - line.left;
   const size = natural > available ? full * (available / natural) : full;
-  const start = Math.max(line.left, Math.min(line.x, line.right - natural));
+  const start = Math.max(line.left, Math.min(line.center - natural / 2, line.right - natural));
   // No letter reaches further than this past its own advance.
   const reach = Math.ceil(size / 4) + 1;
+  const right = Math.min(width, Math.ceil(start + (units / UNITS) * size) + reach);
+  let split = right;
   let x = start;
-  const glyphs = letters.map(([advance, outline]) => {
+  const glyphs = letters.map(([advance, outline], i) => {
     const glyph = { x, outline };
+
+    if (space && i === first.length) split = Math.round(x + (advance / UNITS / 2) * size);
 
     x += ((advance + tracking) / UNITS) * size;
 
@@ -72,21 +90,22 @@ export function placeText(text: string, width: number, line: ITextLine): IPlaced
 
   return {
     glyphs,
-    baseline: Math.round((line.height + size * 0.7) / 2),
+    baseline: Math.round((line.height + size * 0.7) / 2 + line.size * drop),
     size,
     left: Math.max(0, Math.floor(start) - reach),
-    right: Math.min(width, Math.ceil(start + (units / UNITS) * size) + reach),
+    right,
+    split,
   };
 }
 
 /** Draws one line of text. */
-export function paintText(text: string, width: number, line: ITextLine): IInk {
-  const { glyphs, baseline, size, left, right } = placeText(text, width, line);
+export function paintText(texts: TTexts, width: number, line: ITextLine): IInk {
+  const { glyphs, baseline, size, left, right, split } = placeText(texts, width, line);
   const canvas = new Accumulator(left, right - left, line.height);
 
   for (const { x, outline } of glyphs) drawOutline(canvas, outline, x, baseline, size);
 
-  return canvas.ink();
+  return { ...canvas.ink(), split: split - left };
 }
 
 function drawOutline(canvas: Accumulator, outline: string, x: number, y: number, size: number) {
@@ -201,7 +220,7 @@ class Accumulator {
     }
   }
 
-  ink(): IInk {
+  ink(): Omit<IInk, "split"> {
     const { cells, left, width } = this;
     const top = Math.min(this.top, this.bottom);
     const levels = new Uint8Array(width * (this.bottom - top));

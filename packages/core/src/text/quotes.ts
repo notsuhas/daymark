@@ -4,7 +4,7 @@ import { UNITS, type TGlyphs } from "./outline";
 import { SERIF } from "./serif.gen";
 
 /** The space for a quote. The sizes are shares of the width of the wallpaper. */
-export const QUOTE = { lines: 3, size: 0.037, width: 0.8 } as const;
+export const QUOTE = { lines: 4, size: 0.032, width: 0.62 } as const;
 /** Every phone fits the same words on a line, because the letters grow with the wallpaper. */
 const MAX_WIDTH = (QUOTE.width / QUOTE.size) * UNITS;
 const SPACE = SERIF[" "]?.[0] ?? 0;
@@ -12,8 +12,6 @@ const SPACE = SERIF[" "]?.[0] ?? 0;
 export interface IQuote {
   lines: readonly string[];
   author: string;
-  /** Of the longest line, as a share of the width of the wallpaper. */
-  width: number;
 }
 
 interface ILine {
@@ -81,13 +79,7 @@ function quoteOf(entry: IEntry): IQuote | undefined {
 
   const lines = balance(wordsOf(text));
 
-  return lines.length > QUOTE.lines
-    ? undefined
-    : {
-        lines: lines.map((line) => line.text),
-        author,
-        width: widestOf(lines) * (QUOTE.size / UNITS),
-      };
+  return lines.length > QUOTE.lines ? undefined : { lines: lines.map((line) => line.text), author };
 }
 
 /** NaN when the font doesn't have every letter. */

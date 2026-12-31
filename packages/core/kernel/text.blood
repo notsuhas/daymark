@@ -120,8 +120,8 @@ priv fn trace_line(line: [f64], outlines: [u8], mut cells: [f32]) -> Box2 {
     let height = line[0].to_u64()
     let left = line[3].to_u64()
     let area = Box2 { left, width: line[4].to_u64() - left, height, top: height, bottom: 0 }
-    for i: u64 in 0..line[6].to_u64() {
-        let at = 7 + i * 3
+    for i: u64 in 0..line[8].to_u64() {
+        let at = 9 + i * 3
         let outline = outlines[line[at + 1].to_u64()..line[at + 2].to_u64()]
         glyph(outline, Point { x: line[at], y: line[1] }, line[2], mut cells, mut area)
     }

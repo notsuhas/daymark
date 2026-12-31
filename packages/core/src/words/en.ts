@@ -5,16 +5,16 @@ const plural = (count: number, unit: string) => `${number(count)} ${unit}${count
 
 export const EN: IWords = {
   weeks: (count) => plural(count, "week"),
-  weekOf: (week, total) => `Week ${number(week)} of ${number(total)}`,
-  daysLeft: (days, year) => `${plural(days, "day")} left in ${year}`,
+  daysLeft: (days) => `${number(days)}d left`,
+  percent: (share) => `${Math.round(share * 100)}%`,
+  percentOfLife: (share, years) => `${(share * 100).toFixed(1)}% to ${years}`,
   lastDay: (year) => `Last day of ${year}`,
   startsIn: (days) => `Starts in ${plural(days, "day")}`,
-  daysToGo: (days) => `${plural(days, "day")} to go`,
   goalToday: "Today is the day",
   goalReached: "You made it",
   problems: {
     link: "This link has a missing or unknown value",
-    color: "Colors are hex digits, like ffc53d",
+    color: "Colors are hex digits, like f56b3f",
     date: "Dates look like 1996-03-14",
     noTitle: "Give the goal a name",
     longTitle: (max) => `Goal names can be up to ${max} characters`,

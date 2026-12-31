@@ -20,15 +20,15 @@ export const tools: IPhotoTools = {
   inflate: (deflated) => inflateRawSync(deflated, { finishFlush: constants.Z_SYNC_FLUSH }),
 };
 
-/** As long as a quote can be: three lines and an author. */
+/** As long as a quote can be: four lines and an author. */
 export const LONG_QUOTE: IQuote = {
   lines: [
-    "Only consider at what price you sell",
-    "your freedom of will. If you must sell",
-    "it, man, “at least” don’t sell it cheap.",
+    "Only consider at what price",
+    "you sell your freedom of will.",
+    "If you must sell it, man, “at",
+    "least” don’t sell it cheap.",
   ],
   author: "ZENO OF ÉLÉA",
-  width: 0.79,
 };
 
 export function day(iso: string): number {

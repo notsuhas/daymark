@@ -11,8 +11,11 @@ export interface IProgress {
   lived: number;
   /** Index of today's mark, or undefined before the start and after the end. */
   current: number | undefined;
-  headline: string | undefined;
-  caption: string;
+  headline?: string;
+  /** What is left, in the color of today's mark. */
+  count?: string;
+  /** How far along it is. */
+  share?: string;
 }
 
 /** The day after a deadline still celebrates it. After that the wallpaper follows the year. */
@@ -54,12 +57,10 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const total = design.years * WEEKS_PER_ROW;
       const week = weekOfLife(parseDay(design.born) ?? today, today);
       const progress = span(total, week);
-      const caption =
-        progress.current === undefined
-          ? words.weeks(progress.lived)
-          : words.weekOf(week + 1, total);
 
-      return { ...progress, headline: undefined, caption };
+      return progress.current === undefined
+        ? { ...progress, count: words.weeks(progress.lived) }
+        : { ...progress, share: words.percentOfLife((week + 1) / total, design.years) };
     }
 
     case "year": {
@@ -67,9 +68,12 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const first = firstDayOfYear(year);
       const progress = span(firstDayOfYear(year + 1) - first, today - first);
       const left = progress.total - progress.lived - 1;
-      const caption = left === 0 ? words.lastDay(year) : words.daysLeft(left, year);
 
-      return { ...progress, headline: undefined, caption };
+      return {
+        ...progress,
+        count: left === 0 ? words.lastDay(year) : words.daysLeft(left),
+        share: words.percent((progress.lived + 1) / progress.total),
+      };
     }
 
     case "goal": {
@@ -77,15 +81,18 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const to = parseDay(design.to) ?? today;
       const progress = span(to - from + 1, today - from);
 
-      return { ...progress, headline: design.title, caption: goalCaption(words, from, to, today) };
+      return { ...progress, headline: design.title, ...goalCaption(words, from, to, today) };
     }
   }
 }
 
-function goalCaption(words: IWords, from: TDay, to: TDay, today: TDay): string {
-  if (today < from) return words.startsIn(from - today);
-  if (today === to) return words.goalToday;
-  if (today > to) return words.goalReached;
+function goalCaption(words: IWords, from: TDay, to: TDay, today: TDay) {
+  if (today < from) return { count: words.startsIn(from - today) };
+  if (today === to) return { count: words.goalToday };
+  if (today > to) return { count: words.goalReached };
 
-  return words.daysToGo(to - today);
+  return {
+    count: words.daysLeft(to - today),
+    share: words.percent((today - from) / (to - from)),
+  };
 }

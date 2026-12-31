@@ -8,7 +8,6 @@ test("a quote is split into even lines and typeset", () => {
   const text = "Men have made an idol of luck as an excuse for their own thoughtlessness.";
 
   expect(quoteOn([entry(text, "Democritus")], 0)).toEqual({
-    width: expect.closeTo(0.64, 1),
     lines: ["Men have made an idol of luck as an", "excuse for their own thoughtlessness."],
     author: "DEMOCRITUS",
   });

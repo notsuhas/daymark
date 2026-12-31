@@ -22,10 +22,10 @@ const dayFrom = (days: number) => formatDay(SAMPLE_DAY + days);
 
 /** The wallpapers on the front page. */
 export const SAMPLES = {
-  hero: sample("harbor", { cal: "year" }),
-  life: sample("harbor", { cal: "life", born: dayFrom(-SAMPLE_AGE_DAYS) }),
-  year: sample("chart", { cal: "year", group: "months" }),
-  goal: sample("brick", {
+  hero: sample("classic", { cal: "year" }),
+  life: sample("classic", { cal: "life", born: dayFrom(-SAMPLE_AGE_DAYS) }),
+  year: sample("ocean", { cal: "year", group: "months" }),
+  goal: sample("mint", {
     cal: "goal",
     title: SHOWCASE.goal,
     from: dayFrom(-60),

@@ -89,7 +89,7 @@ function defaults(): IDraft {
     lived: theme.lived,
     today: theme.today,
     ahead: theme.ahead,
-    ink: theme.lived,
+    ink: theme.ink,
     label: "1",
     quote: "0",
     clock: "regular",

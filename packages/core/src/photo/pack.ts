@@ -30,9 +30,9 @@ export function composePhoto(
 
   const isCommon = daysInMonth(yearOf(today), FEBRUARY) === 28;
   const progress = progressOf(design, today);
-  const labels = labelsOf(design, today, look.layout, quote).map(({ line, text }) => ({
+  const labels = labelsOf(design, today, look.layout, quote).map(({ line, spans }) => ({
     line: inkOf(line),
-    text,
+    spans,
   }));
 
   const slices = look.bands.map((band): ISlice => {

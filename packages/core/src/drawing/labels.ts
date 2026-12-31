@@ -5,14 +5,16 @@ import type { ITextLine } from "../text/text";
 import type { ILayout } from "./layout";
 import { progressOf } from "../calendar/progress";
 
-export interface ILabel {
-  line: ITextLine;
+/** Text in one of the design's colors. */
+interface ISpan {
   text: string;
+  color: "lived" | "today" | "ink";
 }
 
-/** An author has the color of today's mark. */
-export function colorOf({ face }: ITextLine): "ink" | "today" {
-  return face === "author" ? "today" : "ink";
+export interface ILabel {
+  line: ITextLine;
+  /** A second one starts with a space, where its color takes over. */
+  spans: readonly [first: ISpan, second?: ISpan | undefined];
 }
 
 export function labelsOf(
@@ -21,21 +23,24 @@ export function labelsOf(
   layout: ILayout,
   quote: IQuote | undefined,
 ): ILabel[] {
-  const { headline, caption } = progressOf(design, today);
-  // Its lines start under the marks, or together a little earlier when the longest needs that.
-  const inset = (quote?.width ?? 0) * design.w;
-  const labels = [
-    { line: layout.headline, text: headline },
-    { line: layout.caption, text: caption },
-    ...layout.quote.map((place, row) => {
-      const line = { ...place, x: Math.max(place.left, Math.min(place.x, place.right - inset)) };
-      const isAuthor = row === quote?.lines.length;
+  const { headline, count, share } = progressOf(design, today);
+  const labels: ILabel[] = [];
 
-      return isAuthor
-        ? { line: { ...line, face: "author" as const }, text: quote?.author }
-        : { line, text: quote?.lines[row] };
-    }),
-  ];
+  const add = (line: ITextLine | undefined, ...[first, second]: (ISpan | undefined)[]) => {
+    if (line && first) labels.push({ line, spans: [first, second] });
+  };
+  const span = (color: ISpan["color"], text: string | undefined) =>
+    text ? { text, color } : undefined;
 
-  return labels.flatMap(({ line, text }) => (line && text ? [{ line, text }] : []));
+  add(layout.headline, span("ink", headline));
+
+  if (count) add(layout.caption, span("today", count), span("ink", share && ` · ${share}`));
+  else add(layout.caption, span("ink", share));
+
+  for (const [row, line] of layout.quote.entries()) {
+    if (row === quote?.lines.length) add({ ...line, face: "author" }, span("today", quote.author));
+    else add(line, span("lived", quote?.lines[row]));
+  }
+
+  return labels;
 }

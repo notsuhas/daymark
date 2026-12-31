@@ -26,14 +26,14 @@ async function openColor(page: Page, name: string) {
 
 test("a theme sets every color", async ({ page }) => {
   const setup = new Setup(page);
-  const { id, ground, lived, today, ahead } = themeAt(1);
+  const { id, ground, lived, today, ahead, ink } = themeAt(1);
   const button = page.getByRole("button", { name: LOOK.themes[id], exact: true });
 
   await setup.open("/year");
   await setup.expectLink({ ground: themeAt(0).ground });
   await button.click();
   await expect(button).toHaveAttribute("aria-pressed", "true");
-  await setup.expectLink({ ground, lived, today, ahead, ink: lived });
+  await setup.expectLink({ ground, lived, today, ahead, ink });
   await setup.expectPng(1206, 2622);
 });
 

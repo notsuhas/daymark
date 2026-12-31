@@ -100,12 +100,10 @@ export const ZONE = {
 export const LOOK = {
   theme: "Colors",
   themes: {
-    harbor: "Harbor",
-    kelp: "Kelp",
-    plum: "Plum",
-    brick: "Brick",
-    chart: "Sea chart",
-    carbon: "Carbon",
+    classic: "Classic",
+    mono: "Mono",
+    mint: "Mint",
+    ocean: "Ocean",
   },
   own: "Custom",
   fromPhoto: "From photo",

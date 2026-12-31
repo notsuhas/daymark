@@ -44,4 +44,4 @@ The site's text is in [`apps/web/src/content/en`](apps/web/src/content/en) and i
 
 The daily quotes come from [stoic-quotes](https://github.com/storopoli/stoic-quotes), which is in the public domain (CC0).
 
-The wallpaper text uses [Overpass](https://github.com/RedHatOfficial/Overpass) and [Noto Serif](https://github.com/notofonts/latin-greek-cyrillic), and the site uses [Instrument Sans](https://github.com/Instrument/instrument-sans), all under the SIL Open Font License.
+The wallpaper text uses [Inter](https://github.com/rsms/inter) and [Noto Serif](https://github.com/notofonts/latin-greek-cyrillic), and the site uses [Instrument Sans](https://github.com/Instrument/instrument-sans), all under the SIL Open Font License.

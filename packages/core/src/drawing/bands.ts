@@ -3,7 +3,7 @@ import type { TDesign } from "../calendar/design";
 import { activeDesign, progressOf } from "../calendar/progress";
 import type { IQuote } from "../text/quotes";
 import { paintText } from "../text/text";
-import { colorOf, labelsOf, type ILabel } from "./labels";
+import { labelsOf, type ILabel } from "./labels";
 import { layoutOf } from "./layout";
 import { paintStrip, PALETTE_OFFSET, segmentsOf, type ISegment } from "./marks";
 import { stencilsFor } from "./stencils";
@@ -62,10 +62,10 @@ export function drawBands(design: TDesign, today: TDay, quote?: IQuote): IBand[]
   return fillGaps([...texts, ...marks], design.h).map((band) => ({ pixels: undefined, ...band }));
 }
 
-function textPixels({ line, text }: ILabel, width: number): Uint8Array {
+function textPixels({ line, spans: [first, second] }: ILabel, width: number): Uint8Array {
   const pixels = new Uint8Array(width * line.height);
-  const ink = paintText(text, width, line);
-  const offset = PALETTE_OFFSET[colorOf(line)];
+  const ink = paintText([first.text, second?.text], width, line);
+  const offsets = [first, second ?? first].map(({ color }) => PALETTE_OFFSET[color]);
 
   for (let i = 0; i < ink.levels.length; i++) {
     const level = ink.levels[i] ?? 0;
@@ -73,8 +73,9 @@ function textPixels({ line, text }: ILabel, width: number): Uint8Array {
     if (level === 0) continue;
 
     const row = ink.top + Math.floor(i / ink.width);
+    const column = i % ink.width;
 
-    pixels[row * width + ink.left + (i % ink.width)] = offset + level;
+    pixels[row * width + ink.left + column] = (offsets[column < ink.split ? 0 : 1] ?? 0) + level;
   }
 
   return pixels;

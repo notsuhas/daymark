@@ -7,7 +7,7 @@ import { encodeUnit, UNITS, type TGlyphs } from "../../src/text/outline";
 /** text.ts leaves a quarter of the text size free around a line. */
 const MAX_REACH = 250;
 /** How far letters may go above and below the baseline. `inkOf` in plan.ts keeps this much. */
-const MAX_RISE = 950;
+const MAX_RISE = 1000;
 const MAX_DROP = 250;
 
 /** Outlines of these letters. A font leaves out the ones it doesn't have. */

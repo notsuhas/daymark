@@ -17,9 +17,9 @@ export function lettersOf(): string {
   const days = Array.from({ length: TWO_YEARS }, (_, day) => SAMPLE_DAY + day);
   const texts = Object.values({ ...SAMPLES, oldest: OLDEST }).flatMap((design) =>
     days.map((day) => {
-      const { headline = "", caption } = progressOf(design, day);
+      const { headline = "", count = "", share = "" } = progressOf(design, day);
 
-      return headline + caption;
+      return `${headline}${count} · ${share}`;
     }),
   );
 

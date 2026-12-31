@@ -51,7 +51,7 @@ priv fn hits(edge: [u32], half: u64, x: u64, y: u64) -> u64 {
 /// Fills `levels` with the top half of a dot, one row after another. Today's is larger.
 priv fn stencil(is_today: bool, pitch: u64, mut edges: [u32], mut levels: [u8]) {
     let half = pitch * SAMPLES / 2
-    trace(if is_today { 0.35 * 1.28 } else { 0.35 }, pitch, mut edges[0..half])
+    trace(if is_today { 0.3 * 1.28 } else { 0.3 }, pitch, mut edges[0..half])
     let middle = (pitch + 1) / 2
     for y: u64 in 0..middle {
         for x: u64 in 0..middle {

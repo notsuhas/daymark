@@ -48,7 +48,7 @@ const look = {
   lived: color.default(DEFAULT.lived),
   today: color.default(DEFAULT.today),
   ahead: color.default(DEFAULT.ahead),
-  ink: color.optional(),
+  ink: color.default(DEFAULT.ink),
   label: z.enum(["0", "1"]).default("1"),
   quote: z.enum(["0", "1"]).default("0"),
   /** Moves the grid by a percentage of the screen, and scales it. */

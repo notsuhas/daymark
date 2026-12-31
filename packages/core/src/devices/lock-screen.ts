@@ -31,8 +31,9 @@ const WIDGETS = {
   bottom: { top: 0.779, bottom: 0.862 },
 };
 /** Where the grid starts and ends in each case. The torch starts at 0.876. */
-const FREE = { top: 0.3, underSmall: 0.15, underTallest: 0.57, bottom: 0.86, overWidgets: 0.75 };
-const GAP = 0.023;
+const FREE = { top: 0.27, underSmall: 0.15, underTallest: 0.57, bottom: 0.86 };
+/** Between the widgets and the grid, on either side of it. */
+const GAP = 0.035;
 
 type TLockScreenChoices = Pick<TDesign, "clock" | "stretch" | "widgets">;
 
@@ -52,7 +53,11 @@ export function lockScreenOf(design: TLockScreenChoices): ILockScreen {
 
   // iOS moves widgets to the bottom as soon as the clock is stretched, so there's no third place.
   if (widgets === "bottom" || pull > 0) {
-    return { clock: digits, widgets: WIDGETS.bottom, free: { top, bottom: FREE.overWidgets } };
+    return {
+      clock: digits,
+      widgets: WIDGETS.bottom,
+      free: { top, bottom: WIDGETS.bottom.top - GAP },
+    };
   }
 
   const row = WIDGETS[size];

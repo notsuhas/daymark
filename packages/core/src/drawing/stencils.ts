@@ -2,7 +2,7 @@
 export const LEVELS = 12;
 const SAMPLES = 4;
 /** The radius of a dot, as a share of its cell. Today's is larger. */
-const RADIUS = { normal: 0.35, today: 0.35 * 1.28 };
+const RADIUS = { normal: 0.3, today: 0.3 * 1.28 };
 
 /** Coverage from 0 to LEVELS for one dot in a `pitch` by `pitch` cell. */
 export interface IStencil {

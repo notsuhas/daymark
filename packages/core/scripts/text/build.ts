@@ -21,12 +21,8 @@ const fonts = [
   {
     file: "glyphs.gen.ts",
     name: "GLYPHS",
-    font: "Overpass 600",
-    glyphs: await glyphsOf(
-      "@fontsource/overpass",
-      "600-normal",
-      lettersOf(...COMMON, [0xa0, 0x17f]),
-    ),
+    font: "Inter 500",
+    glyphs: await glyphsOf("@fontsource/inter", "500-normal", lettersOf(...COMMON, [0xa0, 0x17f])),
   },
   {
     file: "serif.gen.ts",

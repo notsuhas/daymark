@@ -7,7 +7,7 @@ import { storedLength, storeRows } from "../png/stored";
 import { filterRows, plainRows } from "../png/sub-filter";
 import { writePack } from "./format";
 import { isFiltered, planOf, type IBand, type ILook } from "./plan";
-import { stampMark, stampText } from "./stamp";
+import { stampMark, stampTitle } from "./stamp";
 
 /** Turns a cropped photo into the file that the Worker draws each day's wallpaper from. */
 export function bakePhoto(
@@ -45,7 +45,7 @@ function versionsOf(bare: Uint8Array, look: ILook, { kind, strip }: IBand): Uint
   const { design, layout } = look;
 
   if (kind === "headline" && layout.headline && design.cal === "goal")
-    stampText(bare, design, { line: layout.headline, text: design.title });
+    stampTitle(bare, design, design.title, layout.headline);
 
   if (!strip) return [bare];
 

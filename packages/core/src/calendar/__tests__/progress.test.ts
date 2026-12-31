@@ -46,7 +46,12 @@ describe("year", () => {
     const year = design("cal=year");
 
     expect(progressOf(year, day("2026-12-31"))).toMatchObject({ total: 365, current: 364 });
-    expect(progressOf(year, day("2027-01-01"))).toMatchObject({ lived: 0, current: 0 });
+    expect(progressOf(year, day("2027-01-01"))).toMatchObject({
+      lived: 0,
+      current: 0,
+      count: "364d left",
+      share: "0%",
+    });
     expect(progressOf(year, day("2028-12-31"))).toMatchObject({ total: 366, current: 365 });
   });
 });
@@ -55,13 +60,13 @@ describe("goal", () => {
   const goal = design("cal=goal&title=Ship it&from=2026-12-01&to=2026-12-31");
 
   test.each([
-    ["2026-11-30", "Starts in 1 day", 0],
-    ["2026-12-01", "30 days to go", 0],
-    ["2026-12-30", "1 day to go", 29],
-    ["2026-12-31", "Today is the day", 30],
-    ["2027-01-01", "You made it", 31],
-  ])("on %s it says %s", (today, caption, lived) => {
-    expect(progressOf(goal, day(today))).toMatchObject({ caption, lived, headline: "Ship it" });
+    ["2026-11-30", { count: "Starts in 1 day", lived: 0 }],
+    ["2026-12-01", { count: "30d left", share: "0%", lived: 0 }],
+    ["2026-12-30", { count: "1d left", share: "97%", lived: 29 }],
+    ["2026-12-31", { count: "Today is the day", lived: 30 }],
+    ["2027-01-01", { count: "You made it", lived: 31 }],
+  ])("on %s it shows %p", (today, expected) => {
+    expect(progressOf(goal, day(today))).toMatchObject({ headline: "Ship it", ...expected });
   });
 
   test("becomes the year view two days after the deadline", () => {

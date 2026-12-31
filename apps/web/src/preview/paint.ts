@@ -4,7 +4,7 @@ import { drawBands, LEVELS, parseColor, type IQuote, type TDay, type TDesign } f
 function inksOf(design: TDesign): Uint32Array {
   const inks = [0];
 
-  for (const hex of [design.lived, design.today, design.ahead, design.ink ?? design.lived]) {
+  for (const hex of [design.lived, design.today, design.ahead, design.ink]) {
     const { rgb, alpha } = parseColor(hex);
 
     for (let level = 1; level <= LEVELS; level++) {

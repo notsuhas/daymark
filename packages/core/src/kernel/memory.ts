@@ -3,7 +3,7 @@ const BUFFERS = {
   scene: { type: Float64Array, length: 4096 },
   outlines: { type: Uint8Array, length: 1 << 17 },
   palette: { type: Uint8Array, length: 256 },
-  look: { type: Float64Array, length: 8 },
+  look: { type: Float64Array, length: 11 },
   cells: { type: Float32Array, length: 2210 * 400 },
   levels: { type: Uint8Array, length: 164_600 },
   edges: { type: Uint32Array, length: 800 },

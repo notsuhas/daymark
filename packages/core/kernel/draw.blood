@@ -69,8 +69,8 @@ pub fn draw(
                     )
                     next += 2 + count * 3
                 } else {
-                    let count = scene[next + 7].to_u64()
-                    let end = next + 8 + count * 3
+                    let count = scene[next + 9].to_u64()
+                    let end = next + 10 + count * 3
                     sums = text(
                         mut w,
                         mut out,
@@ -102,6 +102,17 @@ pub fn draw(
     seal(mut out, at, at + 8, b"IEND").to_u32()
 }
 
+/// The palette offsets of a line of text. The second one starts at the column `split`, which is
+/// always blank, so a run of one level never has both.
+@derive(Copy)
+priv struct Inks { first: u64, split: u64, second: u64 }
+
+@inline
+priv fn inked(row: [u8], x: u64, inks: Inks) -> u64 {
+    if row[x] == 0 { return 0 }
+    row[x].to_u64() + if x < inks.split { inks.first } else { inks.second }
+}
+
 priv fn text(
     mut w: Writer,
     mut out: [u8],
@@ -116,6 +127,11 @@ priv fn text(
     let area = trace_line(line, outlines, mut cells)
     let stride = width + 1
     let sums = NONE
+    let inks = Inks {
+        first: line[5].to_u64()
+        split: line[6].to_u64() - left
+        second: line[7].to_u64()
+    }
     let blank: u64 = std.num.min(area.top, height) * stride + 1 + left
     let row = area.width + 2
     for y: u64 in area.top..area.bottom {
@@ -133,7 +149,7 @@ priv fn text(
             y,
             y > area.top,
             stride,
-            line[5].to_u64(),
+            inks,
         ))
         blank = stride - area.width
     }
@@ -150,7 +166,7 @@ priv fn text_row(
     y: u64,
     has_above: bool,
     stride: u64,
-    color: u64,
+    inks: Inks,
 ) -> Sums {
     let row = levels[(y % 2) * width..(y % 2 + 1) * width]
     let above = levels[((y + 1) % 2) * width..((y + 1) % 2 + 1) * width]
@@ -162,16 +178,15 @@ priv fn text_row(
         while same < width && row[same] == row[x] { same += 1 }
         let like: u64 = x
         if has_above { while like < width && row[like] == above[like] { like += 1 } }
-        let level = row[x].to_u64()
         let end = same
         if like >= same && like - x >= MIN_MATCH {
             copy(mut w, mut out, stride, like - x)
             end = like
         } else {
-            run(mut w, mut out, if level > 0 { level + color } else { 0 }, same - x)
+            run(mut w, mut out, inked(row, x, inks), same - x)
         }
         for i: u64 in x..end {
-            if row[i] > 0 { plain += row[i].to_u64() + color }
+            plain += inked(row, i, inks)
             weighted += plain
         }
         x = end

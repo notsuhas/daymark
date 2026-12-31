@@ -1,8 +1,7 @@
 import type { TDesign } from "../calendar/design";
 import { parseColor, type IColor } from "../colors/colors";
-import { colorOf, type ILabel } from "../drawing/labels";
 import { LEVELS, type IStencil } from "../drawing/stencils";
-import { paintText } from "../text/text";
+import { paintText, type ITextLine } from "../text/text";
 
 /** RGB rows of a photo. Filtered PNG rows start with an extra byte, so `stride` can be larger. */
 interface IRgb {
@@ -47,10 +46,11 @@ export function stampMark(
   }
 }
 
-export function stampText(rgb: Uint8Array, design: TDesign, { line, text }: ILabel) {
+/** A photo already holds the title of its goal, which is the same every day. */
+export function stampTitle(rgb: Uint8Array, design: TDesign, title: string, line: ITextLine) {
   const { w: width } = design;
-  const color = parseColor(design[colorOf(line)] ?? design.lived);
-  const drawn = paintText(text, width, line);
+  const color = parseColor(design.ink);
+  const drawn = paintText([title], width, line);
   const { levels } = drawn;
 
   for (let row = 0, y = drawn.top; row < levels.length; row += drawn.width, y++) {

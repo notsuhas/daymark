@@ -67,9 +67,9 @@ describe("photo wallpapers", () => {
     return strips.flatMap((strip) => strip.cells.map((cell) => colorAt(cell.x, strip.y)));
   };
   const tally = (colors: string[]) => ({
-    lived: colors.filter((color) => color === "dbe7ee").length,
-    today: colors.filter((color) => color === "ffc53d").length,
-    ahead: colors.filter((color) => color === "314a60").length,
+    lived: colors.filter((color) => color === "ffffff").length,
+    today: colors.filter((color) => color === "f56b3f").length,
+    ahead: colors.filter((color) => color === "404040").length,
   });
 
   test.each([

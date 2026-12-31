@@ -51,7 +51,7 @@ priv fn mixed(from: u64, to: f64, level: u8, alpha: f64) -> u8 {
 }
 
 /// Draws one line of text on rows without a filter. After the checksum, `look` holds red, green,
-/// blue and alpha. Returns the new checksum.
+/// blue and alpha, and then the same for the text after the split. Returns the new checksum.
 @export("blend_text")
 pub fn blend_text(
     look: [f64],
@@ -65,18 +65,20 @@ pub fn blend_text(
     let check = check_of(look)
     let area = trace_line(line, outlines, mut cells)
     let row = area.width + 2
+    let split = line[6].to_u64()
     for y: u64 in area.top..area.bottom {
         settle(mut cells[y * row..(y + 1) * row], mut levels[0..area.width])
         let start = place_of(rows, y)
         for x: u64 in 0..area.width {
             if levels[x] > 0 {
+                let ink: u64 = if area.left + x < split { 3 } else { 7 }
                 for i: u64 in 0..3 {
                     let column = 1 + (area.left + x) * 3 + i
                     let value = mixed(
                         chunk[start + column].to_u64(),
-                        look[3 + i],
+                        look[ink + i],
                         levels[x],
-                        look[6],
+                        look[ink + 3],
                     )
                     change(
                         mut chunk,

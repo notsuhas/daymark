@@ -11,7 +11,7 @@ const BLANK_ROWS = 32;
 /** Ground first, then the steps from the ground to each color, in PALETTE_OFFSET order. */
 export function paletteOf(design: TDesign): Uint8Array {
   const { rgb: ground } = parseColor(design.ground);
-  const colors = [design.lived, design.today, design.ahead, design.ink ?? design.lived];
+  const colors = [design.lived, design.today, design.ahead, design.ink];
   const steps = colors
     .map(parseColor)
     .flatMap(({ rgb, alpha }) =>
