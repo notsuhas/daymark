@@ -1,0 +1,16 @@
+[versions]
+# Android versions the app runs on and is built for. Change these by hand.
+minSdk = "26"
+targetSdk = "37"
+
+# ./update moves these to the newest stable release.
+agp = "9.5.3"
+junit = "4.13.2"
+ktlint = "2.0.0"
+
+[libraries]
+junit = { module = "junit:junit", version.ref = "junit" }
+ktlint = { module = "io.github.ktlint.core:ktlint-cli", version.ref = "ktlint" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }

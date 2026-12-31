@@ -27,7 +27,7 @@ A test has to fail when something a person would notice breaks. Don't test defau
 
 ## Updating
 
-`bun run update` moves everything to its newest version and then runs the checks and the build. It covers npm packages, Vite+, the Worker's compatibility date, the GitHub Actions, and the Blood compiler with its skill. If a newer Blood can't compile the kernel, the old one stays.
+`bun run update` moves everything to its newest version and then runs the checks and the build. It covers npm packages, Vite+, the Worker's compatibility date, the GitHub Actions, the Blood compiler with its skill, and the Android app when `ANDROID_HOME` is set. If a newer Blood can't compile the kernel, the old one stays.
 
 Run `bun run test:e2e` afterwards and commit the result.
 

@@ -1,0 +1,34 @@
+name: Check Android app
+
+on:
+  push:
+    branches: [main]
+    paths: [apps/android/**, .github/workflows/android-check.yml]
+  pull_request:
+    paths: [apps/android/**, .github/workflows/android-check.yml]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: apps/android
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+      # Fails if gradle-wrapper.jar isn't one that Gradle published.
+      - uses: gradle/actions/wrapper-validation@v6
+      - run: ./check

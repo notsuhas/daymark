@@ -1,7 +1,7 @@
 // Moves everything the repository depends on to its newest version, then runs every check.
-import { $, file, write } from "bun";
+import { $, file, Glob, write } from "bun";
 
-const WORKFLOW = ".github/workflows/check.yml";
+const ANDROID = "apps/android";
 const WORKER = "apps/web/cloudflare.config.ts";
 
 async function published(name: string, field: string): Promise<string> {
@@ -33,23 +33,22 @@ async function updateTools(): Promise<void> {
 
 /** Actions are used by major version, such as actions/checkout@v6. */
 async function updateActions(): Promise<void> {
-  const workflow = await file(WORKFLOW).text();
-  const names = new Set(
-    Array.from(workflow.matchAll(/uses: ([^@\s]+)@/g), ([, name = ""]) => name),
-  );
-  let updated = workflow;
+  for await (const path of new Glob(".github/workflows/*.yml").scan({ dot: true })) {
+    let workflow = await file(path).text();
+    const uses = workflow.matchAll(/uses: ([^/\s]+\/[^/@\s]+)([^@\s]*)@/g);
 
-  for (const name of names) {
-    // The page of the latest release has the version at the end of its address.
-    const { url } = await fetch(`https://github.com/${name}/releases/latest`);
-    const major = /\/tag\/(v\d+)/.exec(url)?.[1];
+    for (const [, repo = "", folder = ""] of uses) {
+      // The page of the latest release has the version at the end of its address.
+      const { url } = await fetch(`https://github.com/${repo}/releases/latest`);
+      const major = /\/tag\/(v\d+)/.exec(url)?.[1];
 
-    if (!major) throw new Error(`${name} has no release with a version`);
+      if (!major) throw new Error(`${repo} has no release with a version`);
 
-    updated = updated.replaceAll(new RegExp(`(?<=uses: ${name}@)\\S+`, "g"), major);
+      workflow = workflow.replaceAll(new RegExp(`(?<=uses: ${repo}${folder}@)\\S+`, "g"), major);
+    }
+
+    await write(path, workflow);
   }
-
-  await write(WORKFLOW, updated);
 }
 
 /** Cloudflare changes how Workers behave by date, so the date is a dependency too. */
@@ -69,7 +68,11 @@ await updateWorkerDate();
 
 const blood = await $`bun run --cwd packages/core kernel --update`.nothrow();
 const checks = await $`bun run fix && bun run check && bun run build`.nothrow();
-const exitCode = blood.exitCode || checks.exitCode;
+// The Android app needs Google's SDK, which not everyone has.
+const android = process.env["ANDROID_HOME"]
+  ? await $`./update`.cwd(ANDROID).nothrow()
+  : await $`echo "Skipped the Android app, because ANDROID_HOME isn't set."`;
+const exitCode = blood.exitCode || checks.exitCode || android.exitCode;
 
 await $`git --no-pager diff --stat`;
 console.log(

@@ -1,0 +1,46 @@
+#!/bin/sh
+# Moves every pinned version to the newest stable release, then runs the check.
+set -eu
+cd "$(dirname "$0")"
+
+catalog=gradle/libs.versions.toml
+google=https://dl.google.com/dl/android/maven2
+central=https://repo1.maven.org/maven2
+
+# newest <repository> <group as a path> <artifact>
+newest() {
+    curl -fsS "$1/$2/$3/maven-metadata.xml" |
+        sed -n 's:.*<version>\([0-9][0-9.]*\)</version>.*:\1:p' | sort -V | tail -1
+}
+
+# pin <name in the catalog> <version>
+pin() {
+    [ -n "$2" ] || { echo "No stable version found for $1" >&2; exit 1; }
+    sed "s/^$1 = \".*\"/$1 = \"$2\"/" "$catalog" > "$catalog.new"
+    mv "$catalog.new" "$catalog"
+    echo "$1 $2"
+}
+
+agp=$(newest $google com/android/application com.android.application.gradle.plugin)
+junit=$(newest $central junit junit)
+ktlint=$(newest $central io/github/ktlint/core ktlint-cli)
+
+pin agp "$agp"
+pin junit "$junit"
+pin ktlint "$ktlint"
+
+current=$(curl -fsS https://services.gradle.org/versions/current)
+field() { printf '%s' "$current" | sed -n "s/.*\"$1\" : \"\([^\"]*\)\".*/\1/p"; }
+gradle=$(field version)
+
+# The checksum covers the download, so Gradle needn't test the address. The second run replaces
+# the wrapper itself with the one from the new version.
+for _ in 1 2; do
+    ./gradlew --quiet wrapper --no-validate-url --gradle-version "$gradle" \
+        --gradle-distribution-sha256-sum "$(field checksum)"
+done
+
+echo "$(field wrapperChecksum)  gradle/wrapper/gradle-wrapper.jar" | shasum -a 256 -c -
+echo "gradle $gradle"
+
+./check

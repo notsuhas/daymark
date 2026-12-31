@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <style name="Theme.Daymark.Base" parent="android:Theme.Material.NoActionBar">
+    <item name="android:windowBackground">@color/background</item>
+    <item name="android:colorBackground">@color/background</item>
+    <item name="android:statusBarColor">@color/background</item>
+    <item name="android:navigationBarColor">@color/background</item>
+    <item name="android:colorAccent">@color/accent</item>
+    <item name="android:textColorPrimary">@color/text</item>
+    <item name="android:textColorSecondary">@color/muted</item>
+    <item name="android:alertDialogTheme">@style/Dialog</item>
+  </style>
+
+  <style name="Theme.Daymark" parent="Theme.Daymark.Base" />
+
+  <style name="Dialog" parent="android:Theme.Material.Dialog.Alert">
+    <item name="android:colorBackground">@color/raised</item>
+    <item name="android:colorAccent">@color/accent</item>
+    <item name="android:textColorPrimary">@color/text</item>
+  </style>
+
+  <style name="Page">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:orientation">vertical</item>
+    <item name="android:paddingStart">@dimen/page_side</item>
+    <item name="android:paddingEnd">@dimen/page_side</item>
+    <item name="android:paddingTop">24dp</item>
+    <item name="android:paddingBottom">24dp</item>
+  </style>
+
+  <style name="Text">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:textColor">@color/muted</item>
+    <item name="android:textSize">16sp</item>
+    <item name="android:lineSpacingMultiplier">1.15</item>
+  </style>
+
+  <style name="Text.Title">
+    <item name="android:textColor">@color/text</item>
+    <item name="android:textSize">26sp</item>
+    <item name="android:fontFamily">sans-serif-medium</item>
+    <item name="android:lineSpacingMultiplier">1.05</item>
+  </style>
+
+  <style name="Text.Label">
+    <item name="android:textSize">14sp</item>
+  </style>
+
+  <style name="Text.Value">
+    <item name="android:textColor">@color/text</item>
+  </style>
+
+  <style name="Text.Problem">
+    <item name="android:textColor">@color/danger</item>
+  </style>
+
+  <style name="Picture">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_gravity">center_horizontal</item>
+    <item name="android:background">@drawable/picture_frame</item>
+    <item name="android:adjustViewBounds">true</item>
+    <item name="android:scaleType">fitCenter</item>
+  </style>
+
+  <style name="Button" parent="android:Widget.Material.Button">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:layout_marginTop">12dp</item>
+    <item name="android:minHeight">52dp</item>
+    <item name="android:paddingTop">12dp</item>
+    <item name="android:paddingBottom">12dp</item>
+    <item name="android:background">@drawable/button</item>
+    <item name="android:stateListAnimator">@null</item>
+    <item name="android:textAllCaps">false</item>
+    <item name="android:textColor">@color/text</item>
+    <item name="android:textSize">16sp</item>
+    <item name="android:letterSpacing">0</item>
+  </style>
+
+  <style name="Button.Main">
+    <item name="android:background">@drawable/button_main</item>
+    <item name="android:textColor">@color/on_accent</item>
+  </style>
+
+  <style name="Button.Quiet">
+    <item name="android:background">@drawable/button_quiet</item>
+    <item name="android:textColor">@color/muted</item>
+  </style>
+
+  <style name="Choice">
+    <item name="android:layout_width">match_parent</item>
+    <item name="android:layout_height">wrap_content</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:paddingStart">8dp</item>
+    <item name="android:textColor">@color/text</item>
+    <item name="android:textSize">16sp</item>
+  </style>
+</resources>

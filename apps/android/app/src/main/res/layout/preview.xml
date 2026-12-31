@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:clipToPadding="false"
+  android:fillViewport="true"
+  android:fitsSystemWindows="true">
+
+  <LinearLayout style="@style/Page">
+
+    <TextView
+      style="@style/Text.Title"
+      android:accessibilityHeading="true"
+      android:text="@string/preview_title"
+      tools:targetApi="28" />
+
+    <ProgressBar
+      android:id="@+id/preview_loading"
+      android:layout_width="wrap_content"
+      android:layout_height="wrap_content"
+      android:layout_gravity="center_horizontal"
+      android:layout_marginTop="96dp"
+      android:layout_marginBottom="96dp"
+      android:contentDescription="@string/preview_loading" />
+
+    <ImageView
+      android:id="@+id/preview_picture"
+      style="@style/Picture"
+      android:layout_marginTop="20dp"
+      android:contentDescription="@string/preview_picture"
+      android:visibility="gone" />
+
+    <TextView
+      android:id="@+id/preview_problem"
+      style="@style/Text.Problem"
+      android:layout_marginTop="20dp"
+      android:accessibilityLiveRegion="polite"
+      android:visibility="gone" />
+
+    <TextView
+      android:id="@+id/preview_note"
+      style="@style/Text.Label"
+      android:layout_marginTop="16dp"
+      android:text="@string/preview_note"
+      android:visibility="gone" />
+
+    <LinearLayout
+      android:id="@+id/preview_choice"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:orientation="vertical"
+      android:visibility="gone">
+
+      <TextView
+        android:id="@+id/preview_place_label"
+        style="@style/Text.Label"
+        android:text="@string/preview_place" />
+
+      <RadioGroup
+        android:id="@+id/preview_place"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:checkedButton="@+id/preview_lock"
+        android:contentDescription="@string/preview_place">
+
+        <RadioButton
+          android:id="@id/preview_lock"
+          style="@style/Choice"
+          android:text="@string/place_lock" />
+
+        <RadioButton
+          android:id="@+id/preview_both"
+          style="@style/Choice"
+          android:text="@string/place_both" />
+      </RadioGroup>
+
+      <Button
+        android:id="@+id/preview_confirm"
+        style="@style/Button.Main"
+        android:text="@string/preview_confirm" />
+
+      <TextView
+        style="@style/Text.Label"
+        android:layout_marginTop="12dp"
+        android:gravity="center_horizontal"
+        android:text="@string/preview_text" />
+    </LinearLayout>
+
+    <Button
+      android:id="@+id/preview_retry"
+      style="@style/Button.Main"
+      android:layout_marginTop="24dp"
+      android:text="@string/preview_retry"
+      android:visibility="gone" />
+
+    <Button
+      android:id="@+id/preview_cancel"
+      style="@style/Button.Quiet"
+      android:layout_marginTop="4dp"
+      android:text="@string/preview_cancel" />
+  </LinearLayout>
+</ScrollView>

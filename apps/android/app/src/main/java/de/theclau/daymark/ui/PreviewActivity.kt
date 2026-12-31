@@ -1,0 +1,154 @@
+package de.theclau.daymark.ui
+
+import android.app.Activity
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.Button
+import android.widget.ImageView
+import android.widget.RadioGroup
+import android.widget.TextView
+import de.theclau.daymark.DaymarkApp
+import de.theclau.daymark.R
+import de.theclau.daymark.download.Download
+import de.theclau.daymark.download.Problem
+import de.theclau.daymark.link.IncomingLink
+import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.update.Updates
+import de.theclau.daymark.wallpaper.Target
+
+/** Any app can open this with a link, so nothing changes until the person taps the button. */
+class PreviewActivity : Activity() {
+    private lateinit var updates: Updates
+    private var link: WallpaperLink? = null
+    private var picture: Download.Done? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        updates = DaymarkApp.updates(this)
+        setContentView(R.layout.preview)
+
+        val current = updates.current()
+
+        findViewById<ImageView>(R.id.preview_picture).sizeToScreen()
+        findViewById<View>(R.id.preview_retry).setOnClickListener { load() }
+        findViewById<View>(R.id.preview_cancel).setOnClickListener { finish() }
+        findViewById<Button>(R.id.preview_confirm).apply {
+            setOnClickListener { confirm() }
+            if (current != null) setText(R.string.preview_replace)
+        }
+
+        if (savedInstanceState == null && current?.target == Target.LOCK_AND_HOME) {
+            findViewById<RadioGroup>(R.id.preview_place).check(R.id.preview_both)
+        }
+
+        open(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        open(intent)
+    }
+
+    override fun onDestroy() {
+        picture?.file?.delete()
+        super.onDestroy()
+    }
+
+    private fun open(intent: Intent) {
+        link = IncomingLink.from(intent)
+        load()
+    }
+
+    private fun load() {
+        val wanted = link
+
+        picture?.file?.delete()
+        picture = null
+
+        if (wanted == null) {
+            showProblem(R.string.preview_wrong_link, canRetry = false)
+
+            return
+        }
+
+        showLoading()
+        updates.preview(wanted) { result ->
+            if (isDestroyed || link !== wanted) {
+                (result as? Download.Done)?.file?.delete()
+
+                return@preview
+            }
+
+            when (result) {
+                is Download.Done -> showPicture(result)
+                is Download.Failed -> showFailure(result.problem)
+            }
+        }
+    }
+
+    private fun confirm() {
+        val wanted = link ?: return
+        val shown = picture ?: return
+        val isBoth =
+            findViewById<RadioGroup>(R.id.preview_place).checkedRadioButtonId == R.id.preview_both
+        val button = findViewById<Button>(R.id.preview_confirm)
+
+        button.isEnabled = false
+        updates.turnOn(wanted, if (isBoth) Target.LOCK_AND_HOME else Target.LOCK, shown) {
+            if (it == null) openStatus() else showFailure(it)
+        }
+    }
+
+    private fun openStatus() {
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        )
+        finish()
+    }
+
+    private fun showLoading() {
+        setVisible(R.id.preview_loading, true)
+        setVisible(R.id.preview_picture, false)
+        setVisible(R.id.preview_problem, false)
+        setVisible(R.id.preview_retry, false)
+        setVisible(R.id.preview_note, false)
+        setVisible(R.id.preview_choice, false)
+        findViewById<Button>(R.id.preview_cancel).setText(R.string.preview_cancel)
+    }
+
+    private fun showPicture(result: Download.Done) {
+        picture = result
+        findViewById<Button>(R.id.preview_confirm).isEnabled = true
+        findViewById<ImageView>(R.id.preview_picture).showPicture(result.file)
+        setVisible(R.id.preview_loading, false)
+        setVisible(R.id.preview_picture, true)
+        setVisible(R.id.preview_note, !updates.fits(result))
+        setVisible(R.id.preview_choice, true)
+    }
+
+    private fun showFailure(problem: Problem) {
+        showProblem(problem.message(), canRetry = !problem.isLasting)
+    }
+
+    private fun showProblem(
+        message: Int,
+        canRetry: Boolean,
+    ) {
+        showLoading()
+        setVisible(R.id.preview_loading, false)
+        findViewById<TextView>(R.id.preview_problem).setText(message)
+        setVisible(R.id.preview_problem, true)
+        setVisible(R.id.preview_retry, canRetry)
+        findViewById<Button>(R.id.preview_cancel).setText(R.string.preview_close)
+    }
+
+    private fun setVisible(
+        id: Int,
+        isVisible: Boolean,
+    ) {
+        findViewById<View>(id).visibility = if (isVisible) View.VISIBLE else View.GONE
+    }
+}

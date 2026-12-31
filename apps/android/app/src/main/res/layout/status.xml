@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+  xmlns:tools="http://schemas.android.com/tools"
+  android:layout_width="match_parent"
+  android:layout_height="match_parent"
+  android:clipToPadding="false"
+  android:fillViewport="true"
+  android:fitsSystemWindows="true">
+
+  <LinearLayout style="@style/Page">
+
+    <TextView
+      style="@style/Text.Title"
+      android:accessibilityHeading="true"
+      android:text="@string/status_title"
+      tools:targetApi="28" />
+
+    <ImageView
+      android:id="@+id/status_picture"
+      style="@style/Picture"
+      android:layout_marginTop="20dp"
+      android:contentDescription="@string/status_picture" />
+
+    <TextView
+      android:id="@+id/status_problem"
+      style="@style/Text.Problem"
+      android:layout_marginTop="20dp"
+      android:accessibilityLiveRegion="polite"
+      android:visibility="gone" />
+
+    <LinearLayout
+      android:id="@+id/status_stopped"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="20dp"
+      android:background="@drawable/notice"
+      android:orientation="vertical"
+      android:padding="16dp"
+      android:visibility="gone">
+
+      <TextView
+        style="@style/Text.Value"
+        android:text="@string/stopped_title" />
+
+      <TextView
+        android:id="@+id/status_stopped_text"
+        style="@style/Text.Label"
+        android:layout_marginTop="4dp" />
+
+      <Button
+        android:id="@+id/status_stopped_open"
+        style="@style/Button.Quiet"
+        android:layout_marginTop="4dp"
+        android:text="@string/stopped_open"
+        android:textColor="@color/accent" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="24dp"
+      android:focusable="true"
+      android:orientation="horizontal"
+      android:screenReaderFocusable="true"
+      tools:targetApi="28">
+
+      <TextView
+        style="@style/Text"
+        android:layout_width="0dp"
+        android:layout_weight="2"
+        android:layout_marginEnd="12dp"
+        android:text="@string/status_place" />
+
+      <TextView
+        android:id="@+id/status_place"
+        style="@style/Text.Value"
+        android:layout_width="0dp"
+        android:layout_weight="3" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:focusable="true"
+      android:orientation="horizontal"
+      android:screenReaderFocusable="true"
+      tools:targetApi="28">
+
+      <TextView
+        style="@style/Text"
+        android:layout_width="0dp"
+        android:layout_weight="2"
+        android:layout_marginEnd="12dp"
+        android:text="@string/status_updated" />
+
+      <TextView
+        android:id="@+id/status_updated"
+        style="@style/Text.Value"
+        android:layout_width="0dp"
+        android:layout_weight="3" />
+    </LinearLayout>
+
+    <LinearLayout
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="12dp"
+      android:focusable="true"
+      android:orientation="horizontal"
+      android:screenReaderFocusable="true"
+      tools:targetApi="28">
+
+      <TextView
+        style="@style/Text"
+        android:layout_width="0dp"
+        android:layout_weight="2"
+        android:layout_marginEnd="12dp"
+        android:text="@string/status_next" />
+
+      <TextView
+        android:id="@+id/status_next"
+        style="@style/Text.Value"
+        android:layout_width="0dp"
+        android:layout_weight="3" />
+    </LinearLayout>
+
+    <Button
+      android:id="@+id/status_update"
+      style="@style/Button.Main"
+      android:layout_marginTop="24dp"
+      android:text="@string/status_update" />
+
+    <Button
+      android:id="@+id/status_change"
+      style="@style/Button"
+      android:text="@string/status_change" />
+
+    <Button
+      android:id="@+id/status_off"
+      style="@style/Button.Quiet"
+      android:layout_marginTop="4dp"
+      android:text="@string/status_off" />
+  </LinearLayout>
+</ScrollView>
