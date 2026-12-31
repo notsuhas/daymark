@@ -63,6 +63,7 @@ export const PANEL = {
   phoneLead: "The setup steps depend on it.",
   platforms: { iphone: "iPhone", android: "Android" },
   apps: { iphone: "With Shortcuts", android: "With the Daymark app" },
+  continueWith: (phone: string) => `Continue with ${phone}`,
   title: "Set up your wallpaper",
   lead: (app: string) => `Design it here, then connect it once in ${app}.`,
   design: "Design your wallpaper",

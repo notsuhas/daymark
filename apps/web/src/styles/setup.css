@@ -289,12 +289,22 @@ legend {
     background-color 160ms ease;
 }
 
+.phone-options button[aria-current="true"] {
+  border-color: var(--text);
+  background: var(--raised);
+}
+
+.phone-step > .ui-button {
+  width: min(100%, 28rem);
+  margin-top: 1rem;
+}
+
 .phone-options button:active {
   transform: scale(0.98);
 }
 
 @media (hover: hover) {
-  .phone-options button:hover {
+  .phone-options button:not([aria-current="true"]):hover {
     border-color: var(--line-strong);
     background: var(--raised);
   }

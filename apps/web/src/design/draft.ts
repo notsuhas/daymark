@@ -142,10 +142,17 @@ export function draftFromAddress(
   return { ...draft, ...Object.fromEntries(saved), ...phone };
 }
 
-/** On a phone the address always names one, or it would be opened as the phone it's on. */
+/**
+ * An address without details asks for the phone, so an untouched design has none. After that, one
+ * made on a phone always names it, or another phone would open the design as its own.
+ */
 export function addressOf(draft: IDraft, thisPhone?: Partial<IDraft>): string {
   const initial = new Map(Object.entries(defaults()));
+  const untouched = new Map(Object.entries({ ...defaults(), ...thisPhone, cal: draft.cal }));
   const query = new URLSearchParams();
+
+  if (Object.entries(draft).every(([key, value]) => value === untouched.get(key)))
+    return `/${draft.cal}`;
 
   for (const [key, value] of Object.entries(draft)) {
     const isNeeded = value !== initial.get(key) || (key === "phone" && thisPhone);

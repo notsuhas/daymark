@@ -30,7 +30,7 @@ test.describe("on an Android phone", () => {
   test("a tap hands the finished link to the app", async ({ page }) => {
     const setup = new Setup(page);
 
-    await setup.open("/year", "this phone");
+    await setup.open("/year", "android");
 
     const open = setup.panel.getByRole("link", { name: LINK.openInApp });
     const address = (await open.getAttribute("href")) ?? "";

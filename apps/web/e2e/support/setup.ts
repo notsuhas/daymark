@@ -24,11 +24,11 @@ export class Setup {
     this.screen = page.getByRole("img", { name: PREVIEW.label });
   }
 
-  /** A phone knows what it is. Others get a question, unless the address has details already. */
-  async open(address: string, platform: TPlatform | "this phone" = "iphone") {
+  /** The phone question only comes up when the address has no details yet. */
+  async open(address: string, platform: TPlatform = "iphone") {
     await this.page.goto(address);
 
-    if (platform !== "this phone" && !address.includes("?")) await this.pickPlatform(platform);
+    if (!address.includes("?")) await this.pickPlatform(platform);
 
     await this.expectReady();
   }

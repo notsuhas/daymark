@@ -33,7 +33,7 @@ interface ISetupPanel {
 export function SetupPanel(props: ISetupPanel) {
   const { draft, today, isOpen, onChange, onClose } = props;
   // An address with details in it was already set up for a phone.
-  const [hasPhone, setHasPhone] = useState(() => !!THIS_PHONE || window.location.search !== "");
+  const [hasPhone, setHasPhone] = useState(() => window.location.search !== "");
   const [photo, setPhoto] = useState<IPhoto>();
   const platform = platformOf(draft.phone);
   const [androidMethod, setAndroidMethod] = useState<"app" | "macrodroid">("app");
@@ -104,7 +104,7 @@ export function SetupPanel(props: ISetupPanel) {
           </footer>
         </div>
       ) : (
-        <PhoneStep onPick={pickPlatform} />
+        <PhoneStep selected={THIS_PHONE && platform} onPick={pickPlatform} />
       )}
     </Panel>
   );

@@ -30,7 +30,7 @@ The Worker reads quotes from [storopoli/stoic-quotes](https://github.com/storopo
 - Quotes longer than three lines, or with letters the font lacks, are skipped. The rest take turns, with the authors mixed.
 - `GET /api/quote?day=2026-12-31` returns the quote for a day. The preview uses it, so it matches the phone.
 - The space for a quote is always the same, so the marks don't move from one day to the next. If the clock and widgets leave too little room, there is no quote.
-- On a phone, the setup page picks the phone by its screen size and skips the question. The model can't be told from a browser, so models that share a size are treated as one.
+- On a phone, the setup page still asks for the phone, but has already chosen it by its screen size. The model can't be told from a browser, so models that share a size are treated as one.
 
 ## Layout of the repo
 

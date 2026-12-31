@@ -1,6 +1,6 @@
 import { devices } from "@playwright/test";
 
-import { FORM, LOCK, ZONE } from "../../src/content";
+import { FORM, LOCK, PANEL, ZONE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -93,14 +93,21 @@ test.describe("on an iPhone 15 Pro Max", () => {
 
   test.use({ userAgent, viewport, screen, deviceScaleFactor, isMobile: true, hasTouch: true });
 
-  test("the phone is picked by its screen, and another choice survives a refresh", async ({
-    page,
-  }) => {
+  test("the phone is already chosen, and another choice survives a refresh", async ({ page }) => {
     const setup = new Setup(page);
     const picked = (name: string) =>
       setup.panel.getByRole("button", { name: new RegExp(`^${FORM.phone}: ${name}`) });
 
-    await setup.open("/year", "this phone");
+    await page.goto("/year");
+
+    const suggested = setup.panel.getByRole("button", { name: PANEL.continueWith("iPhone") });
+
+    await expect(setup.panel.locator("[aria-current=true]")).toContainText("iPhone");
+    // The address is saved a moment later, and must not answer the question by itself.
+    await page.waitForTimeout(500);
+    await page.reload();
+    await suggested.tap();
+    await setup.expectReady();
     await expect(picked("iPhone 15 Pro Max")).toBeVisible();
     await expect(page.getByText(FORM.phoneFound)).toBeVisible();
     await setup.expectLink({ w: "1290", h: "2796" });
