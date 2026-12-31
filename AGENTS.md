@@ -14,6 +14,9 @@ Daymark turns a life, a year or a goal into a lock screen wallpaper. A phone dow
 
 - `packages/core` draws wallpapers. It runs in the Worker and the browser, so it can't import Node, React or Cloudflare modules.
 - `apps/web/src/worker` is the Worker. `apps/web/src` is the site.
+- `apps/web/src/home` is the front page. `apps/web/src/setup` is the panel where a wallpaper is made.
+- `apps/web/src/ui` holds the controls. They are built on UI SDK, so don't add native date, color, range or select inputs. Read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt` before using it, and search `core.md` and `rendering.md` next to it before building a new control.
+- `apps/web/src/styles/tokens.css` is the site's one theme. It never changes with the wallpaper.
 - `apps/web/src/content` holds all user-facing text. Don't write copy inside components.
 - Group files by domain, with at most 8 files in a folder and 250 lines in a file.
 
@@ -24,4 +27,5 @@ Daymark turns a life, a year or a goal into a lock screen wallpaper. A phone dow
 - A link has to keep working for years. Add new query parameters as optional and keep the old ones.
 - "Today" depends on the link's time zone. Pass the date in, and never read the clock inside `packages/core`.
 - Commits follow Conventional Commits.
+- Check every page at 320, 1440 and 3440 pixels wide. Content stays in one centered column.
 - Text on the site is short and plain. Say what something does and stop there.
