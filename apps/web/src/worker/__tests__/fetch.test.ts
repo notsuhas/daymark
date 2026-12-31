@@ -18,7 +18,9 @@ function fixture(allowed = true) {
   const env: IBindings = {
     PHOTOS: {
       async get(id) {
-        return photos.get(id) ?? null;
+        const packed = photos.get(id);
+
+        return packed ? { arrayBuffer: async () => packed } : null;
       },
       async put(id, packed) {
         photos.set(id, packed);
@@ -103,7 +105,7 @@ test("a photo can be read by its opaque link, then deleted", async () => {
   expect(photos.size).toBe(0);
 });
 
-test("misreported sizes, oversized uploads and corrupt packs never reach KV", async () => {
+test("misreported sizes, oversized uploads and corrupt packs are never stored", async () => {
   const { upload, photos } = fixture();
   const damaged = Buffer.from(PHOTO);
 

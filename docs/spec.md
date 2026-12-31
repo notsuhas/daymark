@@ -6,7 +6,7 @@ It covers the same job as thelifecalendar.com. The name, look, code and copy are
 
 ## Who owns a wallpaper
 
-There are no accounts. A design is fully described by the query string of its link, so any number of people and goals can use one deployment. A photo wallpaper is the exception. Its pixels are baked in the browser, stored in Workers KV and reached through an unguessable link.
+There are no accounts. A design is fully described by the query string of its link, so any number of people and goals can use one deployment. A photo wallpaper is the exception. Its pixels are baked in the browser, stored in Cloudflare R2 and reached through an unguessable link.
 
 ## Calendars
 

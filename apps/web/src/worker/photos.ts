@@ -5,8 +5,8 @@ import { problem, todayFor, wallpaper } from "./responses";
 
 export interface IBindings {
   PHOTOS: {
-    get(id: string, type: "arrayBuffer"): Promise<ArrayBuffer | null>;
-    put(id: string, packed: ArrayBuffer): Promise<void>;
+    get(id: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
+    put(id: string, packed: ArrayBuffer): Promise<unknown>;
     delete(id: string): Promise<void>;
   };
   UPLOADS: { limit(options: { key: string }): Promise<{ success: boolean }> };
@@ -59,8 +59,8 @@ export async function photoWallpaper(request: Request, env: IBindings): Promise<
     return new Response(null, { status: 204 });
   }
 
-  const packed = await env.PHOTOS.get(id, "arrayBuffer");
-  const pack = packed && readPack(packed);
+  const stored = await env.PHOTOS.get(id);
+  const pack = stored && readPack(await stored.arrayBuffer());
 
   if (!pack) return problem(404, "This wallpaper was deleted.");
 
