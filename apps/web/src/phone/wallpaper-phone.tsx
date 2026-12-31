@@ -13,11 +13,13 @@ interface IWallpaperPhone {
   theme: (typeof THEMES)[number]["id"];
   today: TDay;
   label: string;
+  /** Turns the phone in 3D, so its metal side shows. */
+  isTurned?: boolean | undefined;
 }
 
 /** A phone showing a finished wallpaper, drawn live rather than from a screenshot. */
 export function WallpaperPhone(props: IWallpaperPhone) {
-  const { design, theme, today, label } = props;
+  const { design, theme, today, label, isTurned } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const key = JSON.stringify(design);
 
@@ -41,6 +43,10 @@ export function WallpaperPhone(props: IWallpaperPhone) {
       width={SCREEN.w}
       height={SCREEN.h}
       isDarkText={isLight(parsed.design.ground)}
+      clock={parsed.design.clock}
+      stretch={parsed.design.stretch}
+      widgets={parsed.design.widgets}
+      isTurned={isTurned}
     >
       <canvas ref={canvas} role="img" aria-label={label} />
     </PhoneFrame>

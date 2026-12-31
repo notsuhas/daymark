@@ -1,55 +1,46 @@
-export function SignalIcon() {
+/** The status bar's symbols, in points and from the same left and top as on a 402 point screen. */
+export function StatusIcons() {
   return (
-    <svg viewBox="0 0 18 12">
-      <rect x="0" y="8" width="3" height="4" rx="1" />
-      <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
-      <rect x="10" y="3" width="3" height="9" rx="1" />
-      <rect x="15" y="0" width="3" height="12" rx="1" />
-    </svg>
-  );
-}
-
-export function WifiIcon() {
-  return (
-    <svg viewBox="0 0 17 12" fill="none" stroke="currentColor" strokeWidth="2">
-      <path d="M1 4.2a10.8 10.8 0 0 1 15 0M3.8 7.2a6.8 6.8 0 0 1 9.4 0" strokeLinecap="round" />
-      <circle cx="8.5" cy="10.2" r="1.5" fill="currentColor" stroke="none" />
-    </svg>
-  );
-}
-
-export function BatteryIcon() {
-  return (
-    <svg viewBox="0 0 27 12">
-      <rect
-        x="0.5"
-        y="0.5"
-        width="22.6"
-        height="11"
-        rx="3.4"
-        fill="none"
-        stroke="currentColor"
-        opacity="0.45"
-      />
-      <rect x="2" y="2" width="16" height="8" rx="2" />
-      <path d="M24.6 4v4c.9-.3 1.5-1.100 1.500-2s-.6-1.700-1.500-2Z" opacity="0.5" />
-    </svg>
+    <g>
+      {[4, 6, 8.5, 11.5].map((height, index) => (
+        <rect key={height} x={index * 5} y={12 - height} width={3.2} height={height} rx={1} />
+      ))}
+      <g transform="translate(26 0)">
+        <path d="M8.5 2.6c2.5 0 4.8 1 6.5 2.6.1.1.3.1.4 0l1.3-1.3c.1-.1.1-.3 0-.4a11.8 11.8 0 0 0-16.4 0c-.1.1-.1.3 0 .4l1.3 1.3c.1.1.3.1.4 0a9.4 9.4 0 0 1 6.5-2.6Z" />
+        <path d="M8.5 6.7c1.4 0 2.7.5 3.7 1.4.1.1.3.1.4 0L13.9 6.8c.1-.1.1-.3 0-.4a7.9 7.9 0 0 0-10.8 0c-.1.1-.1.3 0 .4l1.3 1.3c.1.1.3.1.4 0a5.5 5.5 0 0 1 3.7-1.4Z" />
+        <path d="M11 9.6c.1-.1.1-.3 0-.4a3.9 3.9 0 0 0-5 0c-.1.1-.1.3 0 .4l2.3 2.3c.1.1.3.1.4 0Z" />
+      </g>
+      <g transform="translate(51 -.4)">
+        <rect
+          x={0.5}
+          y={0.5}
+          width={23.7}
+          height={11.8}
+          rx={3.9}
+          fill="none"
+          stroke="currentColor"
+          opacity={0.4}
+        />
+        <path d="M25.6 4.4v4c.8-.3 1.4-1.1 1.4-2s-.6-1.7-1.4-2Z" opacity={0.45} />
+        <rect x={2} y={2} width={20.7} height={8.8} rx={2.5} />
+      </g>
+    </g>
   );
 }
 
 export function TorchIcon() {
   return (
-    <svg viewBox="0 0 24 24">
-      <path d="M7.500 3h9a.8.8 0 0 1 .8.8V5H6.700V3.800a.8.8 0 0 1 .8-.8ZM6.700 6.400h10.600c0 2.300-2.500 3.300-2.500 5.400v8.200a1.200 1.200 0 0 1-1.200 1.200h-3.200A1.200 1.200 0 0 1 9.200 20v-8.200c0-2.100-2.500-3.100-2.500-5.400Zm5.300 6a1.300 1.300 0 0 0-1.300 1.300v1.400a1.300 1.300 0 0 0 2.600 0v-1.400a1.300 1.300 0 0 0-1.300-1.300Z" />
+    <svg viewBox="0 0 14 33">
+      <path d="M2.4 0h9.2C13 0 14 1 14 2.4V3.7H0V2.4C0 1 1 0 2.4 0ZM0 5.2h14c0 3.9-3 5.1-3 8.3v16.7c0 1.6-1.1 2.8-2.7 2.8H5.7C4.1 33 3 31.8 3 30.2V13.5c0-3.2-3-4.4-3-8.3Zm7 8.3a2.5 2.5 0 0 0-2.5 2.5v3.3a2.5 2.5 0 0 0 5 0V16A2.5 2.5 0 0 0 7 13.5Zm0 4.1a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2Z" />
     </svg>
   );
 }
 
 export function CameraIcon() {
   return (
-    <svg viewBox="0 0 24 24">
+    <svg viewBox="0 0 28 22">
       <path
-        d="M9.300 4.500h5.400c.5 0 .9.200 1.200.6l1 1.500h2.300A2.300 2.300 0 0 1 21.500 8.900v8.300a2.300 2.300 0 0 1-2.300 2.300H4.800a2.300 2.300 0 0 1-2.300-2.300V8.900a2.300 2.300 0 0 1 2.300-2.300h2.300l1-1.500c.3-.4.7-.6 1.200-.6Zm2.700 4.300a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400Zm0 1.600a2.600 2.600 0 1 1 0 5.200 2.600 2.600 0 0 1 0-5.200Z"
+        d="M10.5 0h7c.9 0 1.6.4 2.1 1.1l1.3 1.9h3.2A3.9 3.9 0 0 1 28 6.9v11.2a3.9 3.9 0 0 1-3.9 3.9H3.9A3.9 3.9 0 0 1 0 18.1V6.9A3.9 3.9 0 0 1 3.9 3h3.2l1.3-1.9C8.9.4 9.6 0 10.5 0ZM14 5.8a6.3 6.3 0 1 0 0 12.6 6.3 6.3 0 0 0 0-12.6Zm0 2.2a4.1 4.1 0 1 1 0 8.2A4.1 4.1 0 0 1 14 8Zm9.6-1.4a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4Z"
         fillRule="evenodd"
       />
     </svg>

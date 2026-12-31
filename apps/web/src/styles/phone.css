@@ -1,5 +1,10 @@
+@import "./lock.css";
+
 /* Every size below is a share of the phone's own width, so it scales as one object. */
 .phone {
+  --bezel: 3.2cqw;
+  --corner: 17.4cqw;
+
   position: relative;
   width: min(100%, 20rem);
   container-type: inline-size;
@@ -7,77 +12,91 @@
   -webkit-user-select: none;
 }
 
-.phone-body {
-  position: relative;
-  padding: 3.6cqw;
-  border-radius: 17cqw;
-  background: #050506;
-  box-shadow:
-    inset 0 0 0 0.35cqw #1b1c1f,
-    inset 0 0 0 1.1cqw #8d9097,
-    inset 0 0 0 1.45cqw #3a3c41,
-    inset 0 0 1cqw 1.7cqw rgba(0, 0, 0, 0.9),
-    0 6cqw 14cqw -4cqw rgba(0, 0, 0, 0.55);
+.phone-android {
+  --corner: 11.5cqw;
 }
 
-/* Light catching the metal band along the top left and bottom right. */
+.phone-turn {
+  position: relative;
+}
+
+/* The front: a thin ring of metal around black glass. */
+.phone-body {
+  position: relative;
+  padding: var(--bezel);
+  border-radius: var(--corner);
+  background: conic-gradient(
+    from 0deg,
+    #a9adb4,
+    #62666d 11%,
+    #8d9199 14%,
+    #74787f 36%,
+    #c3c7cd 40%,
+    #5d6067 47%,
+    #7c8088 53%,
+    #aeb2b9 60%,
+    #878b93 64%,
+    #93979f 86%,
+    #f1f3f6 90%,
+    #a9adb4
+  );
+  box-shadow:
+    inset 0 0 0 0.16cqw rgb(255 255 255 / 22%),
+    0 0 0 0.12cqw rgb(0 0 0 / 60%);
+}
+
 .phone-body::before {
   content: "";
   position: absolute;
-  inset: 0.35cqw;
-  padding: 0.8cqw;
-  border-radius: 16.7cqw;
-  background: conic-gradient(
-    from 210deg,
-    rgba(255, 255, 255, 0) 0deg,
-    rgba(255, 255, 255, 0.75) 70deg,
-    rgba(255, 255, 255, 0.05) 130deg,
-    rgba(255, 255, 255, 0) 200deg,
-    rgba(255, 255, 255, 0.5) 260deg,
-    rgba(255, 255, 255, 0) 330deg
-  );
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  pointer-events: none;
+  inset: 0.85cqw;
+  border-radius: calc(var(--corner) - 0.85cqw);
+  background: #020203;
+  box-shadow:
+    0 0 0 0.2cqw #17181b,
+    inset 0 0 0.5cqw 0.1cqw rgb(255 255 255 / 14%);
 }
 
 .phone-key {
   position: absolute;
-  left: -0.75cqw;
+  left: -0.65cqw;
   width: 1.2cqw;
-  border-radius: 0.5cqw 0 0 0.5cqw;
-  background: linear-gradient(90deg, #5a5d63, #a3a6ad 45%, #4a4c52);
+  border-radius: 0.45cqw 0 0 0.45cqw;
+  background: linear-gradient(90deg, #4e5157, #b4b8bf 40%, #55585e);
+  box-shadow: inset 0 0.25cqw 0.2cqw -0.1cqw rgb(255 255 255 / 60%);
 }
 
 .phone-key-action {
-  top: 15%;
-  height: 4%;
+  top: 18.6%;
+  height: 4.6%;
 }
 
 .phone-key-up {
-  top: 22%;
-  height: 7.2%;
+  top: 26.4%;
+  height: 7.4%;
 }
 
 .phone-key-down {
-  top: 31%;
-  height: 7.2%;
+  top: 35.6%;
+  height: 7.4%;
 }
 
 .phone-key-power {
-  top: 25%;
-  right: -0.75cqw;
+  top: 29.4%;
+  right: -0.65cqw;
   left: auto;
-  height: 11.5%;
-  border-radius: 0 0.5cqw 0.5cqw 0;
+  height: 11.6%;
+  border-radius: 0 0.45cqw 0.45cqw 0;
   transform: scaleX(-1);
+}
+
+.phone-android .phone-key-action {
+  display: none;
 }
 
 .phone-screen {
   position: relative;
   overflow: hidden;
-  border-radius: 13.6cqw;
+  border-radius: calc(var(--corner) - var(--bezel));
   background: #000;
 }
 
@@ -87,171 +106,98 @@
   height: 100%;
 }
 
-.phone-android .phone-body {
-  border-radius: 11cqw;
-}
-
-.phone-android .phone-body::before {
-  border-radius: 10.7cqw;
-}
-
-.phone-android .phone-screen {
-  border-radius: 7.6cqw;
-}
-
-.phone-android .phone-key-action {
-  display: none;
-}
-
-.lock {
+/* Light from the upper left, crossing the glass. */
+.phone-glare {
   position: absolute;
   inset: 0;
-  color: #fff;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", Roboto, system-ui, sans-serif;
+  border-radius: inherit;
+  background: linear-gradient(
+    112deg,
+    rgb(255 255 255 / 9%),
+    rgb(255 255 255 / 3.5%) 24%,
+    rgb(255 255 255 / 0%) 42%
+  );
+  box-shadow: inset 0 0 0 0.12cqw rgb(255 255 255 / 7%);
   pointer-events: none;
 }
 
-.phone-dark-text .lock {
-  color: #101418;
-}
-
-.lock svg {
-  display: block;
-  fill: currentColor;
-}
-
-.lock svg[fill="none"] {
-  fill: none;
-}
-
-.lock > span {
+.phone-shadow {
   position: absolute;
+  inset: 6% 5% -3%;
+  border-radius: var(--corner);
+  background: rgb(0 0 0 / 60%);
+  filter: blur(6cqw);
 }
 
-.lock .lock-cutout {
-  top: 1.5%;
-  left: 50%;
-  width: 27cqw;
-  height: 7.6cqw;
-  border-radius: 4cqw;
-  background: #000;
-  transform: translateX(-50%);
+/* Turned: the slices behind the front add up to a side with real depth. */
+.phone-turned .phone-turn {
+  transform: perspective(430cqw) rotateX(3deg) rotateY(-27deg);
+  transform-style: preserve-3d;
 }
 
-.phone-android .lock .lock-cutout {
-  width: 5.4cqw;
-  height: 5.4cqw;
+.phone-slice {
+  position: absolute;
+  border-radius: var(--corner);
+  background: linear-gradient(
+    #f4f6f8,
+    #c5c9cf 3%,
+    #8b8f97 9%,
+    #7d8189 12.4%,
+    #54575d 12.5%,
+    #54575d 13.5%,
+    #858991 13.6%,
+    #a0a4ac 45%,
+    #82868e 86.4%,
+    #4c4f55 86.5%,
+    #4c4f55 87.5%,
+    #6d7178 87.6%,
+    #45484e 96%,
+    #2c2e32
+  );
 }
 
-.lock .lock-status {
-  top: 2.4%;
-  right: 7.5cqw;
-  display: flex;
-  align-items: center;
-  gap: 1.3cqw;
+/* From this angle the front hides the left side, and the slices draw the right one. */
+.phone-turned .phone-key {
+  display: none;
 }
 
-.lock-status svg {
-  height: 2.9cqw;
+.phone-slice-power,
+.phone-slice-control {
+  position: absolute;
+  right: -0.75cqw;
+  width: 3cqw;
 }
 
-.lock .lock-date,
-.lock .lock-time {
-  inset-inline: 0;
-  text-align: center;
+.phone-slice-power {
+  top: 29.4%;
+  height: 11.6%;
+  border-radius: 0.9cqw;
+  background: linear-gradient(#eef0f3, #b9bdc4 4%, #a4a8b0 94%, #5b5e64);
 }
 
-.lock .lock-date {
-  top: 9%;
-  font-size: 5.2cqw;
-  font-weight: 600;
+.phone-slice-control {
+  top: 60%;
+  right: -0.06cqw;
+  height: 11%;
+  border-radius: 0.9cqw;
+  background: linear-gradient(#3b3e44, #5a5e66 8%, #4b4e55 92%, #8f939b);
 }
 
-.lock .lock-time {
-  top: 11.2%;
-  font-size: 25cqw;
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.035em;
-  font-variant-numeric: tabular-nums;
+.phone-turned .phone-shadow {
+  inset: 10% -4% -5% 12%;
+  background: rgb(0 0 0 / 80%);
+  filter: blur(7cqw);
 }
 
-.lock .lock-shortcut {
-  bottom: 4.6%;
-  display: grid;
-  place-items: center;
-  width: 11.6cqw;
-  aspect-ratio: 1;
+/* The dark patch where the phone almost touches the surface below it. */
+.phone-turned::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  right: 2%;
+  bottom: -6cqw;
+  left: 8%;
+  height: 8cqw;
   border-radius: 50%;
-  background: rgba(120, 124, 132, 0.34);
-  box-shadow: inset 0 0 0 0.25cqw rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(6px);
-}
-
-.lock-shortcut svg {
-  width: 5.6cqw;
-}
-
-.lock .lock-torch {
-  left: 10.5cqw;
-}
-
-.lock .lock-camera {
-  right: 10.5cqw;
-}
-
-.lock .lock-bar {
-  bottom: 1.1%;
-  left: 50%;
-  width: 33cqw;
-  height: 1.2cqw;
-  border-radius: 1cqw;
-  background: currentColor;
-  transform: translateX(-50%);
-}
-
-.calendars ul {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-  gap: 4rem clamp(1.5rem, 5vw, 5rem);
-  margin-top: clamp(2.5rem, 5vw, 4rem);
-}
-
-.calendars li {
-  display: grid;
-  justify-items: start;
-  gap: 0.35rem;
-}
-
-.calendars .phone {
-  width: min(100%, 17rem);
-  margin-bottom: 1.5rem;
-}
-
-.calendars p {
-  color: var(--soft);
-}
-
-.calendars .button {
-  margin-top: 0.75rem;
-}
-
-/* On a phone, the three calendars are a row to swipe through instead of a long stack. */
-@media (max-width: 47.99rem) {
-  .calendars ul {
-    display: flex;
-    gap: 1.5rem;
-    margin-inline: calc(var(--page) * -1);
-    padding: 0 var(--page) 1.5rem;
-    overflow-x: auto;
-    scroll-padding-inline: var(--page);
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-
-  .calendars li {
-    flex: 0 0 min(72%, 16rem);
-    align-content: start;
-    scroll-snap-align: start;
-  }
+  background: radial-gradient(closest-side, rgb(0 0 0 / 85%), transparent);
 }

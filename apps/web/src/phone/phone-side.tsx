@@ -1,0 +1,44 @@
+/** Slices stacked from the glass to the back. Enough that no gap shows at the angle it's turned. */
+const SLICES = 28;
+/** An iPhone 17 is 7.95 mm thick and 71.5 mm wide, so this is a share of the phone's width. */
+const THICKNESS = 11.1;
+/** The side button and the camera control sit in the middle of the side, between these slices. */
+const RAISED = { from: 8, to: 19 };
+
+/** How far a slice sits inside the widest one, which rounds the edges off. */
+function insetOf(depth: number): number {
+  const fromEdge = Math.min(depth, 1 - depth);
+
+  return 0.7 * Math.max(0, 1 - fromEdge / 0.16) ** 2;
+}
+
+/** Light comes from the front: a bright rim, then darker towards the back. */
+function lightOf(depth: number): number {
+  return depth < 0.08 ? 1.35 : 1.12 - depth * 0.45;
+}
+
+/** The metal side of a turned phone, built from slices because CSS can't bend one surface. */
+export function PhoneSide() {
+  return Array.from({ length: SLICES }, (_, slice) => {
+    const depth = slice / (SLICES - 1);
+
+    return (
+      <span
+        key={slice}
+        className="phone-slice"
+        style={{
+          inset: `${insetOf(depth)}cqw`,
+          transform: `translateZ(${-depth * THICKNESS}cqw)`,
+          filter: `brightness(${lightOf(depth)})`,
+        }}
+      >
+        {slice >= RAISED.from && slice <= RAISED.to && (
+          <>
+            <span className="phone-slice-power" />
+            <span className="phone-slice-control" />
+          </>
+        )}
+      </span>
+    );
+  });
+}
