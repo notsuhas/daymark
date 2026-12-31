@@ -1,61 +1,32 @@
-import { formatDay, type TDay } from "@daymark/core";
-
-import { CALENDARS, SHOWCASE, type TCalendar } from "../content";
+import { CALENDARS, SHOWCASE } from "../content";
 import { WallpaperPhone } from "../phone/wallpaper-phone";
-import { Button } from "../ui/button";
+import { lookOf } from "../ui/button";
+import { SAMPLE_DAY, SAMPLES } from "./prerender/samples";
 
-const SAMPLE_AGE_DAYS = 31 * 365;
-
-interface ICalendars {
-  born: string;
-  today: TDay;
-  onOpen: (calendar: TCalendar) => void;
-}
+const OPENER = "open-calendar";
 
 /** The three calendars side by side, each as it would look on a phone today. */
-export function Calendars(props: ICalendars) {
-  const { born, today, onOpen } = props;
-  const samples = [
-    {
-      cal: "life",
-      theme: "harbor",
-      design: { cal: "life", mark: "dot", born: born || formatDay(today - SAMPLE_AGE_DAYS) },
-    },
-    { cal: "year", theme: "chart", design: { cal: "year", group: "months", mark: "dot" } },
-    {
-      cal: "goal",
-      theme: "brick",
-      design: {
-        cal: "goal",
-        title: SHOWCASE.goal,
-        mark: "dot",
-        from: formatDay(today - 60),
-        to: formatDay(today + 73),
-      },
-    },
-  ] as const;
-
+export function Calendars() {
   return (
     <section className="calendars" id="calendars" aria-label={SHOWCASE.title}>
+      {/* Before the script has loaded, a button still leads to its calendar's address. */}
+      <form id={OPENER} hidden />
       <ul>
-        {samples.map(({ cal, theme, design }) => (
+        {(["life", "year", "goal"] as const).map((cal) => (
           <li key={cal} className="calendar-card">
             <h2>{CALENDARS[cal].name}</h2>
             <p>{CALENDARS[cal].detail}</p>
-            <WallpaperPhone
-              design={design}
-              theme={theme}
-              today={today}
-              label={CALENDARS[cal].name}
-            />
-            <Button
-              variant="secondary"
-              size="l"
+            <WallpaperPhone design={SAMPLES[cal]} day={SAMPLE_DAY} label={CALENDARS[cal].name} />
+            <button
+              type="submit"
+              className={lookOf({ variant: "secondary", size: "l" })}
+              form={OPENER}
+              formAction={`/${cal}`}
+              data-calendar={cal}
               aria-label={`${SHOWCASE.open}: ${CALENDARS[cal].name}`}
-              onClick={() => onOpen(cal)}
             >
               {SHOWCASE.open}
-            </Button>
+            </button>
           </li>
         ))}
       </ul>

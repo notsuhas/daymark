@@ -1,54 +1,40 @@
-import { parseDesign, THEMES, type TDay } from "@daymark/core";
-import { useEffect, useMemo, useRef } from "react";
+import type { TDay, TDesign } from "@daymark/core";
 
-import { TIME_ZONE } from "../design/draft";
-import { isLight, paintWallpaper } from "../preview/paint";
+import { isLight } from "../preview/paint";
 import { PhoneFrame } from "./phone-frame";
 
-const SCREEN = { w: 804, h: 1748 };
-
 interface IWallpaperPhone {
-  /** The parts of the design that differ from Daymark's defaults. */
-  design: Record<string, string>;
-  theme: (typeof THEMES)[number]["id"];
-  today: TDay;
+  design: TDesign;
+  /** The day the dates in the design were chosen for. */
+  day: TDay;
   label: string;
   /** Turns the phone in 3D, so its metal side shows. */
   isTurned?: boolean | undefined;
 }
 
-/** A phone showing a finished wallpaper, drawn live rather than from a screenshot. */
+/** A phone on the front page. `home/live.ts` draws today's wallpaper in it and sets its clock. */
 export function WallpaperPhone(props: IWallpaperPhone) {
-  const { design, theme, today, label, isTurned } = props;
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const key = JSON.stringify(design);
-
-  const parsed = useMemo(() => {
-    const colors = THEMES.find((candidate) => candidate.id === theme);
-    const choices: unknown = JSON.parse(key);
-
-    return parseDesign({ ...colors, ...Object(choices), ...SCREEN, tz: TIME_ZONE });
-  }, [key, theme]);
-
-  useEffect(() => {
-    if (canvas.current && parsed.ok)
-      paintWallpaper(canvas.current, parsed.design, today, undefined);
-  }, [parsed, today]);
-
-  if (!parsed.ok) return null;
+  const { design, day, label, isTurned } = props;
 
   return (
     <PhoneFrame
+      isPrerendered
       platform="iphone"
-      width={SCREEN.w}
-      height={SCREEN.h}
-      isDarkText={isLight(parsed.design.ground)}
-      clock={parsed.design.clock}
-      stretch={parsed.design.stretch}
-      widgets={parsed.design.widgets}
+      width={design.w}
+      height={design.h}
+      isDarkText={isLight(design.ground)}
+      clock={design.clock}
+      stretch={design.stretch}
+      widgets={design.widgets}
       isTurned={isTurned}
     >
-      <canvas ref={canvas} role="img" aria-label={label} />
+      <canvas
+        role="img"
+        aria-label={label}
+        style={{ background: `#${design.ground}` }}
+        data-day={day}
+        data-design={JSON.stringify(design)}
+      />
     </PhoneFrame>
   );
 }

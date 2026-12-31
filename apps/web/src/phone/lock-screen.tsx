@@ -1,7 +1,7 @@
 import { lockScreenOf, type TDesign } from "@daymark/core";
 import { useState } from "react";
 
-import { Clock } from "./clock";
+import { Clock } from "./clock/clock";
 import { CameraIcon, StatusIcons, TorchIcon } from "./icons";
 import { Widgets } from "./widgets";
 
@@ -12,12 +12,14 @@ interface ILockScreen extends Pick<TDesign, "clock" | "stretch" | "widgets"> {
   platform: "iphone" | "android";
   /** The screen's height divided by its width. */
   ratio: number;
+  /** Leaves the clock empty for a script to fill in, because this page is drawn ahead of time. */
+  isPrerendered?: boolean | undefined;
 }
 
 /** What the phone itself draws over a wallpaper, in the places the wallpaper leaves free. */
 export function LockScreen(props: ILockScreen) {
-  const { platform, ratio, clock, stretch } = props;
-  const [now] = useState(() => new Date());
+  const { platform, ratio, clock, stretch, isPrerendered = false } = props;
+  const [now] = useState(() => (isPrerendered ? undefined : new Date()));
   const lock = lockScreenOf(props);
   const height = WIDTH * ratio;
 
@@ -44,7 +46,7 @@ export function LockScreen(props: ILockScreen) {
           bottom={lock.clock.bottom * height}
           center={WIDTH / 2}
         />
-        {lock.widgets && (
+        {now && lock.widgets && (
           <Widgets
             now={now}
             top={lock.widgets.top * height}

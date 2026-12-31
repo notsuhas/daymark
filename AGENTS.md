@@ -20,7 +20,7 @@ The owner is the only user. Until the owner says otherwise, don't write or keep 
 
 - `packages/core` draws wallpapers. It runs in the Worker and the browser, so it can't import Node, React or Cloudflare modules.
 - `apps/web/src/worker` is the Worker. `apps/web/src` is the site.
-- `apps/web/src/home` is the front page. `apps/web/src/setup` is the panel where a wallpaper is made.
+- `apps/web/src/home` is the front page. The build turns it into HTML, so read [docs/front-page.md](docs/front-page.md) before changing it. `apps/web/src/setup` is the panel where a wallpaper is made.
 - `apps/web/src/ui` holds the controls. They are built on UI SDK, so don't add native date, color, range or select inputs. Read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt` before using it, and search `core.md` and `rendering.md` next to it before building a new control.
 - `apps/web/src/styles/tokens.css` is the site's one theme. It never changes with the wallpaper.
 - `apps/android` is the Android app that sets the wallpaper each day. It has its own [AGENTS.md](apps/android/AGENTS.md) and commands.

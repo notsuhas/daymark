@@ -2,14 +2,13 @@ import {
   DEVICES,
   formatDay,
   isTimeZone,
-  dayInTimeZone,
   parseDesign,
   THEMES,
-  type TDay,
   type TParsedDesign,
 } from "@daymark/core";
 
 import { DATE, LANGUAGE } from "../content";
+import { FOLLOW_PHONE, TIME_ZONE, todayHere, todayIn } from "./today";
 
 /** Everything the form holds. Kept as text, like the link it becomes. */
 export interface IDraft {
@@ -41,11 +40,9 @@ export interface IDraft {
   size: string;
 }
 
+export { FOLLOW_PHONE, TIME_ZONE, todayHere } from "./today";
 /** Phones that aren't in the list, where the size is typed in. */
 export const CUSTOM_PHONES = { iphone: "custom-iphone", android: "custom" } as const;
-/** Leaves the zone out of the link, so the Worker uses the phone's location. */
-export const FOLLOW_PHONE = "auto";
-export const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const DEFAULT_PHONE = "iphone-18-pro";
 const GOAL_DAYS = 100;
 const GOAL_SAMPLE = "Your goal";
@@ -54,14 +51,6 @@ const PAIRS = [
   ["from", "to"],
   ["w", "h"],
 ];
-
-export function todayIn(timeZone: string): TDay {
-  return dayInTimeZone(new Date(), timeZone === FOLLOW_PHONE ? TIME_ZONE : timeZone);
-}
-
-export function todayHere(): TDay {
-  return todayIn(TIME_ZONE);
-}
 
 export function platformOf(phone: string): "iphone" | "android" {
   if (phone === CUSTOM_PHONES.iphone) return "iphone";

@@ -15,6 +15,8 @@ interface IPhoneFrame {
   widgets?: TDesign["widgets"];
   /** Turns the phone in 3D, so its metal side shows. */
   isTurned?: boolean | undefined;
+  /** Leaves the clock empty for a script to fill in. */
+  isPrerendered?: boolean | undefined;
   children: ReactNode;
 }
 
@@ -22,7 +24,7 @@ const KEYS = ["action", "up", "down", "power"] as const;
 
 /** A phone drawn in CSS: metal band, side buttons, glass edge, camera cutout and lock screen. */
 export function PhoneFrame(props: IPhoneFrame) {
-  const { platform, width, height, isDarkText, isTurned = false, children } = props;
+  const { platform, width, height, isDarkText, isTurned = false, isPrerendered, children } = props;
   const { clock = "regular", stretch = 100, widgets = "none" } = props;
   const classes = [
     `phone phone-${platform}`,
@@ -47,6 +49,7 @@ export function PhoneFrame(props: IPhoneFrame) {
               clock={clock}
               stretch={stretch}
               widgets={widgets}
+              isPrerendered={isPrerendered}
             />
             <span className="phone-glare" />
           </div>

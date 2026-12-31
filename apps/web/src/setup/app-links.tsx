@@ -1,6 +1,6 @@
 import { DEPLOYMENT } from "../../site.config";
 import { LINK, SETUP } from "../content";
-import { ButtonLink } from "../ui/button";
+import { lookOf } from "../ui/button";
 
 const DOWNLOAD = `${DEPLOYMENT.repo}/releases/latest/download/daymark.apk`;
 const SOURCE = `${DEPLOYMENT.repo}/tree/main/apps/android`;
@@ -8,10 +8,12 @@ const SOURCE = `${DEPLOYMENT.repo}/tree/main/apps/android`;
 export function DownloadApp() {
   return (
     <div className="app-links">
-      <ButtonLink href={DOWNLOAD}>{SETUP.download}</ButtonLink>
-      <ButtonLink variant="ghost" href={SOURCE}>
+      <a className={lookOf({})} href={DOWNLOAD}>
+        {SETUP.download}
+      </a>
+      <a className={lookOf({ variant: "ghost" })} href={SOURCE}>
         {SETUP.source}
-      </ButtonLink>
+      </a>
     </div>
   );
 }
@@ -40,5 +42,9 @@ function appAddress(link: string, zone: string): string {
 export function OpenInApp(props: { link: string; zone: string }) {
   if (!navigator.userAgent.includes("Android")) return null;
 
-  return <ButtonLink href={appAddress(props.link, props.zone)}>{LINK.openInApp}</ButtonLink>;
+  return (
+    <a className={lookOf({})} href={appAddress(props.link, props.zone)}>
+      {LINK.openInApp}
+    </a>
+  );
 }

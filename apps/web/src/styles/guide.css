@@ -1,0 +1,155 @@
+/* Rows that fold open. The browser opens them, so they also work before any script has loaded. */
+.ui-accordion {
+  border-top: 1px solid var(--line);
+  interpolate-size: allow-keywords;
+}
+
+.ui-accordion-item {
+  border-bottom: 1px solid var(--line);
+}
+
+.ui-accordion-header {
+  margin: 0;
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.ui-accordion-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 0;
+  border-radius: var(--radius-s);
+  color: var(--text);
+  font-weight: 500;
+  line-height: 1.35;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ui-accordion-trigger::-webkit-details-marker {
+  display: none;
+}
+
+.ui-accordion-trigger .ui-icon {
+  color: var(--muted);
+  transition:
+    rotate 220ms var(--ease-out),
+    color 120ms ease;
+}
+
+.ui-accordion-item[open] > .ui-accordion-trigger .ui-icon {
+  rotate: 180deg;
+}
+
+/* Browsers that can't animate to a natural height open the row at once. */
+.ui-accordion-item::details-content {
+  height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition:
+    height 220ms var(--ease-out),
+    opacity 160ms ease,
+    content-visibility 220ms allow-discrete;
+}
+
+.ui-accordion-item[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+.ui-accordion-body {
+  max-width: 42rem;
+  padding: 0 2rem 1.125rem 0;
+  color: var(--muted);
+  line-height: 1.55;
+}
+
+@media (hover: hover) {
+  .ui-accordion-trigger:hover .ui-icon {
+    color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-accordion-item::details-content,
+  .ui-accordion-trigger .ui-icon {
+    transition: none;
+  }
+}
+
+/* The steps to follow on the phone, on the front page and in the panel. */
+.part > h3 {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-bottom: 1.5rem;
+  font-size: 1.25rem;
+}
+
+.part-number {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 2rem;
+  aspect-ratio: 1;
+  border-radius: var(--radius-s);
+  background: var(--text);
+  color: var(--bg);
+  font-size: var(--text-m);
+  letter-spacing: 0;
+}
+
+.guide-box {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--muted);
+}
+
+.guide-box ol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.9rem;
+  padding: 1.1rem 1.25rem;
+  counter-reset: guide;
+}
+
+.guide-box li {
+  position: relative;
+  padding-inline-start: 1.6rem;
+  counter-increment: guide;
+}
+
+.guide-box li::before {
+  content: counter(guide) ".";
+  position: absolute;
+  inset-inline-start: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.guide-warning {
+  padding: 1rem 1.25rem;
+  border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+}
+
+.guide-warning strong {
+  color: var(--accent);
+}
+
+.guide-warning p {
+  margin-top: 0.2rem;
+  color: color-mix(in srgb, var(--accent) 40%, var(--text));
+  font-size: var(--text-m);
+}
+
+.guide-note {
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}

@@ -1,16 +1,11 @@
 import type { TDesign } from "@daymark/core";
 
 import { tallDigits } from "./digits";
-
-/** How tall a digit is next to its font size, in the iOS system font and most others. */
-const DIGIT_HEIGHT = 0.705;
-/** Round digits reach past the flat ones by this share. */
-const OVERSHOOT = 0.018;
-/** The digits before any stretching, in points on a 402 x 874 point screen. */
-const REGULAR_HEIGHT = 89;
+import { dateOf, digitSize, OVERSHOOT, REGULAR_HEIGHT, timeOf } from "./time";
 
 interface IClock {
-  now: Date;
+  /** Left out on the front page, where a script fills in the time. */
+  now: Date | undefined;
   clock: TDesign["clock"];
   stretch: number;
   /** The digits' top and bottom, in points. */
@@ -22,10 +17,8 @@ interface IClock {
 /** The date, and the time below it or beside it. */
 export function Clock(props: IClock) {
   const { now, clock, stretch, top, bottom, center } = props;
-  const date = now
-    .toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric" })
-    .replaceAll(/[,،]/g, "");
-  const time = timeOf(now);
+  const date = now ? dateOf(now) : "";
+  const time = now ? timeOf(now) : "";
   const small = { fontSize: 22, fontWeight: 600, textAnchor: "middle" } as const;
 
   if (clock === "small") {
@@ -41,7 +34,7 @@ export function Clock(props: IClock) {
 
   return (
     <>
-      <text x={center} y={top - 13.6} {...small}>
+      <text className="lock-date" x={center} y={top - 13.6} {...small}>
         {date}
       </text>
       <Digits
@@ -79,9 +72,6 @@ function Digits({ time, pull, top, height, center }: IDigits) {
     );
   }
 
-  // Digits of other scripts often reach higher than 0 to 9 do.
-  const share = /[0-9]/.test(time) ? 1 : 0.86;
-  const flat = REGULAR_HEIGHT * (1 - OVERSHOOT * 2) * share;
   const grow = height / REGULAR_HEIGHT;
 
   return (
@@ -89,20 +79,10 @@ function Digits({ time, pull, top, height, center }: IDigits) {
       className="lock-time"
       transform={`translate(${center} ${top + height * (1 - OVERSHOOT)}) scale(1 ${grow})`}
       textAnchor="middle"
-      fontSize={flat / DIGIT_HEIGHT}
+      fontSize={digitSize(time)}
       fontWeight={600}
     >
       {time}
     </text>
   );
-}
-
-/** The time without AM or PM, which iOS leaves out. */
-function timeOf(now: Date): string {
-  return new Intl.DateTimeFormat(undefined, { hour: "numeric", minute: "2-digit" })
-    .formatToParts(now)
-    .filter(({ type }) => type !== "dayPeriod")
-    .map(({ value }) => value)
-    .join("")
-    .trim();
 }

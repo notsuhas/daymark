@@ -1,3 +1,9 @@
+.ui-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
 .ui-button {
   display: inline-flex;
   flex: none;
@@ -54,6 +60,11 @@
 .ui-button:is(:disabled, [aria-disabled="true"]) {
   cursor: default;
   opacity: 0.45;
+}
+
+.ui-button[aria-busy="true"] {
+  cursor: progress;
+  opacity: 0.6;
 }
 
 .ui-button:focus-visible,

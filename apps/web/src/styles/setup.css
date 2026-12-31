@@ -22,27 +22,6 @@
   gap: 3.5rem 2.5rem;
 }
 
-.part > h3 {
-  display: flex;
-  align-items: center;
-  gap: 0.9rem;
-  margin-bottom: 1.5rem;
-  font-size: 1.25rem;
-}
-
-.part-number {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 2rem;
-  aspect-ratio: 1;
-  border-radius: var(--radius-s);
-  background: var(--text);
-  color: var(--bg);
-  font-size: var(--text-m);
-  letter-spacing: 0;
-}
-
 .fields {
   display: grid;
   align-content: start;
@@ -222,57 +201,6 @@ legend {
   .preview-title {
     width: min(100%, 19rem, calc((100svh - 14rem) * 0.47));
   }
-}
-
-.guide-box {
-  overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--muted);
-}
-
-.guide-box ol {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.9rem;
-  padding: 1.1rem 1.25rem;
-  counter-reset: guide;
-}
-
-.guide-box li {
-  position: relative;
-  padding-inline-start: 1.6rem;
-  counter-increment: guide;
-}
-
-.guide-box li::before {
-  content: counter(guide) ".";
-  position: absolute;
-  inset-inline-start: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.guide-warning {
-  padding: 1rem 1.25rem;
-  border-top: 1px solid color-mix(in srgb, var(--accent) 28%, transparent);
-  background: color-mix(in srgb, var(--accent) 9%, transparent);
-}
-
-.guide-warning strong {
-  color: var(--accent);
-}
-
-.guide-warning p {
-  margin-top: 0.2rem;
-  color: color-mix(in srgb, var(--accent) 40%, var(--text));
-  font-size: var(--text-m);
-}
-
-.guide-note {
-  margin-top: 1rem;
-  color: var(--muted);
-  font-size: var(--text-m);
 }
 
 .link-box {

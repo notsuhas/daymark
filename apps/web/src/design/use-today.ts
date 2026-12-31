@@ -1,7 +1,7 @@
 import type { TDay } from "@daymark/core";
 import { useEffect, useState } from "react";
 
-import { todayIn } from "./draft";
+import { todayIn } from "./today";
 
 const CHECK_EVERY = 60_000;
 

@@ -3,6 +3,7 @@ import react from "@vitejs/plugin-react";
 import { readFile } from "node:fs/promises";
 import { defineConfig, lazyPlugins, type Plugin } from "vite-plus";
 
+import { frontPage } from "./scripts/front-page";
 import { DEPLOYMENT } from "./site.config";
 
 const filled = (text: string) =>
@@ -21,7 +22,7 @@ const addresses: Plugin = {
 };
 
 export default defineConfig({
-  plugins: lazyPlugins(() => [react(), cloudflare(), addresses]),
+  plugins: lazyPlugins(() => [frontPage(), react(), cloudflare(), addresses]),
   // The site's security policy blocks files that are inlined as data: addresses.
-  build: { assetsInlineLimit: 0 },
+  build: { assetsInlineLimit: 0, modulePreload: { polyfill: false } },
 });
