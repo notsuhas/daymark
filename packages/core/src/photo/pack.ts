@@ -1,192 +1,105 @@
-import type { TDay } from "../calendar/dates";
-import { parseColor, type IColor } from "../colors/colors";
-import { labelsOf, type ILabel } from "../drawing/labels";
-import { countOf, layoutOf } from "../drawing/layout";
-import { segmentsOf, stencilFor, type ISegment } from "../drawing/marks";
-import { stencilsFor, type IStencil } from "../drawing/stencils";
-import { assemblePng, sliceOf, type ICompressor, type ISlice } from "../png/assemble";
-import { activeDesign, progressOf } from "../calendar/progress";
-import { unfilterRows, plainRows } from "../png/sub-filter";
-import type { IPack, TPackBand, TSliceRef } from "./format";
-import { stampMark, stampText } from "./stamp";
+import { daysInMonth, yearOf, type TDay } from "../calendar/dates";
+import { activeDesign, progressOf, type IProgress } from "../calendar/progress";
+import { labelsOf } from "../drawing/labels";
+import type { IKernel, IStripRows } from "../kernel/kernel";
+import { assemblePng, CHUNK, type ISlice } from "../png/assemble";
+import type { IPack } from "./format";
+import { inkOf, type IBand, type ILook, type IStripPlan } from "./plan";
 
 export { readPack } from "./format";
 
-export interface ICodec extends ICompressor {
+const FEBRUARY = 1;
+
+export interface IPhotoTools {
+  kernel: IKernel;
+  /** Undoes the browser's deflate, and fails unless the result has this length. */
   inflate: (deflated: Uint8Array, length: number) => Uint8Array;
 }
 
-export function composePhoto(pack: IPack, today: TDay, codec: ICodec): Uint8Array[] {
+export function composePhoto(pack: IPack, today: TDay, tools: IPhotoTools): Uint8Array[] {
   const design = activeDesign(pack.design, today);
-  const followUp = design !== pack.design;
-  const bands = followUp ? pack.year : pack.bands;
-  const counts = pack.counts[followUp ? 1 : 0];
-  const layout = layoutOf(design, today);
+  const look = pack.plan.looks[design === pack.design ? 0 : 1];
+
+  if (!look) throw new Error("The photo has no plan for this day");
+
+  const isCommon = daysInMonth(yearOf(today), FEBRUARY) === 28;
   const progress = progressOf(design, today);
-  const strips = new Map(layout.strips.map((strip) => [strip.y, strip]));
-  const labels = new Map(labelsOf(design, today, layout).map((label) => [label.line.y, label]));
+  const labels = labelsOf(design, today, look.layout).map(({ line, text }) => ({
+    line: inkOf(line),
+    text,
+  }));
 
-  const slices = bands.map((stored): ISlice => {
-    const strip = strips.get(stored.y);
-    const label = labels.get(stored.y);
+  const slices = look.bands.map((band): ISlice => {
+    if (band.strip)
+      return stripSlice(pack, look, { band, strip: band.strip, isCommon, progress }, tools);
 
-    if (strip) {
-      const segments = segmentsOf(strip, progress, layout.pitch);
-      const isWhole = countOf(strip) === counts?.get(stored.y);
+    const label = band.kind === "text" && labels.find(({ line }) => line.y === band.y);
 
-      return composeStrip(pack, stored, segments, codec, isWhole);
-    }
-
-    if (label && label.line !== layout.headline) return composeText(pack, stored, label, codec);
-
-    return storedSlice(pack, stored, stored.plain);
+    return label
+      ? tools.kernel.drawText(design, label, stored(pack, band, 0))
+      : stored(pack, band, 0);
   });
 
   return assemblePng({ width: design.w, height: design.h, colorType: 2 }, slices);
 }
 
-function storedSlice(pack: IPack, stored: TPackBand, ref: TSliceRef | undefined): ISlice {
-  if (!ref) throw new Error("A checked photo pack is missing a band");
+function stored(pack: IPack, band: IBand, version: number): ISlice {
+  const slice = pack.slices[band.first + version * band.step];
 
-  return {
-    deflated: pack.body.subarray(ref.at, ref.at + ref.length),
-    rawLength: stored.height * (pack.design.w * 3 + 1),
-    adler: ref.adler,
-    crc: ref.crc,
-  };
+  if (!slice) throw new Error("The photo is missing a band");
+
+  return slice;
 }
 
-function composeStrip(
+interface IStripDay {
+  band: IBand;
+  strip: IStripPlan;
+  isCommon: boolean;
+  progress: IProgress;
+}
+
+function stripSlice(
   pack: IPack,
-  stored: TPackBand,
-  segments: readonly ISegment[],
-  codec: ICodec,
-  isWhole: boolean,
+  { design, layout }: ILook,
+  { band, strip: { leap, common, isShared, hasBare }, isCommon, progress }: IStripDay,
+  { kernel, inflate }: IPhotoTools,
 ): ISlice {
-  const state = segments[0]?.state;
+  const { current, lived } = progress;
+  const { pitch } = layout;
+  const { runs } = isCommon ? common : leap;
+  const skipped = isCommon && !isShared ? leap.runs.length + 1 : 0;
+  let livedRuns = 0;
 
-  if (isWhole && state && state !== "today" && segments.every((part) => part.state === state)) {
-    return storedSlice(pack, stored, stored[state]);
+  while (isLived(runs[livedRuns], lived)) livedRuns++;
+
+  const ahead = stored(pack, band, skipped + livedRuns);
+  const run = runs[livedRuns];
+
+  // Blocks fill up in order, so today's mark can only be in the first one that isn't lived.
+  if (!run || current === undefined || current < run.index) return ahead;
+
+  const rowsOf = ({ chunk, rawLength }: ISlice) =>
+    inflate(chunk.subarray(CHUNK.data, -4), rawLength);
+  const x = run.x + (current - run.index) * pitch;
+  const copies: IStripRows["copies"] = [];
+
+  // Filtered marks never touch the edge of their cell, so both sides of a cut are the bare photo.
+  if (x > run.x) {
+    const filled = stored(pack, band, skipped + livedRuns + 1);
+
+    copies.push({ from: rowsOf(filled), left: run.x, right: x });
   }
 
-  const { design } = pack;
-  const { w: width } = design;
-  const { height } = stored;
-  const stencils = stencilsFor(design, height);
-  const inflate = (ref: TSliceRef | undefined) =>
-    codec.inflate(storedSlice(pack, stored, ref).deflated, (width * 3 + 1) * height);
+  if (hasBare) {
+    const marked = leap.runs.length + 1 + (isShared ? 0 : common.runs.length + 1);
+    const bare = stored(pack, band, marked);
 
-  // A bare band is cheaper to stamp once than decoding three different versions.
-  if (stored.plain) {
-    const rgb =
-      stored.plain.adler === 0 && stored.plain.crc === 0
-        ? new Uint8Array(storedSlice(pack, stored, stored.plain).deflated)
-        : unfilterRows(inflate(stored.plain), width, height);
-
-    for (const { x, count, state } of segments) {
-      const color = parseColor(design[state]);
-      const shape = stencilFor(state, stencils);
-
-      for (let i = 0; i < count; i++) {
-        stampMark({ bytes: rgb, stride: width * 3 }, (x + i * height) * 3, shape, height, color);
-      }
-    }
-
-    return sliceOf(plainRows(rgb, width, height), codec);
+    copies.push({ from: rowsOf(bare), left: x, right: x + pitch });
   }
 
-  const rows = inflate(stored.ahead);
-  const lived = segments.some(({ state }) => state === "lived") ? inflate(stored.lived) : undefined;
-
-  for (const { x, count, state } of segments) {
-    if (state === "lived" && lived) copyMarks(rows, lived, width, x, count * height);
-  }
-
-  const today = segments.find(({ state }) => state === "today");
-
-  if (today) stampFiltered(rows, width, today.x, stencils.today, height, parseColor(design.today));
-
-  return sliceOf(rows, codec);
+  return kernel.drawMark(design, { x, pitch }, { rows: rowsOf(ahead), adler: ahead.adler, copies });
 }
 
-/**
- * Moves columns between two versions of a band without undoing their filter. Marks never touch the
- * edge of their cell, so the pixels on both sides of a cut are the same bare photo.
- */
-function copyMarks(to: Uint8Array, from: Uint8Array, width: number, x: number, columns: number) {
-  const stride = width * 3 + 1;
-
-  for (let at = 1 + x * 3; at < to.length; at += stride) {
-    to.set(from.subarray(at, at + columns * 3), at);
-  }
-}
-
-/** Draws a mark over filtered rows, which only needs the colors inside its own cell. */
-function stampFiltered(
-  rows: Uint8Array,
-  width: number,
-  x: number,
-  shape: IStencil,
-  pitch: number,
-  color: IColor,
-) {
-  const stride = width * 3 + 1;
-  // One pixel more, because the filter stores each pixel as a step from the one before it.
-  const columns = Math.min(pitch + 1, width - x);
-  const cell = new Uint8Array(columns * 3 * pitch);
-  const before = new Uint8Array(3 * pitch);
-
-  for (let y = 0; y < pitch; y++) {
-    const start = y * stride + 1;
-    const end = start + x * 3;
-    let red = 0;
-    let green = 0;
-    let blue = 0;
-
-    for (let at = start; at < end; at += 3) {
-      red += rows[at] ?? 0;
-      green += rows[at + 1] ?? 0;
-      blue += rows[at + 2] ?? 0;
-    }
-
-    before[y * 3] = red;
-    before[y * 3 + 1] = green;
-    before[y * 3 + 2] = blue;
-
-    for (let i = 0; i < columns * 3; i += 3) {
-      const to = y * columns * 3 + i;
-
-      cell[to] = red += rows[end + i] ?? 0;
-      cell[to + 1] = green += rows[end + i + 1] ?? 0;
-      cell[to + 2] = blue += rows[end + i + 2] ?? 0;
-    }
-  }
-
-  stampMark({ bytes: cell, stride: columns * 3 }, 0, shape, pitch, color);
-
-  for (let y = 0; y < pitch; y++) {
-    const from = y * columns * 3;
-    const to = y * stride + 1 + x * 3;
-
-    for (let i = 0; i < columns * 3; i++) {
-      const left = i < 3 ? (before[y * 3 + i] ?? 0) : (cell[from + i - 3] ?? 0);
-
-      rows[to + i] = (cell[from + i] ?? 0) - left;
-    }
-  }
-}
-
-function composeText(
-  pack: IPack,
-  stored: TPackBand,
-  { line, text }: ILabel,
-  codec: ICodec,
-): ISlice {
-  const { w: width } = pack.design;
-  const plain = storedSlice(pack, stored, stored.plain);
-  const rgb = new Uint8Array(plain.deflated);
-
-  stampText(rgb, pack.design, { line, text });
-
-  return sliceOf(plainRows(rgb, width, stored.height), codec);
+function isLived(run: { index: number; count: number } | undefined, lived: number): boolean {
+  return !!run && run.index + run.count <= lived;
 }

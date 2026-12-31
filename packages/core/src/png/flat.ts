@@ -41,7 +41,7 @@ export function renderFlat(design: TDesign, today: TDay, deflate: TDeflate): Uin
   const slices: ISlice[] = [];
 
   const blank = (rows: number) => {
-    const slice = blanks.get(rows) ?? sliceOf(new Uint8Array(rowBytes * rows), { deflate });
+    const slice = blanks.get(rows) ?? sliceOf(new Uint8Array(rowBytes * rows), deflate);
 
     blanks.set(rows, slice);
 
@@ -50,7 +50,7 @@ export function renderFlat(design: TDesign, today: TDay, deflate: TDeflate): Uin
 
   for (const { pixels, height } of drawBands(design, today)) {
     if (pixels) {
-      const slice = drawn.get(pixels) ?? sliceOf(toRows(pixels, design.w, height), { deflate });
+      const slice = drawn.get(pixels) ?? sliceOf(toRows(pixels, design.w, height), deflate);
 
       drawn.set(pixels, slice);
       slices.push(slice);

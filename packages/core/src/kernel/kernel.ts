@@ -1,94 +1,145 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
+import { parseColor } from "../colors/colors";
+import type { ILabel } from "../drawing/labels";
+import { CHUNK, type ISlice } from "../png/assemble";
 import { paletteOf } from "../png/flat";
-import { SceneWriter } from "./scene";
+import { storeRows } from "../png/stored";
+import { startKernel } from "./memory";
+import { MARK, SceneWriter } from "./scene";
 
-/** How many items fit in each buffer that `draw` takes, in order. The kernel checks the limits. */
-const BUFFERS = [
-  { name: "scene", type: Float64Array, length: 4096 },
-  { name: "outlines", type: Uint8Array, length: 1 << 16 },
-  { name: "palette", type: Uint8Array, length: 256 },
-  { name: "cells", type: Float32Array, length: 2210 * 400 },
-  { name: "levels", type: Uint8Array, length: 164_600 },
-  { name: "edges", type: Uint32Array, length: 1600 },
-  { name: "bands", type: BigUint64Array, length: 10_240 },
-  { name: "out", type: Uint8Array, length: 1 << 20 },
-] as const;
-const ALIGNMENT = 16;
+/** Where `look` holds the checksum of the rows, which every change updates. */
+const ADLER = 2;
 
-export type TDrawFlat = (design: TDesign, today: TDay) => Uint8Array<ArrayBuffer>;
+/** Rows of a photo to change, and columns to take from other versions of them first. */
+export interface IStripRows {
+  rows: Uint8Array;
+  adler: number;
+  copies: { from: Uint8Array; left: number; right: number }[];
+}
 
-/** Draws finished PNGs with the compiled kernel. They show the same picture as `renderFlat`. */
-export function kernelOf(module: WebAssembly.Module): TDrawFlat {
-  let ready: TDrawFlat | undefined;
+export interface IKernel {
+  /** A finished PNG of the same picture as `renderFlat`. */
+  drawFlat: (design: TDesign, today: TDay) => Uint8Array<ArrayBuffer>;
+  /** Draws a line of text on a band that is stored without compression or a filter. */
+  drawText: (design: TDesign, label: ILabel, bare: ISlice) => ISlice;
+  /** Draws today's mark on a row of marks, with its cell starting at `x`. */
+  drawMark: (design: TDesign, cell: { x: number; pitch: number }, strip: IStripRows) => ISlice;
+}
 
-  return (design, today) => {
-    const draw = ready ?? start(module);
+/** `crc` is a fast CRC-32, which zlib has. */
+export function kernelOf(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number): IKernel {
+  let ready: IKernel | undefined;
+
+  const use = <TResult>(work: (kernel: IKernel) => TResult): TResult => {
+    const kernel = ready ?? connect(module, crc);
 
     // A failed call can leave half a drawing in memory, so only a finished one is used again.
     ready = undefined;
 
-    const png = draw(design, today);
+    const result = work(kernel);
 
-    ready = draw;
+    ready = kernel;
 
-    return png;
+    return result;
+  };
+
+  return {
+    drawFlat: (...args) => use((kernel) => kernel.drawFlat(...args)),
+    drawText: (...args) => use((kernel) => kernel.drawText(...args)),
+    drawMark: (...args) => use((kernel) => kernel.drawMark(...args)),
   };
 }
 
-function start(module: WebAssembly.Module): TDrawFlat {
-  const { exports } = new WebAssembly.Instance(module);
-  const call = (name: string, ...values: number[]): number => {
-    const entry = exports[name];
+function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number): IKernel {
+  const { bytes, numbers, call } = startKernel(module);
+  const palette = bytes("palette");
+  const look = numbers("look");
+  const band = bytes("chunk");
+  const other = bytes("other");
+  const out = bytes("out");
+  const scene = new SceneWriter(numbers("scene"), bytes("outlines"));
 
-    if (typeof entry !== "function") throw new Error(`The kernel has no ${name}`);
+  const setLook = (size: { w: number; height: number }, color: string, ...more: number[]) => {
+    const { rgb, alpha } = parseColor(color);
 
-    return Number(entry(...values)) >>> 0;
+    look.set([size.w, size.height, look[ADLER] ?? 0, ...rgb, alpha, ...more]);
+  };
+  const change = (...args: Parameters<typeof call>) => {
+    look[ADLER] = call(...args);
+  };
+  const sliceOf = (length: number, rawLength: number): ISlice => {
+    const chunk = band.slice(0, length);
+
+    new DataView(chunk.buffer).setUint32(length - 4, crc(chunk.subarray(4, -4)));
+
+    return { chunk, rawLength, adler: look[ADLER] ?? 0 };
   };
 
-  call("__wasm_call_ctors");
+  return {
+    drawFlat(design, today) {
+      const steps = paletteOf(design);
 
-  const places = BUFFERS.map(({ name, type, length }) => {
-    const at = call("blood_alloc", length * type.BYTES_PER_ELEMENT, ALIGNMENT);
+      scene.write(design, today);
+      palette.set(steps);
 
-    if (at === 0) throw new Error(`No memory for ${name}`);
+      const length = call(
+        "draw",
+        ["scene", scene.length],
+        ["outlines", scene.outlineBytes],
+        ["palette", steps.length],
+        "cells",
+        "levels",
+        "edges",
+        "bands",
+        "out",
+      );
 
-    return { at, length };
-  });
-  const { memory } = exports;
+      return out.slice(0, length);
+    },
 
-  // Memory moves when it grows, so this comes after the last allocation.
-  if (!(memory instanceof WebAssembly.Memory) || !(memory.buffer instanceof ArrayBuffer))
-    throw new Error("The kernel has no memory");
+    drawText(design, label, { chunk, rawLength, adler }) {
+      band.set(chunk);
+      look[ADLER] = adler;
+      setLook({ w: design.w, height: label.line.height }, design.ink ?? design.lived);
+      scene.writeText(label, design.w);
+      change(
+        "blend_text",
+        "look",
+        ["scene", scene.length],
+        ["outlines", scene.outlineBytes],
+        "cells",
+        "levels",
+        ["chunk", chunk.length],
+      );
 
-  const { buffer } = memory;
-  const [scene, outlines, palette, ...work] = places;
-  const out = places.at(-1);
+      return sliceOf(chunk.length, rawLength);
+    },
 
-  if (!scene || !outlines || !palette || !out) throw new Error("The kernel has no buffers");
+    drawMark(design, { x, pitch }, { rows, adler, copies }) {
+      const size = storeRows(rows, design.w * 3 + 1, band.subarray(CHUNK.data));
+      const length = size + CHUNK.extra;
+      const header = new DataView(band.buffer, band.byteOffset);
 
-  const colors = new Uint8Array(buffer, palette.at, palette.length);
-  const writer = new SceneWriter(
-    new Float64Array(buffer, scene.at, scene.length),
-    new Uint8Array(buffer, outlines.at, outlines.length),
-  );
+      header.setUint32(0, size);
+      header.setUint32(4, CHUNK.idat);
+      look[ADLER] = adler;
+      setLook(
+        { w: design.w, height: pitch },
+        design.today,
+        MARK[design.mark],
+        design.now === "outline" ? 1 : 0,
+        x,
+      );
 
-  return (design, today) => {
-    const steps = paletteOf(design);
+      for (const { from, left, right } of copies) {
+        other.set(from);
+        change("copy_columns", "look", ["other", from.length], left, right, ["chunk", length]);
+      }
 
-    writer.write(design, today);
-    colors.set(steps);
+      change("blend_mark", "look", "edges", "levels", ["chunk", length]);
 
-    const inputs = [
-      { at: scene.at, length: writer.length },
-      { at: outlines.at, length: writer.outlineBytes },
-      { at: palette.at, length: steps.length },
-    ];
-    const length = call(
-      "draw",
-      ...[...inputs, ...work].flatMap((place) => [place.at, place.length]),
-    );
-
-    return new Uint8Array(buffer, out.at, length).slice();
+      return sliceOf(length, rows.length);
+    },
   };
 }

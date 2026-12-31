@@ -1,6 +1,8 @@
 # The drawing kernel
 
-The Worker draws flat wallpapers with a small WebAssembly module written in [Blood](https://github.com/anomalyco/blood). TypeScript decides what goes where and describes it as a list of numbers. The kernel turns that list into a finished PNG in one call.
+The Worker draws with a small WebAssembly module written in [Blood](https://github.com/anomalyco/blood). For a flat wallpaper, TypeScript decides what goes where and describes it as a list of numbers. The kernel turns that list into a finished PNG in one call.
+
+A photo wallpaper is prepared in the browser, as pieces of a PNG for every way a row of marks can look. Each day the Worker picks the right pieces, and the kernel draws today's mark and the text into the few that change. The Worker checks a file when it is uploaded and trusts it after that.
 
 - `packages/core/kernel` holds the source.
 - `packages/core/src/kernel/kernel.wasm` is the compiled module. It is committed, so a normal build or deploy doesn't need Blood.

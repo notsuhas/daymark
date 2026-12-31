@@ -5,12 +5,14 @@ import { adler32, joinAdler } from "./adler";
  * a full-size wallpaper far below the 10 ms of CPU that Workers Free allows.
  */
 export interface ISlice {
-  /** Raw deflate data that ends on a byte boundary and isn't marked as final. */
-  deflated: Uint8Array;
+  /** A finished data chunk. Its deflate data ends on a byte boundary and isn't marked as final. */
+  chunk: Uint8Array;
   rawLength: number;
   adler: number;
-  crc: number;
 }
+
+/** Where things are in a data chunk: its size, its name, the data and a checksum. */
+export const CHUNK = { idat: 0x49444154, data: 8, extra: 12 };
 
 /** Must return raw deflate output finished with a full flush. */
 export type TDeflate = (raw: Uint8Array) => Uint8Array;
@@ -25,7 +27,6 @@ interface IPngHeader {
 const SIGNATURE = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10);
 const BIT_DEPTH = 8;
 const text = new TextEncoder();
-const IDAT = text.encode("IDAT");
 
 const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, n) => {
   let c = n;
@@ -47,25 +48,17 @@ function crc32(...parts: Uint8Array[]): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-/** zlib has fast versions of both checksums, so the Worker passes them in. */
-export interface ICompressor {
-  deflate: TDeflate;
-  crc?: (deflated: Uint8Array) => number;
-  adler?: (raw: Uint8Array) => number;
-}
+export function sliceOf(raw: Uint8Array, deflate: TDeflate): ISlice {
+  const data = deflate(raw);
+  const chunk = new Uint8Array(data.length + CHUNK.extra);
+  const view = new DataView(chunk.buffer);
 
-export function sliceOf(
-  raw: Uint8Array,
-  { deflate, crc = dataCrc, adler = adler32 }: ICompressor,
-): ISlice {
-  const deflated = deflate(raw);
+  view.setUint32(0, data.length);
+  view.setUint32(4, CHUNK.idat);
+  chunk.set(data, CHUNK.data);
+  view.setUint32(CHUNK.data + data.length, crc32(chunk.subarray(4, -4)));
 
-  return { deflated, rawLength: raw.length, adler: adler(raw), crc: crc(deflated) };
-}
-
-/** Checksum of a data chunk, which covers its name too. */
-function dataCrc(deflated: Uint8Array): number {
-  return crc32(IDAT, deflated);
+  return { chunk, rawLength: raw.length, adler: adler32(raw) };
 }
 
 function uint32(value: number): Uint8Array {
@@ -90,7 +83,20 @@ export function assemblePng(header: IPngHeader, slices: readonly ISlice[]): Uint
   let adler = 1;
 
   for (const slice of slices) {
-    parts.push(uint32(slice.deflated.length), IDAT, slice.deflated, uint32(slice.crc));
+    const last = parts.at(-1);
+    const next = slice.chunk;
+
+    // Chunks that follow each other in memory are passed on as one.
+    if (last?.buffer === next.buffer && last.byteOffset + last.length === next.byteOffset) {
+      parts[parts.length - 1] = new Uint8Array(
+        next.buffer,
+        last.byteOffset,
+        last.length + next.length,
+      );
+    } else {
+      parts.push(next);
+    }
+
     adler = joinAdler(adler, slice.adler, slice.rawLength);
   }
 

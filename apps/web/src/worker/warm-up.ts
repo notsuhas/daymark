@@ -1,7 +1,7 @@
+import { constants, deflateRawSync } from "node:zlib";
 import { bakePhoto, composePhoto, designFromQuery, readPack, type TDesign } from "@daymark/core";
 
-import { deflate, photoCodec } from "./codec";
-import { drawFlat } from "./flat";
+import { crc, kernel, photoTools } from "./codec";
 import { todayFor } from "./responses";
 
 const SIZE = "line=1&w=320&h=568&tz=Asia/Kolkata";
@@ -15,16 +15,20 @@ const GOAL = `cal=goal&title=Goal&from=2026-01-01&to=2026-02-01&${SIZE}`;
  */
 export function warmUp() {
   // Cloudflare's clock reads 1970 until the first request, which these samples allow for.
-  for (const design of [GOAL, YEAR, LIFE].map(sampleOf)) drawFlat(design, todayFor(design));
+  for (const design of [GOAL, YEAR, LIFE].map(sampleOf)) kernel.drawFlat(design, todayFor(design));
 
   // A life with some weeks lived runs nearly all of the photo code.
   const life = sampleOf(LIFE);
   const photo = new Uint8ClampedArray(life.w * life.h * 4);
-  const pack = readPack(joined(bakePhoto(photo, life, deflate)));
+  const pack = readPack(joined(bakePhoto(photo, life, deflate)), crc);
 
   if (!pack) throw new Error("The sample photo is invalid");
 
-  composePhoto(pack, todayFor(life), photoCodec);
+  composePhoto(pack, todayFor(life), photoTools);
+}
+
+function deflate(raw: Uint8Array): Uint8Array {
+  return deflateRawSync(raw, { finishFlush: constants.Z_FULL_FLUSH });
 }
 
 function sampleOf(query: string): TDesign {

@@ -1,6 +1,6 @@
 import { composePhoto, readPack } from "@daymark/core";
 
-import { checkSlice, photoCodec } from "./codec";
+import { crc, photoTools } from "./codec";
 import { problem, todayFor, wallpaper } from "./responses";
 
 export interface IBindings {
@@ -31,11 +31,12 @@ export async function savePhoto(request: Request, env: IBindings): Promise<Respo
   if (!length || !/^\d+$/.test(length) || !size) return problem(411, "The upload has no size.");
   if (size > MAX_PACK_BYTES) return problem(413, "This photo is too detailed. Blur it a little.");
 
-  const packed = await readUpload(request, size);
+  // The body never holds more than its length says, because Cloudflare stops reading there.
+  const packed = await request.arrayBuffer();
 
-  if (!packed) return problem(400, "The upload size doesn't match its length.");
+  if (packed.byteLength !== size) return problem(400, "The upload size doesn't match its length.");
 
-  if (!readPack(packed, checkSlice)) return problem(400, "This isn't a Daymark photo wallpaper.");
+  if (!readPack(packed, crc)) return problem(400, "This isn't a Daymark photo wallpaper.");
 
   const id = newId();
 
@@ -45,27 +46,6 @@ export async function savePhoto(request: Request, env: IBindings): Promise<Respo
     { path: `/p/${id}.png` },
     { status: 201, headers: { "cache-control": "no-store" } },
   );
-}
-
-async function readUpload(request: Request, size: number): Promise<ArrayBuffer | undefined> {
-  if (!request.body) return undefined;
-
-  const reader = request.body.getReader();
-  const packed = new Uint8Array(size);
-  let offset = 0;
-
-  while (true) {
-    const { value, done } = await reader.read();
-
-    if (done) return offset === size ? packed.buffer : undefined;
-    if (offset + value.byteLength > size) {
-      await reader.cancel();
-
-      return undefined;
-    }
-    packed.set(value, offset);
-    offset += value.byteLength;
-  }
 }
 
 export async function photoWallpaper(request: Request, env: IBindings): Promise<Response> {
@@ -86,5 +66,5 @@ export async function photoWallpaper(request: Request, env: IBindings): Promise<
 
   if (request.method === "HEAD") return wallpaper(null);
 
-  return wallpaper(composePhoto(pack, todayFor(pack.design, request), photoCodec));
+  return wallpaper(composePhoto(pack, todayFor(pack.design, request), photoTools));
 }

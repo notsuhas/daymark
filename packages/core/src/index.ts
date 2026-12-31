@@ -15,9 +15,9 @@ export {
 export { DEVICES, type IDevice } from "./devices/devices";
 export { lockScreenOf, type IArea, type ILockScreen } from "./devices/lock-screen";
 export { paletteOf, renderFlat } from "./png/flat";
-export { kernelOf, type TDrawFlat } from "./kernel/kernel";
+export { kernelOf, type IKernel } from "./kernel/kernel";
 export { bakePhoto } from "./photo/bake";
-export { composePhoto, readPack } from "./photo/pack";
+export { composePhoto, readPack, type IPhotoTools } from "./photo/pack";
 export { layoutOf } from "./drawing/layout";
 export { LEVELS } from "./drawing/stencils";
 export { activeDesign, progressOf, weekOfLife } from "./calendar/progress";

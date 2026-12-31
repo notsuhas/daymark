@@ -41,7 +41,7 @@ export function segmentsOf(strip: IStrip, progress: IProgress, pitch: number): I
   return segments;
 }
 
-export function stencilFor(state: TMarkState, stencils: IStencils): IStencil {
+function stencilFor(state: TMarkState, stencils: IStencils): IStencil {
   return state === "today" ? stencils.today : stencils.normal;
 }
 

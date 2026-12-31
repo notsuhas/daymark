@@ -1,88 +1,83 @@
-import { parseColor, type IColor } from "../colors/colors";
+import { parseColor } from "../colors/colors";
 import { designToQuery, type TDesign } from "../calendar/design";
 import type { IStrip } from "../drawing/layout";
 import { stencilsFor } from "../drawing/stencils";
+import { sliceOf, type ISlice, type TDeflate } from "../png/assemble";
+import { storedLength, storeRows } from "../png/stored";
+import { filterRows, plainRows } from "../png/sub-filter";
+import { writePack } from "./format";
+import { isFiltered, planOf, type IBand, type ILook } from "./plan";
 import { stampMark, stampText } from "./stamp";
-import { writePack, type TPackBand, type TSliceRef } from "./format";
-import { sliceOf, type TDeflate } from "../png/assemble";
-import { filterRows } from "../png/sub-filter";
-import { needsPlain, photoLayouts } from "./rows";
 
-/** Compresses a cropped photo into the bands the Worker needs. */
+/** Turns a cropped photo into the file that the Worker draws each day's wallpaper from. */
 export function bakePhoto(
   rgba: Uint8ClampedArray,
   design: TDesign,
   deflate: TDeflate,
 ): Uint8Array[] {
-  const body: Uint8Array[] = [];
-  const gaps = new Map<string, TSliceRef>();
-  let size = 0;
+  const { looks, chunks } = planOf(design);
+  const slices: ISlice[] = [];
 
-  const store = (rgb: Uint8Array, height: number, raw = false): TSliceRef => {
-    const slice = raw
-      ? { deflated: rgb, adler: 0, crc: 0 }
-      : sliceOf(filterRows(rgb, design.w, height), { deflate });
-    const ref = { at: size, length: slice.deflated.length, adler: slice.adler, crc: slice.crc };
+  for (const look of looks) {
+    for (const band of look.bands) {
+      // Both looks of a goal share some of the bare photo.
+      if (slices[band.first]) continue;
 
-    body.push(slice.deflated);
-    size += slice.deflated.length;
+      const { height } = band;
+      const { isStored = false } = chunks[band.first] ?? {};
+      const isPlain = isStored || (band.kind === "strip" && !isFiltered(height));
+      const versions = versionsOf(cropRows(rgba, design.w, band.y, height), look, band);
 
-    return ref;
+      for (const [i, rgb] of versions.entries()) {
+        const rows = (isPlain ? plainRows : filterRows)(rgb, design.w, height);
+        const pack = isStored ? (raw: Uint8Array) => storedRows(raw, design.w * 3 + 1) : deflate;
+
+        slices[band.first + i * band.step] = sliceOf(rows, pack);
+      }
+    }
+  }
+
+  return writePack(designToQuery(design).toString(), slices);
+}
+
+/** The pictures to store for a band, in the order that the plan counts them. */
+function versionsOf(bare: Uint8Array, look: ILook, { kind, strip }: IBand): Uint8Array[] {
+  const { design, layout } = look;
+
+  if (kind === "headline" && layout.headline && design.cal === "goal")
+    stampText(bare, design, { line: layout.headline, text: design.title });
+
+  if (!strip) return [bare];
+
+  const { normal } = stencilsFor(design, layout.pitch);
+  const withMarks = ({ runs }: IStrip, livedRuns: number) => {
+    const bytes = bare.slice();
+
+    for (const [i, { x, count }] of runs.entries()) {
+      const color = parseColor(i < livedRuns ? design.lived : design.ahead);
+
+      for (let mark = 0; mark < count; mark++) {
+        const at = (x + mark * layout.pitch) * 3;
+
+        stampMark({ bytes, stride: design.w * 3 }, at, normal, layout.pitch, color);
+      }
+    }
+
+    return bytes;
   };
+  const marked = (strip.isShared ? [strip.leap] : [strip.leap, strip.common]).flatMap((part) =>
+    Array.from({ length: part.runs.length + 1 }, (_, i) => withMarks(part, i)),
+  );
 
-  const bands = photoLayouts(design).flatMap(({ look, layout, bands: rows }) => {
-    const stencils = stencilsFor(look, layout.pitch);
-    const withMarks = (rgb: Uint8Array, strip: IStrip, color: IColor) => {
-      const marked = rgb.slice();
+  return strip.hasBare ? [...marked, bare] : marked;
+}
 
-      for (const { x } of strip.cells) {
-        stampMark(
-          { bytes: marked, stride: design.w * 3 },
-          x * 3,
-          stencils.normal,
-          layout.pitch,
-          color,
-        );
-      }
+function storedRows(raw: Uint8Array, stride: number): Uint8Array {
+  const data = new Uint8Array(storedLength(raw.length, stride));
 
-      return marked;
-    };
+  storeRows(raw, stride, data);
 
-    return rows.map(({ y, height, strip, text }): TPackBand => {
-      const key = `${y}/${height}`;
-      const gap = gaps.get(key);
-
-      if (gap && !strip && !text) return { y, height, plain: gap };
-
-      const rgb = cropRows(rgba, design.w, y, height);
-
-      if (!strip) {
-        if (look.cal === "goal" && layout.headline?.y === y) {
-          stampText(rgb, look, { line: layout.headline, text: look.title });
-
-          return { y, height, plain: store(rgb, height) };
-        }
-
-        const plain = store(rgb, height, text);
-
-        if (!text) gaps.set(key, plain);
-
-        return { y, height, plain };
-      }
-
-      return {
-        y,
-        height,
-        ...(needsPlain(look, strip, height)
-          ? { plain: store(rgb, height, look.now === "filled" && look.today.length === 6) }
-          : {}),
-        lived: store(withMarks(rgb, strip, parseColor(design.lived)), height),
-        ahead: store(withMarks(rgb, strip, parseColor(design.ahead)), height),
-      };
-    });
-  });
-
-  return writePack(designToQuery(design).toString(), bands, body);
+  return data;
 }
 
 function cropRows(rgba: Uint8ClampedArray, width: number, y: number, height: number): Uint8Array {

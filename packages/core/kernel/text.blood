@@ -23,7 +23,7 @@ fn place(outline: [u8], at: u64, origin: Point, size: f64) -> Point {
     }
 }
 
-pub fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Box2) {
+fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Box2) {
     let start = Point { x: 0.0, y: 0.0 }
     let pen = start
     let at: u64 = 0
@@ -112,6 +112,19 @@ fn line(from: Point, to: Point, mut cells: [f32], mut area: Box2) {
             x += 1
         }
     }
+}
+
+/// Adds up the edges of a whole line of text. `scene.ts` writes the line.
+pub fn trace_line(line: [f64], outlines: [u8], mut cells: [f32]) -> Box2 {
+    let height = line[0].to_u64()
+    let left = line[3].to_u64()
+    let area = Box2 { left, width: line[4].to_u64() - left, height, top: height, bottom: 0 }
+    for i: u64 in 0..line[5].to_u64() {
+        let at = 6 + i * 3
+        let outline = outlines[line[at + 1].to_u64()..line[at + 2].to_u64()]
+        glyph(outline, Point { x: line[at], y: line[1] }, line[2], mut cells, mut area)
+    }
+    area
 }
 
 /// Turns one row of edge areas into levels, and clears it for the next line of text.

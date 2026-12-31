@@ -3,5 +3,5 @@ Package {
     name: "daymark.kernel"
     src: "."
     caps: []
-    ffi: Ffi { symbols: ["draw"] }
+    ffi: Ffi { symbols: ["draw", "blend_text", "blend_mark", "copy_columns"] }
 }

@@ -3,7 +3,7 @@ import { composePhoto, designFromQuery, formatDay, parseDay, readPack } from "@d
 import { expect, test } from "bun:test";
 
 import { decodePng } from "../../../../../packages/core/src/testing/support";
-import { photoCodec } from "../../worker/codec";
+import { photoTools } from "../../worker/codec";
 import type { IBakeRequest } from "../bake.worker";
 
 const LINKS = [
@@ -56,7 +56,7 @@ test.each(LINKS)("the Worker draws a photo baked in the browser: %s", async (lin
 
   expect(pack.design).toEqual(design);
 
-  const png = decodePng(composePhoto(pack, today, photoCodec));
+  const png = decodePng(composePhoto(pack, today, photoTools));
 
   expect(png).toMatchObject({ width: design.w, height: design.h });
   expect(png.raw).toHaveLength((design.w * 3 + 1) * design.h);

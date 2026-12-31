@@ -5,8 +5,7 @@ import { renderFlat } from "../flat";
 import { layoutOf } from "../../drawing/layout";
 import { bakePhoto } from "../../photo/bake";
 import { composePhoto, readPack } from "../../photo/pack";
-import { unfilterRows } from "../sub-filter";
-import { codec, day, decodePng, design } from "../../testing/support";
+import { day, decodePng, deflate, design, tools, unfilterRows } from "../../testing/support";
 
 const DESIGNS = [
   "cal=life&born=1996-03-14",
@@ -28,7 +27,7 @@ describe("every design at every size", () => {
       const wanted = design(query, size);
       const layout = layoutOf(wanted, day("2026-12-31"));
       const cells = layout.strips.flatMap((strip) => strip.cells);
-      const png = decodePng(renderFlat(wanted, day("2026-12-31"), codec.deflate));
+      const png = decodePng(renderFlat(wanted, day("2026-12-31"), deflate));
 
       expect(png).toMatchObject({ width: wanted.w, height: wanted.h });
       expect(png.raw.length).toBe((1 + wanted.w) * wanted.h);
@@ -75,7 +74,7 @@ describe("photo wallpapers", () => {
 
   const packFor = (query: string) => {
     const wanted = design(query);
-    const parts = bakePhoto(photoOf(wanted.w, wanted.h), wanted, codec.deflate);
+    const parts = bakePhoto(photoOf(wanted.w, wanted.h), wanted, deflate);
 
     return Buffer.concat(parts);
   };
@@ -89,7 +88,7 @@ describe("photo wallpapers", () => {
 
     if (!pack) throw new Error("The pack should be readable");
 
-    const png = decodePng(composePhoto(pack, day(today), codec));
+    const png = decodePng(composePhoto(pack, day(today), tools));
     const rgb = unfilterRows(png.raw, wanted.w, wanted.h);
     const { strips, pitch } = layoutOf(wanted, day("2028-01-01"));
     const colorAt = (x: number, y: number) => {

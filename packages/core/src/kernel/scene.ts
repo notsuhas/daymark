@@ -7,7 +7,7 @@ import { placeText } from "../text/text";
 
 /** The same numbers as in `kernel/draw.blood`. */
 const BAND = { blank: 0, strip: 1, repeat: 2, text: 3 };
-const MARK = { stroke: 0, square: 1, diamond: 2, dot: 3 };
+export const MARK = { stroke: 0, square: 1, diamond: 2, dot: 3 };
 const STATE = { lived: 0, today: 1, ahead: 2 };
 const encoder = new TextEncoder();
 
@@ -28,13 +28,13 @@ export class SceneWriter {
     const bands = fillGaps([...texts, ...marks], design.h);
     const drawn = new Map<string, number>();
 
-    this.length = 0;
-    this.outlineBytes = 0;
+    this.clear();
     this.put(design.w, design.h, pitch, MARK[design.mark], design.now === "outline" ? 1 : 0);
     this.put(bands.length);
 
     for (const [index, band] of bands.entries()) {
       if ("label" in band) {
+        this.put(BAND.text);
         this.text(band.label, design.w);
       } else if ("segments" in band) {
         const first = drawn.get(band.key);
@@ -47,6 +47,17 @@ export class SceneWriter {
         this.put(BAND.blank, band.height);
       }
     }
+  }
+
+  /** Describes one line of text on its own. */
+  writeText(label: ILabel, width: number) {
+    this.clear();
+    this.text(label, width);
+  }
+
+  private clear() {
+    this.length = 0;
+    this.outlineBytes = 0;
   }
 
   private put(...values: number[]) {
@@ -64,7 +75,7 @@ export class SceneWriter {
   private text({ line, text }: ILabel, width: number) {
     const { glyphs, baseline, size, left, right } = placeText(text, width, line);
 
-    this.put(BAND.text, line.height, baseline, size, left, right, glyphs.length);
+    this.put(line.height, baseline, size, left, right, glyphs.length);
 
     for (const { x, outline } of glyphs) {
       const start = this.outlineBytes;

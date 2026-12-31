@@ -21,7 +21,7 @@ fn flat(value: u64, length: u64) -> Sums {
 }
 
 const NONE: Sums = Sums { length: 0, plain: 0, weighted: 0 }
-const ADLER_BASE: u64 = 65521
+pub const ADLER_BASE: u64 = 65521
 
 const CRC_TABLE: [u32; 256] = crc_table()
 
@@ -63,8 +63,8 @@ fn seal(mut out: [u8], start: u64, end: u64, name: [u8]) -> u64 {
     end + 4
 }
 
-const MAX_PITCH: u64 = 400
-const STENCIL_BYTES: u64 = 80000
+pub const MAX_PITCH: u64 = 400
+pub const STENCIL_BYTES: u64 = 80000
 
 /// Every index below is checked, so a bad description stops the call and never reads past a buffer.
 @export("draw")
@@ -232,12 +232,7 @@ fn mark_row(mut w: Writer, mut out: [u8], row: [u8], offset: u64) -> Sums {
 fn text(mut w: Writer, mut out: [u8], line: [f64], outlines: [u8], width: u64, mut cells: [f32], mut levels: [u8]) -> Sums {
     let height = line[0].to_u64()
     let left = line[3].to_u64()
-    let area = Box2 { left, width: line[4].to_u64() - left, height, top: height, bottom: 0 }
-    for i: u64 in 0..line[5].to_u64() {
-        let at = 6 + i * 3
-        let outline = outlines[line[at + 1].to_u64()..line[at + 2].to_u64()]
-        glyph(outline, Point { x: line[at], y: line[1] }, line[2], mut cells, mut area)
-    }
+    let area = trace_line(line, outlines, mut cells)
     let stride = width + 1
     let sums = NONE
     let blank: u64 = std.num.min(area.top, height) * stride + 1 + left

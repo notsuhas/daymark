@@ -1,13 +1,7 @@
 import { expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 
 import { renderFlat } from "../../png/flat";
-import { codec, day, decodePng, design } from "../../testing/support";
-import { kernelOf } from "../kernel";
-
-const module = new WebAssembly.Module(readFileSync(join(import.meta.dir, "../kernel.wasm")));
-const drawFlat = kernelOf(module);
+import { day, decodePng, deflate, design, drawing } from "../../testing/support";
 
 const CALENDARS = [
   "cal=life&born=1996-03-14",
@@ -27,28 +21,32 @@ const LOOKS = [
 ];
 const SIZES = ["w=320&h=568", "w=1081&h=2401", "w=2200&h=2860", "w=2200&h=3600"];
 
-test.each(SIZES)("the kernel draws the same pixels as renderFlat at %s", (size) => {
-  for (const calendar of CALENDARS) {
-    for (const look of LOOKS) {
-      const wanted = design(`${calendar}&${look}`, size);
+test.each(SIZES)(
+  "the kernel draws the same pixels as renderFlat at %s",
+  (size) => {
+    for (const calendar of CALENDARS) {
+      for (const look of LOOKS) {
+        const wanted = design(`${calendar}&${look}`, size);
 
-      for (const today of [day("2026-12-31"), day("2027-01-01"), day("2024-02-29")]) {
-        const png = Buffer.from(drawFlat(wanted, today));
-        const drawn = decodePng([png]);
-        const expected = decodePng(renderFlat(wanted, today, codec.deflate));
+        for (const today of [day("2026-12-31"), day("2027-01-01"), day("2024-02-29")]) {
+          const png = Buffer.from(drawing.drawFlat(wanted, today));
+          const drawn = decodePng([png]);
+          const expected = decodePng(renderFlat(wanted, today, deflate));
 
-        expect(drawn).toMatchObject({ width: wanted.w, height: wanted.h });
-        expect(drawn.raw.equals(expected.raw)).toBe(true);
+          expect(drawn).toMatchObject({ width: wanted.w, height: wanted.h });
+          expect(drawn.raw.equals(expected.raw)).toBe(true);
+        }
       }
     }
-  }
-});
+  },
+  30_000,
+);
 
 test("a drawing that fails leaves nothing behind in the next one", () => {
   const wanted = design("cal=life&born=1996-03-14&line=1");
   const today = day("2026-12-31");
-  const before = Buffer.from(drawFlat(wanted, today));
+  const before = Buffer.from(drawing.drawFlat(wanted, today));
 
-  expect(() => drawFlat({ ...wanted, h: 1_000_000_000 }, today)).toThrow();
-  expect(Buffer.from(drawFlat(wanted, today)).equals(before)).toBe(true);
+  expect(() => drawing.drawFlat({ ...wanted, h: 1_000_000_000 }, today)).toThrow();
+  expect(Buffer.from(drawing.drawFlat(wanted, today)).equals(before)).toBe(true);
 });

@@ -3,8 +3,6 @@ import type { TDesign } from "../calendar/design";
 import { lockScreenOf } from "../devices/lock-screen";
 import type { ITextLine } from "../text/text";
 
-const LEAP_YEAR = 2024;
-
 interface ICell {
   x: number;
   index: number;
@@ -207,17 +205,8 @@ function placeMarks(grid: IGrid, origin: IOrigin): IStrip[] {
   return strips;
 }
 
-export function countOf(strip: IStrip): number {
-  return strip.runs.reduce((sum, { count }) => sum + count, 0);
-}
-
 function cellsOf(runs: readonly IRun[], pitch: number): ICell[] {
   return runs.flatMap(({ x, index, count }) =>
     Array.from({ length: count }, (_, i) => ({ x: x + i * pitch, index: index + i })),
   );
-}
-
-/** The layout with every mark a leap year can have. Only used to bake photo wallpapers. */
-export function fullestLayout(design: TDesign): ILayout {
-  return layoutOf(design, Date.UTC(LEAP_YEAR, 0, 1) / 86_400_000);
 }

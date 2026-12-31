@@ -1,6 +1,6 @@
 import { designFromQuery } from "@daymark/core";
 
-import { drawFlat } from "./flat";
+import { kernel } from "./codec";
 import { photoWallpaper, savePhoto, type IBindings } from "./photos";
 import { problem, todayFor, wallpaper } from "./responses";
 import { warmUp } from "./warm-up";
@@ -31,7 +31,7 @@ function flatWallpaper(url: URL, request: Request): Response {
 
   if (request.method === "HEAD") return wallpaper(null);
 
-  return wallpaper([drawFlat(parsed.design, todayFor(parsed.design, request))]);
+  return wallpaper([kernel.drawFlat(parsed.design, todayFor(parsed.design, request))]);
 }
 
 export default {

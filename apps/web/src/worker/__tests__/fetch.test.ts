@@ -2,9 +2,9 @@ import "../worker-configuration.d.ts";
 import { bakePhoto } from "@daymark/core";
 import { expect, test } from "bun:test";
 
-import { decodePng, design } from "../../../../../packages/core/src/testing/support";
+import { decodePng, deflate, design } from "../../../../../packages/core/src/testing/support";
 import worker from "../index";
-import { deflate, inflate } from "../codec";
+import { inflate } from "../codec";
 import type { IBindings } from "../photos";
 
 const ORIGIN = "https://daymark.test";
@@ -127,18 +127,25 @@ test("inflation is bounded by the dimensions of the individual band", () => {
   expect(() => inflate(deflate(new Uint8Array(2_000_000)), 10_000)).toThrow();
 });
 
-test("a pack cannot reuse the same compressed bytes for many rows", async () => {
+test("sizes in a pack have to add up, and chunks have to be image data", async () => {
   const { upload, photos } = fixture();
-  const end = 8 + PHOTO.readUInt32BE(4);
-  const json = PHOTO.toString("utf8", 8, end);
-  const aliased = json.replace(/"at":[1-9]\d*/, '"at":0');
-  const prefix = Buffer.from(PHOTO.subarray(0, 8));
+  const table = 12 + PHOTO.readUInt32BE(4);
+  const first = table + 8 * PHOTO.readUInt32BE(8);
+  const changes: [at: number, value: number][] = [
+    [8, 0xffffffff],
+    [table, 0],
+    [table, 0xffffffff],
+    [table, PHOTO.readUInt32BE(table) + 1],
+    [first, 0],
+    [first + 4, 0x74455874],
+  ];
 
-  expect(aliased).not.toBe(json);
-  prefix.writeUInt32BE(Buffer.byteLength(aliased), 4);
+  for (const [at, value] of changes) {
+    const pack = Buffer.from(PHOTO);
 
-  const pack = Buffer.concat([prefix, Buffer.from(aliased), PHOTO.subarray(end)]);
+    pack.writeUInt32BE(value, at);
+    expect((await upload(pack)).status).toBe(400);
+  }
 
-  expect((await upload(pack)).status).toBe(400);
   expect(photos.size).toBe(0);
 });
