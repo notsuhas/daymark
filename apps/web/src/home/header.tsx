@@ -1,4 +1,5 @@
 import { SITE } from "../content/strings";
+import { GitHubIcon } from "../ui/icons";
 
 export function Header() {
   return (
@@ -10,6 +11,10 @@ export function Header() {
           <rect className="wordmark-ahead" x="15" y="4" width="4" height="12" rx="2" />
         </svg>
         {SITE.name}
+      </a>
+      <a className="source-link" href={SITE.repo}>
+        <GitHubIcon />
+        {SITE.code}
       </a>
     </header>
   );

@@ -5,7 +5,9 @@ export type TPlatform = "iphone" | "android";
 
 export const SITE = {
   name: "Daymark",
-  footer: "Free, with no account and no ads.",
+  footer: "Free and open source, with no account and no ads.",
+  code: "Source code",
+  repo: "https://github.com/notsuhas/daymark",
 } as const;
 
 export const HERO = {

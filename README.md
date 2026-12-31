@@ -1,18 +1,40 @@
 # Daymark
 
-Lock screen wallpapers that mark every week of a life, every day of a year or every day until a goal. Your phone downloads the same link each morning and gets that day's picture.
+Lock screen wallpapers that mark every week of a life, every day of a year or every day until a goal. Your phone downloads the same link each day and gets that day's picture.
 
-Live at [daymark.theclau.de](https://daymark.theclau.de).
+Make one at [daymark.theclau.de](https://daymark.theclau.de). It's free, with no account, ads or tracking.
+
+![The Daymark site next to a phone with a year calendar on its lock screen](apps/web/public/og.png)
+
+## How it works
+
+- A design is stored in its link, so there is no database of users. Links hold birth dates, so requests are never logged.
+- A Cloudflare Worker draws the picture for the current day in the link's time zone. It takes a few milliseconds, which fits Cloudflare's free plan.
+- Photo wallpapers are prepared in the browser. Only the finished picture is stored, and its owner can delete it.
+
+## Working on it
+
+You need [Bun](https://bun.sh) 1.4.5 and Node 24 or newer.
 
 ```sh
 bun install
 bun run dev
 ```
 
-| Folder          | What it holds                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------------- |
-| `packages/core` | Dates, layout, drawing and PNG assembly                                                             |
-| `apps/web`      | The site and the Cloudflare Worker                                                                  |
-| `docs`          | [Spec](docs/spec.md) and [quality checks](docs/quality.md) and the [drawing kernel](docs/kernel.md) |
+| Folder          | What it holds                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------ |
+| `packages/core` | Dates, layout, drawing and PNG assembly                                                          |
+| `apps/web`      | The site and the Cloudflare Worker                                                               |
+| `docs`          | The [spec](docs/spec.md), [quality checks](docs/quality.md) and [drawing kernel](docs/kernel.md) |
 
-`bun run check` runs every check. `bun run deploy` builds and deploys to Cloudflare.
+`bun run check` runs every check, and `bun run test:e2e` runs the browser tests with your installed Chrome.
+
+## Hosting your own
+
+Change `name` and `routes` in [`apps/web/wrangler.jsonc`](apps/web/wrangler.jsonc) to your own, then run `bun run deploy`. Cloudflare creates the photo storage on the first deploy. The free plan is enough.
+
+## License
+
+[AGPL-3.0](LICENSE). You can use, change and share Daymark. If you run a changed version for other people, you have to offer them its source code under the same license.
+
+The wallpaper text uses [Overpass](https://github.com/RedHatOfficial/Overpass) and the site uses [Instrument Sans](https://github.com/Instrument/instrument-sans), both under the SIL Open Font License.

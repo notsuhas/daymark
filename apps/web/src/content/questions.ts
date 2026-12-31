@@ -32,6 +32,10 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
     body: "Without a photo, nothing. Your design and your birthday are part of the link itself, so keep that link private.",
   },
   {
+    title: "Can I see the code?",
+    body: "Yes, all of it is on GitHub, and there's a link at the top of this page. Anyone may use and change it under the AGPL license, as long as they share their changes too.",
+  },
+  {
     title: "What happens after the year or my deadline ends?",
     body: "A year calendar starts again on January 1. A goal calendar congratulates you for a day, then turns into a year calendar.",
   },

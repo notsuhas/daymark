@@ -3,6 +3,7 @@
 > Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts.
 
 Site: https://daymark.theclau.de
+Source code (AGPL-3.0): https://github.com/notsuhas/daymark
 
 ## Make a wallpaper link
 

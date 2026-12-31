@@ -32,7 +32,9 @@ export function Home(props: IHome) {
         </section>
       </main>
       <footer className="footer">
-        <p>{SITE.footer}</p>
+        <p>
+          {SITE.footer} <a href={SITE.repo}>{SITE.code}</a>
+        </p>
       </footer>
     </>
   );
