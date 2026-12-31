@@ -16,5 +16,9 @@ for dependency in "$web"/*; do
   [ "$dependency" = "$web/@daymark" ] || ln -s "$PWD/$dependency" "$snapshot/$dependency"
 done
 
+changed=$(git diff --cached --name-only -- packages/core/kernel packages/core/scripts packages/core/src/kernel)
+
 cd "$snapshot"
 bun run static
+# Compiling Blood needs LLVM, so only commits that touch the kernel do it.
+[ -z "$changed" ] || bun run kernel:check

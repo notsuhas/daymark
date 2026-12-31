@@ -1,0 +1,56 @@
+namespace daymark.kernel
+
+test "a chunk ends with the checksum of its name and data" {
+    let out: [u8; 12] = [0u8; 12]
+    let end = seal(mut out[0..12], 0, 8, b"IEND")
+    assert end == 12
+    assert out[0..12] == b"\x00\x00\x00\x00IEND\xae\x42\x60\x82"
+}
+
+test "joined sums match counting every byte" {
+    let sums = join(join(flat(7, 3), flat(0, 5)), flat(140, 2))
+    let bytes: [u8] = [7, 7, 7, 0, 0, 0, 0, 0, 140, 140]
+    let plain: u64 = 0
+    let weighted: u64 = 0
+    for i: u64 in 0..bytes.len() {
+        plain += bytes[i].to_u64()
+        weighted += plain
+    }
+    assert sums.length == bytes.len()
+    assert sums.plain == plain
+    assert sums.weighted == weighted
+}
+
+test "Huffman codes are sent from their highest bit" {
+    assert reversed(1, 3) == 4
+    assert reversed(0xc5, 8) == 0xa3
+}
+
+test "a finished block ends on a whole byte" {
+    let out: [u8; 32] = [0u8; 32]
+    let w = Writer { at: 0, bits: 0, count: 0 }
+    open_block(mut w, mut out[0..32])
+    run(mut w, mut out[0..32], 9, 20)
+    close_block(mut w, mut out[0..32])
+    assert w.count == 0
+    assert out[w.at - 4..w.at] == b"\x00\x00\xff\xff"
+}
+
+test "changing a byte keeps the checksum right" {
+    let bytes: [u8; 4] = [1u8, 2, 3, 4]
+    // The checksum of 1, 2, 3, 4 is a = 11 and b = 24.
+    let check = Check { a: 11, b: 24 }
+    change(mut bytes[0..4], mut check, 1, 3, 200)
+    assert bytes[1] == 200
+    assert check.a % ADLER_BASE == 209
+    assert check.b % ADLER_BASE == 618
+}
+
+test "every row of a photo chunk starts after the block headers before it" {
+    let look: [f64] = [1000.0, 60.0, 1.0]
+    let rows = rows_of(look)
+    assert rows.per_block == 21
+    assert place_of(rows, 0) == 13
+    assert place_of(rows, 20) == 13 + 20 * 3001
+    assert place_of(rows, 21) == 18 + 21 * 3001
+}

@@ -4,36 +4,39 @@ namespace daymark.kernel
 
 /// Where the rows are in a chunk. Every block holds as many whole rows as fit.
 @derive(Copy)
-struct Rows { stride: u64, per_block: u64, length: u64 }
+priv struct Rows { stride: u64, per_block: u64, length: u64 }
 
-const CHUNK_HEADER: u64 = 8
-const BLOCK_HEADER: u64 = 5
-const MAX_BLOCK: u64 = 65535
+priv const CHUNK_HEADER: u64 = 8
+priv const BLOCK_HEADER: u64 = 5
+priv const MAX_BLOCK: u64 = 65535
 
 /// `look` starts with the width, the number of rows and the Adler-32 checksum of the rows.
-fn rows_of(look: [f64]) -> Rows {
+priv fn rows_of(look: [f64]) -> Rows {
     let stride = look[0].to_u64() * 3 + 1
     Rows { stride, per_block: MAX_BLOCK / stride, length: look[1].to_u64() * stride }
 }
 
 @inline
-fn place_of(rows: Rows, y: u64) -> u64 {
+priv fn place_of(rows: Rows, y: u64) -> u64 {
     CHUNK_HEADER + (y / rows.per_block + 1) * BLOCK_HEADER + y * rows.stride
 }
 
 /// The two halves of a checksum. Changing a byte adjusts them, so the rest is never read again.
-struct Check { a: u64, b: u64 }
+@derive(Copy)
+priv struct Check { a: u64, b: u64 }
 
-fn check_of(look: [f64]) -> Check {
+priv fn check_of(look: [f64]) -> Check {
     let adler = look[2].to_u64()
     Check { a: adler & 65535, b: adler >> 16 }
 }
 
-fn adler_of(check: Check) -> u32 { (((check.b % ADLER_BASE) << 16) | (check.a % ADLER_BASE)).to_u32() }
+priv fn adler_of(check: Check) -> u32 {
+    (((check.b % ADLER_BASE) << 16) | (check.a % ADLER_BASE)).to_u32()
+}
 
 /// `weight` is how many bytes of the rows are left, counting this one.
 @inline
-fn change(mut chunk: [u8], mut check: Check, at: u64, weight: u64, value: u8) {
+priv fn change(mut chunk: [u8], mut check: Check, at: u64, weight: u64, value: u8) {
     let step = value.to_u64() + ADLER_BASE - chunk[at].to_u64()
     check.a += step
     check.b += step * (weight % ADLER_BASE)
@@ -42,7 +45,7 @@ fn change(mut chunk: [u8], mut check: Check, at: u64, weight: u64, value: u8) {
 
 /// The part of a color that covers a pixel, with its level from a mark or a letter.
 @inline
-fn mixed(from: u64, to: f64, level: u8, alpha: f64) -> u8 {
+priv fn mixed(from: u64, to: f64, level: u8, alpha: f64) -> u8 {
     let value = from.to_f64()
     (value + (to - value) * (level.to_f64() / 12.0 * alpha) + 0.5).to_u8()
 }
@@ -50,7 +53,14 @@ fn mixed(from: u64, to: f64, level: u8, alpha: f64) -> u8 {
 /// Draws one line of text on rows without a filter. After the checksum, `look` holds red, green,
 /// blue and alpha. Returns the new checksum.
 @export("blend_text")
-pub fn blend_text(look: [f64], line: [f64], outlines: [u8], mut cells: [f32], mut levels: [u8], mut chunk: [u8]) -> u32 {
+pub fn blend_text(
+    look: [f64],
+    line: [f64],
+    outlines: [u8],
+    mut cells: [f32],
+    mut levels: [u8],
+    mut chunk: [u8],
+) -> u32 {
     let rows = rows_of(look)
     let check = check_of(look)
     let area = trace_line(line, outlines, mut cells)
@@ -62,8 +72,19 @@ pub fn blend_text(look: [f64], line: [f64], outlines: [u8], mut cells: [f32], mu
             if levels[x] > 0 {
                 for i: u64 in 0..3 {
                     let column = 1 + (area.left + x) * 3 + i
-                    let value = mixed(chunk[start + column].to_u64(), look[3 + i], levels[x], look[6])
-                    change(mut chunk, mut check, start + column, rows.length - y * rows.stride - column, value)
+                    let value = mixed(
+                        chunk[start + column].to_u64(),
+                        look[3 + i],
+                        levels[x],
+                        look[6],
+                    )
+                    change(
+                        mut chunk,
+                        mut check,
+                        start + column,
+                        rows.length - y * rows.stride - column,
+                        value,
+                    )
                 }
             }
         }
@@ -89,9 +110,9 @@ pub fn copy_columns(look: [f64], other: [u8], left: u32, right: u32, mut chunk: 
     adler_of(check)
 }
 
-/// Draws today's mark. After the color, `look` holds the mark, whether it is an outline and its left
-/// edge. Rows with the Sub filter store the step from the pixel before, so the pixel after the mark
-/// changes too.
+/// Draws today's mark. After the color, `look` holds the mark, whether it is an outline and its
+/// left edge. Rows with the Sub filter store the step from the pixel before, so the pixel after the
+/// mark changes too.
 @export("blend_mark")
 pub fn blend_mark(look: [f64], mut edges: [u32], mut levels: [u8], mut chunk: [u8]) -> u32 {
     let rows = rows_of(look)
@@ -108,16 +129,29 @@ pub fn blend_mark(look: [f64], mut edges: [u32], mut levels: [u8], mut chunk: [u
         let is_filtered = chunk[start] == 1
         for i: u64 in 0..3 {
             let before: u64 = 0
-            if is_filtered { for p: u64 in 0..x { before += chunk[start + 1 + p * 3 + i].to_u64() } }
+            if is_filtered {
+                for p: u64 in 0..x { before += chunk[start + 1 + p * 3 + i].to_u64() }
+            }
             let drawn = before
             for p: u64 in x..end {
                 let column = 1 + p * 3 + i
                 let value = chunk[start + column].to_u64()
                 if is_filtered { value = (before + value) & 255 }
                 let level = if p < x + pitch { levels[shape + p - x] } else { 0u8 }
-                let next = if level > 0 { mixed(value, look[3 + i], level, look[6]).to_u64() } else { value }
+                let next = if level > 0 { mixed(
+                    value,
+                    look[3 + i],
+                    level,
+                    look[6],
+                ).to_u64() } else { value }
                 let stored = if is_filtered { (next + 256 - (drawn & 255)) & 255 } else { next }
-                change(mut chunk, mut check, start + column, rows.length - y * rows.stride - column, stored.to_u8())
+                change(
+                    mut chunk,
+                    mut check,
+                    start + column,
+                    rows.length - y * rows.stride - column,
+                    stored.to_u8(),
+                )
                 before = value
                 drawn = next
             }

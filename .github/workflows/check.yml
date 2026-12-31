@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   check:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -21,7 +21,17 @@ jobs:
           node-version: 24
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.4.5
+          bun-version-file: package.json
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/daymark
+          key: blood-${{ runner.os }}-${{ hashFiles('packages/core/scripts/blood.json') }}
+      # The kernel check compiles Blood, which needs LLVM 22.
+      - run: |
+          sudo curl -fsSL https://apt.llvm.org/llvm-snapshot.gpg.key -o /etc/apt/trusted.gpg.d/llvm.asc
+          echo "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-22 main" | sudo tee /etc/apt/sources.list.d/llvm.list
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-22 lld-22
       - run: bun install --frozen-lockfile
       - run: bun run check
       - run: bun run build

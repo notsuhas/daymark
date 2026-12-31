@@ -1,71 +1,6 @@
 /// Draws a described wallpaper as a PNG. `scene.ts` writes the description.
 namespace daymark.kernel
 
-/// The two totals behind an Adler-32 checksum, before its start value and modulus. They let a run
-/// or a repeat count at once.
-@derive(Copy)
-struct Sums { length: u64, plain: u64, weighted: u64 }
-
-@inline
-fn join(a: Sums, b: Sums) -> Sums {
-    Sums {
-        length: a.length + b.length
-        plain: a.plain + b.plain
-        weighted: a.weighted + a.plain * b.length + b.weighted
-    }
-}
-
-@inline
-fn flat(value: u64, length: u64) -> Sums {
-    Sums { length, plain: value * length, weighted: value * (length * (length + 1) / 2) }
-}
-
-const NONE: Sums = Sums { length: 0, plain: 0, weighted: 0 }
-pub const ADLER_BASE: u64 = 65521
-
-const CRC_TABLE: [u32; 256] = crc_table()
-
-fn crc_table() -> [u32; 256] {
-    let table: [u32; 256] = [0u32; 256]
-    for n: u64 in 0..256 {
-        let c = n.to_u32()
-        for _bit: u64 in 0..8 { c = if (c & 1) == 1 { 0xedb88320u32 ^ (c >> 1) } else { c >> 1 } }
-        table[n] = c
-    }
-    table
-}
-
-fn crc32(bytes: [u8]) -> u64 {
-    let crc: u32 = 0xffffffff
-    for i: u64 in 0..bytes.len() {
-        crc = CRC_TABLE[((crc ^ bytes[i].to_u32()) & 255).to_u64()] ^ (crc >> 8)
-    }
-    (crc ^ 0xffffffff).to_u64()
-}
-
-fn put_u32(mut out: [u8], at: u64, value: u64) {
-    out[at] = ((value >> 24) & 255).to_u8()
-    out[at + 1] = ((value >> 16) & 255).to_u8()
-    out[at + 2] = ((value >> 8) & 255).to_u8()
-    out[at + 3] = (value & 255).to_u8()
-}
-
-fn put_all(mut out: [u8], at: u64, bytes: [u8]) {
-    for i: u64 in 0..bytes.len() { out[at + i] = bytes[i] }
-}
-
-/// Fills in the length, name and checksum around data that starts 8 bytes after `start`.
-fn seal(mut out: [u8], start: u64, end: u64, name: [u8]) -> u64 {
-    put_u32(mut out, start, end - start - 8)
-    put_all(mut out, start + 4, name)
-    let crc = crc32(out[start + 4..end])
-    put_u32(mut out, end, crc)
-    end + 4
-}
-
-pub const MAX_PITCH: u64 = 400
-pub const STENCIL_BYTES: u64 = 80000
-
 /// Every index below is checked, so a bad description stops the call and never reads past a buffer.
 @export("draw")
 pub fn draw(
@@ -87,8 +22,8 @@ pub fn draw(
     stencil(mark, true, is_outline, pitch, mut edges, mut levels[STENCIL_BYTES..STENCIL_BYTES * 2])
 
     put_all(mut out, 0, b"\x89PNG\r\n\x1a\n")
-    put_u32(mut out, 16, width)
-    put_u32(mut out, 20, scene[1].to_u64())
+    put_u32_be(mut out, 16, width)
+    put_u32_be(mut out, 20, scene[1].to_u64())
     put_all(mut out, 24, b"\x08\x03\x00\x00\x00")
     let at = seal(mut out, 8, 29, b"IHDR")
     put_all(mut out, at + 8, palette)
@@ -110,7 +45,11 @@ pub fn draw(
             let size = bands[from + 1]
             for i: u64 in 0..size { out[at + i] = out[first + i] }
             at += size
-            sums = Sums { length: bands[from + 2], plain: bands[from + 3], weighted: bands[from + 4] }
+            sums = Sums {
+                length: bands[from + 2]
+                plain: bands[from + 3]
+                weighted: bands[from + 4]
+            }
             next += 2
         } else {
             let w = Writer { at: at + 8, bits: 0, count: 0 }
@@ -122,12 +61,27 @@ pub fn draw(
                 open_block(mut w, mut out)
                 if kind == 1 {
                     let count = scene[next + 1].to_u64()
-                    sums = strip(mut w, mut out, scene[next + 2..next + 2 + count * 3], levels, width, pitch)
+                    sums = strip(
+                        mut w,
+                        mut out,
+                        scene[next + 2..next + 2 + count * 3],
+                        levels,
+                        width,
+                        pitch,
+                    )
                     next += 2 + count * 3
                 } else {
                     let count = scene[next + 6].to_u64()
                     let end = next + 7 + count * 3
-                    sums = text(mut w, mut out, scene[next + 1..end], outlines, width, mut cells, mut levels[STENCIL_BYTES * 2..])
+                    sums = text(
+                        mut w,
+                        mut out,
+                        scene[next + 1..end],
+                        outlines,
+                        width,
+                        mut cells,
+                        mut levels[STENCIL_BYTES * 2..],
+                    )
                     next = end
                 }
                 close_block(mut w, mut out)
@@ -145,91 +99,20 @@ pub fn draw(
     }
 
     put_all(mut out, at + 8, b"\x03\x00")
-    put_u32(mut out, at + 10, (b << 16) | a)
+    put_u32_be(mut out, at + 10, (b << 16) | a)
     at = seal(mut out, at, at + 14, b"IDAT")
     seal(mut out, at, at + 8, b"IEND").to_u32()
 }
 
-/// Whether one row of the marks looks the same as the row above it.
-fn repeats(levels: [u8], pitch: u64, y: u64) -> bool {
-    let row = std.num.min(y, pitch - 1 - y) * pitch
-    let above = std.num.min(y - 1, pitch - y) * pitch
-    if row == above { return true }
-    for x: u64 in 0..(pitch + 1) / 2 { if levels[row + x] != levels[above + x] { return false } }
-    true
-}
-
-/// Compresses a strip straight from its marks. Nearly every pixel of it repeats another one.
-fn strip(mut w: Writer, mut out: [u8], segments: [f64], levels: [u8], width: u64, pitch: u64) -> Sums {
-    let stride = width + 1
-    let normal = levels[0..STENCIL_BYTES]
-    let today = levels[STENCIL_BYTES..STENCIL_BYTES * 2]
-    let has_today = false
-    for i: u64 in 0..segments.len() / 3 { if segments[i * 3 + 2] == 1.0 { has_today = true } }
-    let sums = NONE
-    let row = NONE
-    let same: u64 = 0
-    for y: u64 in 0..pitch {
-        if y > 0 && repeats(normal, pitch, y) && (!has_today || repeats(today, pitch, y)) {
-            same += 1
-        } else {
-            copy(mut w, mut out, stride, same * stride)
-            same = 0
-            row = strip_row(mut w, mut out, segments, normal, today, width, pitch, y)
-        }
-        sums = join(sums, row)
-    }
-    copy(mut w, mut out, stride, same * stride)
-    sums
-}
-
-fn strip_row(mut w: Writer, mut out: [u8], segments: [f64], normal: [u8], today: [u8], width: u64, pitch: u64, y: u64) -> Sums {
-    let sums = NONE
-    // The filter byte that starts the row is a zero, just like the ground.
-    let blank: u64 = 1
-    let at: u64 = 0
-    let from = std.num.min(y, pitch - 1 - y) * pitch
-    for i: u64 in 0..segments.len() / 3 {
-        let x = segments[i * 3].to_u64()
-        let count = segments[i * 3 + 1].to_u64()
-        let state = segments[i * 3 + 2].to_u64()
-        blank += x - at
-        run(mut w, mut out, 0, blank)
-        sums = join(sums, flat(0, blank))
-        blank = 0
-        let shape = if state == 1 { today } else { normal }
-        let mark = mark_row(mut w, mut out, shape[from..from + pitch], state * LEVELS)
-        let rest = (count - 1) * pitch
-        // Marks 2 pixels wide can leave a rest that is too short to copy.
-        if rest == 0 || rest >= MIN_MATCH {
-            copy(mut w, mut out, pitch, rest)
-        } else {
-            mark_row(mut w, mut out, shape[from..from + pitch], state * LEVELS)
-        }
-        for _i: u64 in 0..count { sums = join(sums, mark) }
-        at = x + count * pitch
-    }
-    blank += width - at
-    run(mut w, mut out, 0, blank)
-    join(sums, flat(0, blank))
-}
-
-fn mark_row(mut w: Writer, mut out: [u8], row: [u8], offset: u64) -> Sums {
-    let sums = NONE
-    let from: u64 = 0
-    while from < row.len() {
-        let to = from + 1
-        while to < row.len() && row[to] == row[from] { to += 1 }
-        let level = row[from].to_u64()
-        let value = if level > 0 { level + offset } else { 0 }
-        run(mut w, mut out, value, to - from)
-        sums = join(sums, flat(value, to - from))
-        from = to
-    }
-    sums
-}
-
-fn text(mut w: Writer, mut out: [u8], line: [f64], outlines: [u8], width: u64, mut cells: [f32], mut levels: [u8]) -> Sums {
+priv fn text(
+    mut w: Writer,
+    mut out: [u8],
+    line: [f64],
+    outlines: [u8],
+    width: u64,
+    mut cells: [f32],
+    mut levels: [u8],
+) -> Sums {
     let height = line[0].to_u64()
     let left = line[3].to_u64()
     let area = trace_line(line, outlines, mut cells)
@@ -238,7 +121,10 @@ fn text(mut w: Writer, mut out: [u8], line: [f64], outlines: [u8], width: u64, m
     let blank: u64 = std.num.min(area.top, height) * stride + 1 + left
     let row = area.width + 2
     for y: u64 in area.top..area.bottom {
-        settle(mut cells[y * row..(y + 1) * row], mut levels[(y % 2) * area.width..(y % 2 + 1) * area.width])
+        settle(
+            mut cells[y * row..(y + 1) * row],
+            mut levels[(y % 2) * area.width..(y % 2 + 1) * area.width],
+        )
         run(mut w, mut out, 0, blank)
         sums = join(sums, flat(0, blank))
         sums = join(sums, text_row(mut w, mut out, levels, area.width, y, y > area.top, stride))
@@ -249,7 +135,15 @@ fn text(mut w: Writer, mut out: [u8], line: [f64], outlines: [u8], width: u64, m
     join(sums, flat(0, height * stride - done))
 }
 
-fn text_row(mut w: Writer, mut out: [u8], levels: [u8], width: u64, y: u64, has_above: bool, stride: u64) -> Sums {
+priv fn text_row(
+    mut w: Writer,
+    mut out: [u8],
+    levels: [u8],
+    width: u64,
+    y: u64,
+    has_above: bool,
+    stride: u64,
+) -> Sums {
     let row = levels[(y % 2) * width..(y % 2 + 1) * width]
     let above = levels[((y + 1) % 2) * width..((y + 1) % 2 + 1) * width]
     let plain: u64 = 0

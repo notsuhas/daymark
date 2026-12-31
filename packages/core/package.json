@@ -9,7 +9,7 @@
   },
   "scripts": {
     "glyphs": "bun scripts/build-glyphs.ts",
-    "kernel": "bun scripts/build-kernel.ts"
+    "kernel": "bun scripts/kernel.ts"
   },
   "dependencies": {
     "zod": "^4.6.7"

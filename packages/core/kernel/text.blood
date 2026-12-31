@@ -1,29 +1,30 @@
 /// Exact-coverage text, the same way `text.ts` draws it for the browser.
 namespace daymark.kernel
 
-const CURVE_STEPS: u64 = 6
+priv const CURVE_STEPS: u64 = 6
 
 /// The box of pixels a line of text may touch, and the rows it really did.
-pub struct Box2 { left: u64, width: u64, height: u64, top: u64, bottom: u64 }
+@derive(Copy)
+priv struct Box2 { left: u64, width: u64, height: u64, top: u64, bottom: u64 }
 
 @derive(Copy)
-pub struct Point { x: f64, y: f64 }
+priv struct Point { x: f64, y: f64 }
 
 /// Two printable characters hold one coordinate. See `outline.ts`.
 @inline
-fn unit(outline: [u8], at: u64) -> f64 {
+priv fn unit(outline: [u8], at: u64) -> f64 {
     ((outline[at].to_u64() - 35) * 64 + outline[at + 1].to_u64() - 35).to_f64() - 1200.0
 }
 
 @inline
-fn place(outline: [u8], at: u64, origin: Point, size: f64) -> Point {
+priv fn place(outline: [u8], at: u64, origin: Point, size: f64) -> Point {
     Point {
         x: origin.x + unit(outline, at) / 1000.0 * size
         y: origin.y + unit(outline, at + 2) / 1000.0 * size
     }
 }
 
-fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Box2) {
+priv fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Box2) {
     let start = Point { x: 0.0, y: 0.0 }
     let pen = start
     let at: u64 = 0
@@ -49,9 +50,9 @@ fn glyph(outline: [u8], origin: Point, size: f64, mut cells: [f32], mut area: Bo
 }
 
 @inline
-fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
+priv fn mix(a: f64, b: f64, t: f64) -> f64 { a + (b - a) * t }
 
-fn curve(a: Point, b: Point, c: Point, mut cells: [f32], mut area: Box2) {
+priv fn curve(a: Point, b: Point, c: Point, mut cells: [f32], mut area: Box2) {
     let from = a
     for step: u64 in 1..=CURVE_STEPS {
         let t = step.to_f64() / 6.0
@@ -65,19 +66,19 @@ fn curve(a: Point, b: Point, c: Point, mut cells: [f32], mut area: Box2) {
 }
 
 @inline
-fn ceiling(value: f64) -> u64 {
+priv fn ceiling(value: f64) -> u64 {
     let whole = value.to_u64()
     if whole.to_f64() < value { whole + 1 } else { whole }
 }
 
 @inline
-fn smaller(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
+priv fn smaller(a: f64, b: f64) -> f64 { if a < b { a } else { b } }
 
 @inline
-fn larger(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
+priv fn larger(a: f64, b: f64) -> f64 { if a > b { a } else { b } }
 
 /// Adds the signed area to the right of an edge to every row it crosses.
-fn line(from: Point, to: Point, mut cells: [f32], mut area: Box2) {
+priv fn line(from: Point, to: Point, mut cells: [f32], mut area: Box2) {
     if from.y == to.y { return }
     let is_down = from.y < to.y
     let upper = if is_down { from } else { to }
@@ -115,7 +116,7 @@ fn line(from: Point, to: Point, mut cells: [f32], mut area: Box2) {
 }
 
 /// Adds up the edges of a whole line of text. `scene.ts` writes the line.
-pub fn trace_line(line: [f64], outlines: [u8], mut cells: [f32]) -> Box2 {
+priv fn trace_line(line: [f64], outlines: [u8], mut cells: [f32]) -> Box2 {
     let height = line[0].to_u64()
     let left = line[3].to_u64()
     let area = Box2 { left, width: line[4].to_u64() - left, height, top: height, bottom: 0 }
@@ -128,7 +129,7 @@ pub fn trace_line(line: [f64], outlines: [u8], mut cells: [f32]) -> Box2 {
 }
 
 /// Turns one row of edge areas into levels, and clears it for the next line of text.
-pub fn settle(mut cells: [f32], mut levels: [u8]) {
+priv fn settle(mut cells: [f32], mut levels: [u8]) {
     let sum = 0.0
     for x: u64 in 0..levels.len() {
         sum += cells[x].to_f64()
