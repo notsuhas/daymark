@@ -235,3 +235,23 @@
 .calendars .button {
   margin-top: 0.75rem;
 }
+
+/* On a phone, the three calendars are a row to swipe through instead of a long stack. */
+@media (max-width: 47.99rem) {
+  .calendars ul {
+    display: flex;
+    gap: 1.5rem;
+    margin-inline: calc(var(--page) * -1);
+    padding: 0 var(--page) 1.5rem;
+    overflow-x: auto;
+    scroll-padding-inline: var(--page);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .calendars li {
+    flex: 0 0 min(72%, 16rem);
+    align-content: start;
+    scroll-snap-align: start;
+  }
+}

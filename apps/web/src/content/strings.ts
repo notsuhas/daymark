@@ -76,7 +76,7 @@ export const ZONE = {
 export const LOOK = {
   title: "Colors and style",
   theme: "Colors",
-  own: "Your own",
+  own: "Custom colors",
   fromPhoto: "From photo",
   mark: "Mark",
   marks: { stroke: "Stroke", square: "Square", diamond: "Diamond", dot: "Dot" },
