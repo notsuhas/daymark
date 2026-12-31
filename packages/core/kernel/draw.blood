@@ -71,8 +71,8 @@ pub fn draw(
                     )
                     next += 2 + count * 3
                 } else {
-                    let count = scene[next + 6].to_u64()
-                    let end = next + 7 + count * 3
+                    let count = scene[next + 7].to_u64()
+                    let end = next + 8 + count * 3
                     sums = text(
                         mut w,
                         mut out,
@@ -127,7 +127,16 @@ priv fn text(
         )
         run(mut w, mut out, 0, blank)
         sums = join(sums, flat(0, blank))
-        sums = join(sums, text_row(mut w, mut out, levels, area.width, y, y > area.top, stride))
+        sums = join(sums, text_row(
+            mut w,
+            mut out,
+            levels,
+            area.width,
+            y,
+            y > area.top,
+            stride,
+            line[5].to_u64(),
+        ))
         blank = stride - area.width
     }
     let done = sums.length
@@ -143,6 +152,7 @@ priv fn text_row(
     y: u64,
     has_above: bool,
     stride: u64,
+    color: u64,
 ) -> Sums {
     let row = levels[(y % 2) * width..(y % 2 + 1) * width]
     let above = levels[((y + 1) % 2) * width..((y + 1) % 2 + 1) * width]
@@ -160,10 +170,10 @@ priv fn text_row(
             copy(mut w, mut out, stride, like - x)
             end = like
         } else {
-            run(mut w, mut out, if level > 0 { level + 36 } else { 0 }, same - x)
+            run(mut w, mut out, if level > 0 { level + color } else { 0 }, same - x)
         }
         for i: u64 in x..end {
-            if row[i] > 0 { plain += row[i].to_u64() + 36 }
+            if row[i] > 0 { plain += row[i].to_u64() + color }
             weighted += plain
         }
         x = end

@@ -1,8 +1,9 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { fillGaps, sceneOf } from "../drawing/bands";
-import type { ILabel } from "../drawing/labels";
-import type { ISegment } from "../drawing/marks";
+import { colorOf, type ILabel } from "../drawing/labels";
+import { PALETTE_OFFSET, type ISegment } from "../drawing/marks";
+import type { IQuote } from "../text/quotes";
 import { placeText } from "../text/text";
 
 /** The same numbers as in `kernel/draw.blood`. */
@@ -21,8 +22,8 @@ export class SceneWriter {
     private readonly outlines: Uint8Array<ArrayBuffer>,
   ) {}
 
-  write(design: TDesign, today: TDay) {
-    const { labels, strips, pitch } = sceneOf(design, today);
+  write(design: TDesign, today: TDay, quote: IQuote | undefined) {
+    const { labels, strips, pitch } = sceneOf(design, today, quote);
     const texts = labels.map((label) => ({ y: label.line.y, height: label.line.height, label }));
     const marks = strips.map((strip) => ({ ...strip, height: pitch }));
     const bands = fillGaps([...texts, ...marks], design.h);
@@ -75,7 +76,8 @@ export class SceneWriter {
   private text({ line, text }: ILabel, width: number) {
     const { glyphs, baseline, size, left, right } = placeText(text, width, line);
 
-    this.put(line.height, baseline, size, left, right, glyphs.length);
+    this.put(line.height, baseline, size, left, right, PALETTE_OFFSET[colorOf(line)]);
+    this.put(glyphs.length);
 
     for (const { x, outline } of glyphs) {
       const start = this.outlineBytes;

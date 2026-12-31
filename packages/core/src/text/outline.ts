@@ -1,3 +1,8 @@
+/** Letters are drawn on a square this many units wide and tall. */
+export const UNITS = 1000;
+/** How far each letter moves the next one along, and its outline. */
+export type TGlyphs = Readonly<Record<string, readonly [advance: number, outline: string]>>;
+
 /** Outline coordinates are two printable characters each, which are far cheaper to read than text. */
 const FIRST_CHAR = 35;
 const BASE = 64;

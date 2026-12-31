@@ -2,6 +2,7 @@ import { daysInMonth, parseDay, yearOf, type TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { lockScreenOf } from "../devices/lock-screen";
 import type { ITextLine } from "../text/text";
+import { QUOTE } from "../text/quotes";
 
 interface ICell {
   x: number;
@@ -28,7 +29,8 @@ export interface ILayout {
   strips: IStrip[];
   headline: ITextLine | undefined;
   caption: ITextLine | undefined;
-  note: ITextLine | undefined;
+  /** A row for each line of a quote and one for its author. Short quotes leave some empty. */
+  quote: ITextLine[];
 }
 
 /** Equal blocks of marks. Every block reserves the same rows, so leap years never move the grid. */
@@ -43,6 +45,8 @@ interface IGrid {
 const MARGIN = 0.1;
 /** With less height than this, a life may put two years in a row. */
 const ROOMY = 0.5;
+/** The least height for the marks and a quote together, as a share of the width. */
+const QUOTE_ROOM = 0.6;
 
 export function layoutOf(design: TDesign, today: TDay): ILayout {
   const margin = Math.round(design.w * MARGIN);
@@ -75,19 +79,32 @@ export function layoutOf(design: TDesign, today: TDay): ILayout {
   const captionTop = gridTop + gridHeight;
 
   const line = (at: number, { size, height }: ITextSize): ITextLine | undefined =>
-    height ? { x, y: at, size, height, left: edge, right: design.w - edge } : undefined;
+    height
+      ? { face: "plain", x, y: at, size, height, left: edge, right: design.w - edge }
+      : undefined;
+  const { quote, quoteGap } = sizes;
+  const quoteTop = captionTop + sizes.caption.height + quoteGap;
 
   return {
     pitch,
     strips: placeMarks(grid, { x, y: gridTop, pitch, blockRows }),
     headline: line(y, sizes.headline),
     caption: line(captionTop, sizes.caption),
-    note: line(captionTop + sizes.caption.height, sizes.note),
+    quote: Array.from({ length: QUOTE.lines + 1 }, (_, row) =>
+      line(quoteTop + row * quote.height, quote),
+    ).flatMap((row) => (row ? [{ ...row, face: "quote" }] : [])),
   };
 }
 
 function clamp(value: number, max: number): number {
   return Math.round(Math.min(Math.max(value, 0), max));
+}
+
+/** A tall clock with widgets can leave so little space that a quote would crush the marks. */
+export function hasRoomForQuote(design: TDesign): boolean {
+  const { free } = lockScreenOf(design);
+
+  return (free.bottom - free.top) * design.h >= design.w * QUOTE_ROOM;
 }
 
 interface ITextSize {
@@ -104,9 +121,11 @@ function textSizes(design: TDesign) {
   const hasLabel = design.label === "1";
   const headline = measure(0.058, 1.8, hasLabel && design.cal === "goal");
   const caption = measure(0.036, 2.2, hasLabel);
-  const note = measure(0.032, 1.8, design.line === "1");
+  const quote = measure(QUOTE.size, 1.4, design.quote === "1" && hasRoomForQuote(design));
+  const quoteGap = Math.round(quote.height / 2);
+  const total = headline.height + caption.height + quoteGap + quote.height * (QUOTE.lines + 1);
 
-  return { headline, caption, note, total: headline.height + caption.height + note.height };
+  return { headline, caption, quote, quoteGap, total };
 }
 
 /** A year in each row, or two when the space is so wide that this makes the marks larger. */

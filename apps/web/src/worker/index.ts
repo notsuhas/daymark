@@ -2,6 +2,7 @@ import { designFromQuery } from "@daymark/core";
 
 import { kernel } from "./codec";
 import { photoWallpaper, savePhoto, type IBindings } from "./photos";
+import { dailyQuote, quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
 import { warmUp } from "./warm-up";
 
@@ -13,7 +14,8 @@ function route(request: Request, env: IBindings): Response | Promise<Response> {
   const url = new URL(request.url);
   const isRead = READS.includes(request.method);
 
-  if (url.pathname === "/wallpaper.png" && isRead) return flatWallpaper(url, request);
+  if (url.pathname === "/wallpaper.png" && isRead) return flatWallpaper(url, request, env);
+  if (url.pathname === "/api/quote" && isRead) return dailyQuote(url, env.QUOTES);
   if (url.pathname === "/api/photos" && request.method === "POST") return savePhoto(request, env);
   if (url.pathname.startsWith("/p/") && (isRead || request.method === "DELETE")) {
     return photoWallpaper(request, env);
@@ -22,7 +24,7 @@ function route(request: Request, env: IBindings): Response | Promise<Response> {
   return problem(404, "Nothing lives at this address.");
 }
 
-function flatWallpaper(url: URL, request: Request): Response {
+async function flatWallpaper(url: URL, request: Request, env: IBindings): Promise<Response> {
   if (url.search.length > 2048) return problem(414, "This link is too long.");
 
   const parsed = designFromQuery(url.searchParams);
@@ -31,7 +33,11 @@ function flatWallpaper(url: URL, request: Request): Response {
 
   if (request.method === "HEAD") return wallpaper(null);
 
-  return wallpaper([kernel.drawFlat(parsed.design, todayFor(parsed.design, request))]);
+  const today = todayFor(parsed.design, request);
+
+  return wallpaper([
+    kernel.drawFlat(parsed.design, today, await quoteFor(parsed.design, today, env.QUOTES)),
+  ]);
 }
 
 export default {

@@ -1,9 +1,12 @@
 import { composePhoto, readPack } from "@daymark/core";
 
 import { crc, photoTools } from "./codec";
+import { quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
 
 export interface IBindings {
+  /** The address of the list of quotes. */
+  QUOTES: string;
   PHOTOS: {
     get(id: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
     put(id: string, packed: ArrayBuffer): Promise<unknown>;
@@ -66,5 +69,8 @@ export async function photoWallpaper(request: Request, env: IBindings): Promise<
 
   if (request.method === "HEAD") return wallpaper(null);
 
-  return wallpaper(composePhoto(pack, todayFor(pack.design, request), photoTools));
+  const today = todayFor(pack.design, request);
+  const quote = await quoteFor(pack.design, today, env.QUOTES);
+
+  return wallpaper(composePhoto(pack, today, photoTools, quote));
 }

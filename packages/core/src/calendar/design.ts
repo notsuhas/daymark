@@ -52,7 +52,7 @@ const look = {
   ahead: color.default(DEFAULT.ahead),
   ink: color.optional(),
   label: z.enum(["0", "1"]).default("1"),
-  line: z.enum(["0", "1"]).default("0"),
+  quote: z.enum(["0", "1"]).default("0"),
   /** Moves the grid by a percentage of the screen, and scales it. */
   dx: z.coerce.number().min(-60).max(60).default(0),
   dy: z.coerce.number().min(-60).max(60).default(0),

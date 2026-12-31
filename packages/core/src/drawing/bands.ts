@@ -1,8 +1,9 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { activeDesign, progressOf } from "../calendar/progress";
+import type { IQuote } from "../text/quotes";
 import { paintText } from "../text/text";
-import { labelsOf, type ILabel } from "./labels";
+import { colorOf, labelsOf, type ILabel } from "./labels";
 import { layoutOf } from "./layout";
 import { paintStrip, PALETTE_OFFSET, segmentsOf, type ISegment } from "./marks";
 import { stencilsFor } from "./stencils";
@@ -23,14 +24,14 @@ interface IScene {
   pitch: number;
 }
 
-export function sceneOf(original: TDesign, today: TDay): IScene {
+export function sceneOf(original: TDesign, today: TDay, quote: IQuote | undefined): IScene {
   const design = activeDesign(original, today);
   const layout = layoutOf(design, today);
   const progress = progressOf(design, today);
   const { pitch } = layout;
 
   return {
-    labels: labelsOf(design, today, layout),
+    labels: labelsOf(design, today, layout, quote),
     strips: layout.strips.map((strip) => {
       const segments = segmentsOf(strip, progress, pitch);
       const key = segments.map(({ x, count, state }) => `${x}${state}${count}`).join();
@@ -41,8 +42,8 @@ export function sceneOf(original: TDesign, today: TDay): IScene {
   };
 }
 
-export function drawBands(design: TDesign, today: TDay): IBand[] {
-  const { labels, strips, pitch } = sceneOf(design, today);
+export function drawBands(design: TDesign, today: TDay, quote?: IQuote): IBand[] {
+  const { labels, strips, pitch } = sceneOf(design, today, quote);
   const stencils = stencilsFor(design, pitch);
   const painted = new Map<string, Uint8Array>();
   const marks = strips.map(({ y, key, segments }): IBand => {
@@ -64,6 +65,7 @@ export function drawBands(design: TDesign, today: TDay): IBand[] {
 function textPixels({ line, text }: ILabel, width: number): Uint8Array {
   const pixels = new Uint8Array(width * line.height);
   const ink = paintText(text, width, line);
+  const offset = PALETTE_OFFSET[colorOf(line)];
 
   for (let i = 0; i < ink.levels.length; i++) {
     const level = ink.levels[i] ?? 0;
@@ -72,7 +74,7 @@ function textPixels({ line, text }: ILabel, width: number): Uint8Array {
 
     const row = ink.top + Math.floor(i / ink.width);
 
-    pixels[row * width + ink.left + (i % ink.width)] = PALETTE_OFFSET.ink + level;
+    pixels[row * width + ink.left + (i % ink.width)] = offset + level;
   }
 
   return pixels;

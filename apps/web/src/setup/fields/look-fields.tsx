@@ -14,11 +14,13 @@ import { ColorFields } from "./color-fields";
 interface ILookFields {
   draft: IDraft;
   photo: IPhoto | undefined;
+  /** The lock screen can leave too little room for a quote. */
+  isQuoteShown: boolean;
   onChange: TChange;
 }
 
 export function LookFields(props: ILookFields) {
-  const { draft, photo, onChange } = props;
+  const { draft, photo, isQuoteShown, onChange } = props;
   const theme = themeOf(draft);
   const [isEditing, setIsEditing] = useState(!theme);
 
@@ -84,10 +86,10 @@ export function LookFields(props: ILookFields) {
           onChange={(isOn) => onChange({ label: isOn ? "1" : "0" })}
         />
         <Toggle
-          label={LOOK.line}
-          hint={LOOK.lineHint}
-          isOn={draft.line === "1"}
-          onChange={(isOn) => onChange({ line: isOn ? "1" : "0" })}
+          label={LOOK.quote}
+          hint={isQuoteShown ? LOOK.quoteHint : LOOK.quoteHidden}
+          isOn={draft.quote === "1"}
+          onChange={(isOn) => onChange({ quote: isOn ? "1" : "0" })}
         />
       </div>
     </>

@@ -12,8 +12,8 @@ const DESIGNS = [
   "cal=year&group=months&mark=square",
   "cal=year&group=quarters&mark=diamond",
   "cal=goal&title=Lisbon half marathon&from=2026-11-01&to=2027-03-14",
-  "cal=life&born=1996-03-14&line=1&dx=-60&dy=60&size=140",
-  "cal=year&group=months&line=1&dx=40&dy=-50&size=40&now=outline&ahead=ffffff40",
+  "cal=life&born=1996-03-14&quote=1&dx=-60&dy=60&size=140",
+  "cal=year&group=months&quote=1&dx=40&dy=-50&size=40&now=outline&ahead=ffffff40",
   "cal=goal&title=Tomorrow&from=2026-12-31&to=2027-01-01&label=0",
   "cal=goal&title=WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW&from=2023-01-01&to=2027-01-01",
 ];

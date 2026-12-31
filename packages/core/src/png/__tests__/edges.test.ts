@@ -19,11 +19,11 @@ test("at movement and scale limits, every row fits and labels stay clear of mark
         "dx=-60&dy=-60&size=140",
         "dx=60&dy=-60&size=40",
       ]) {
-        const wanted = design(cal + "&line=1&" + position, size);
-        const { pitch, strips, headline, caption, note } = layoutOf(wanted, today);
+        const wanted = design(cal + "&quote=1&" + position, size);
+        const { pitch, strips, headline, caption, quote } = layoutOf(wanted, today);
         let bottom = 0;
 
-        for (const row of [headline, ...strips, caption, note]) {
+        for (const row of [headline, ...strips, caption, ...quote]) {
           if (!row) continue;
           const height = "height" in row ? row.height : pitch;
 

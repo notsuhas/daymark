@@ -1,6 +1,6 @@
 {
   "entry": ["apps/web/cloudflare.config.ts"],
   "supportEntry": ["tools/lint.config.ts"],
-  "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**"],
-  "ignoreDependencies": ["@fontsource/overpass"]
+  "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**", "apps/android"],
+  "ignoreDependencies": ["@fontsource/overpass", "@fontsource/noto-serif"]
 }

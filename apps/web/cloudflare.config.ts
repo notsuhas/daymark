@@ -17,6 +17,7 @@ export default defineConfig({
       runWorkerFirst: ["/api/*", "/wallpaper.png", "/p/*"],
     },
     env: {
+      QUOTES: bindings.text(DEPLOYMENT.quotes),
       PHOTOS: bindings.r2({ name: DEPLOYMENT.photos }),
       UPLOADS: bindings.rateLimit({ namespace: "4101", simple: { limit: 5, period: 60 } }),
     },

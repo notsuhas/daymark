@@ -1,8 +1,9 @@
 import type { Page } from "@playwright/test";
 
 import { THEMES } from "../../../../packages/core/src/colors/themes";
-import { COLOR, LOOK } from "../../src/content";
+import { COLOR, LOCK, LOOK } from "../../src/content";
 import { expect, test } from "../support/journey";
+import { pixelsUnlikePicture } from "../support/marks";
 import { Setup } from "../support/setup";
 
 function themeAt(index: number) {
@@ -40,7 +41,7 @@ test("marks, outline, count and daily line change the link", async ({ page }) =>
   const setup = new Setup(page);
 
   await setup.open("/year");
-  await setup.expectLink({ mark: "dot", now: "filled", label: "1", line: "0" });
+  await setup.expectLink({ mark: "dot", now: "filled", label: "1", quote: "0" });
 
   for (const mark of ["square", "stroke", "diamond"] as const) {
     await setup.choose(LOOK.mark, LOOK.marks[mark]);
@@ -49,9 +50,27 @@ test("marks, outline, count and daily line change the link", async ({ page }) =>
 
   await setup.choose(LOOK.now, LOOK.nows.outline);
   await page.getByRole("switch", { name: LOOK.label }).click();
-  await page.getByRole("switch", { name: LOOK.line }).click();
-  await setup.expectLink({ mark: "diamond", now: "outline", label: "0", line: "1" });
+  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.expectLink({ mark: "diamond", now: "outline", label: "0", quote: "1" });
   await setup.expectPng(1206, 2622);
+});
+
+test("a daily quote shows in the preview and on the wallpaper, unless there is no room", async ({
+  page,
+}) => {
+  const setup = new Setup(page);
+
+  await setup.open("/year");
+
+  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.expectLink({ quote: "1" });
+  await expect.poll(() => pixelsUnlikePicture(setup)).toBe(0);
+
+  await setup.choose(LOCK.clock, LOCK.clocks.tall);
+  await page.getByRole("slider", { name: LOCK.stretch }).press("End");
+  await setup.choose(LOCK.widgets, LOCK.places.bottom);
+  await expect(setup.panel.getByText(LOOK.quoteHidden)).toBeVisible();
+  await expect.poll(() => pixelsUnlikePicture(setup)).toBe(0);
 });
 
 test("a hex code changes one color and keeps its opacity", async ({ page }) => {

@@ -1,4 +1,4 @@
-import type { TDay } from "@daymark/core";
+import { hasRoomForQuote, type TDay } from "@daymark/core";
 import { useDeferredValue, useMemo } from "react";
 
 import { PANEL } from "../content";
@@ -34,7 +34,12 @@ export function DesignStep(props: IDesignStep) {
       <div className="part-body fields">
         <CalendarFields draft={draft} result={result} onChange={onChange} />
         <PhotoFields photo={photo} onChange={onPhotoChange} />
-        <LookFields draft={draft} photo={photo} onChange={onChange} />
+        <LookFields
+          draft={draft}
+          photo={photo}
+          isQuoteShown={!shown.ok || hasRoomForQuote(shown.design)}
+          onChange={onChange}
+        />
         <LockFields draft={draft} onChange={onChange} />
       </div>
       {preview.ok && (

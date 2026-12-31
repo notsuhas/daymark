@@ -26,6 +26,7 @@
         "pako": "^3.0.3",
         "react": "^19.3.1",
         "react-dom": "^19.3.1",
+        "stoic-quotes": "github:storopoli/stoic-quotes",
       },
       "devDependencies": {
         "@cloudflare/vite-plugin": "^2.2.3",
@@ -44,6 +45,7 @@
         "zod": "^4.6.7",
       },
       "devDependencies": {
+        "@fontsource/noto-serif": "^6.0.2",
         "wawoff2": "^2.0.1",
       },
     },
@@ -111,6 +113,8 @@
     "@fallow-cli/win32-x64-msvc": ["@fallow-cli/win32-x64-msvc@4.2.0", "", { "os": "win32", "cpu": "x64" }, "sha512-Fvvc/r6l6bMGHs+7kdi2lQ0/oOBsmY6Ge7goP3hMZeOUypca8dz0B/iu01sTIKqOefRa4mjt2c4dnz6AjUipQA=="],
 
     "@fontsource-variable/instrument-sans": ["@fontsource-variable/instrument-sans@6.0.1", "", {}, "sha512-ocgEPLQhB7DOhRef2dcpiYK53HbBRkQHb7FAEpQFsJYyzqiFUzeKQoynfO0wMUUlgY9iRV3blS8AzhKXQWXacA=="],
+
+    "@fontsource/noto-serif": ["@fontsource/noto-serif@6.0.2", "", {}, "sha512-SQWKbS+H5V9LiK9vYaNwnngUJZ+pO/uzWzy3S74yk38BVEARGtj7zQ0wX9mdYAySoY+TsvH0H55MJjQG7DIeBg=="],
 
     "@fontsource/overpass": ["@fontsource/overpass@6.0.2", "", {}, "sha512-xQRGsmhWp/UKIfeuXtHVkffMVc/56hiW5odkMnlmqYtzYAQof2csMvW8UyWtuWJEfgy4ue84vUVJnQoSRpYrZQ=="],
 
@@ -533,6 +537,8 @@
     "source-map-js": ["source-map-js@1.3.0", "", {}, "sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q=="],
 
     "std-env": ["std-env@4.3.0", "", {}, "sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag=="],
+
+    "stoic-quotes": ["stoic-quotes@github:storopoli/stoic-quotes#8e2d797", {}, "storopoli-stoic-quotes-8e2d797", "sha512-Ig01XC/7Pm7OrLysXlboMoy7GyPhlZko6hN/qdeYNIYobK0YBNt6JeS1TLmvrKAtG02T/wtK308zT+GshdRaHA=="],
 
     "supports-color": ["supports-color@10.2.2", "", {}, "sha512-SS+jx45GF1QjgEXQx4NJZV9ImqmO2NPz5FNsIHrsDjh2YsHnawpan7SNQ1o8NuhrbHZy9AZhIoCUiCeaW/C80g=="],
 

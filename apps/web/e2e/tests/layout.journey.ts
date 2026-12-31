@@ -41,7 +41,7 @@ const JOURNEYS: Record<string, [string, TShow][]> = {
   year: [
     [
       "the year design",
-      (_, setup) => setup.open("/year?line=1&dx=5&clock=tall&widgets=bottom&ahead=ff0000"),
+      (_, setup) => setup.open("/year?quote=1&dx=5&clock=tall&widgets=bottom&ahead=ff0000"),
     ],
     [
       "the color picker",

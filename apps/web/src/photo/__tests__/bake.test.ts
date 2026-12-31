@@ -9,7 +9,7 @@ import type { IBakeRequest } from "../bake.worker";
 const LINKS = [
   "cal=life&born=1996-03-14&w=750&h=1334",
   "cal=year&group=months&now=outline&ahead=ffffff40&w=400&h=868",
-  "cal=goal&title=Ship&from=2026-11-01&to=2027-03-14&line=1&w=400&h=868",
+  "cal=goal&title=Ship&from=2026-11-01&to=2027-03-14&quote=1&w=400&h=868",
 ];
 
 /** Smooth areas compress into long runs and noise doesn't, so both paths of the packer are used. */

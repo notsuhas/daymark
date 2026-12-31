@@ -14,7 +14,6 @@ describe.each(LANGUAGES)("the words in %s", (language) => {
     const text = [
       words.goalToday,
       words.goalReached,
-      ...words.lines,
       ...counts.flatMap((count) => [
         words.weeks(count),
         words.weekOf(count, 4680),

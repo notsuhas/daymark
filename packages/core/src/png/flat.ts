@@ -2,6 +2,7 @@ import { drawBands } from "../drawing/bands";
 import { parseColor } from "../colors/colors";
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
+import type { IQuote } from "../text/quotes";
 import { LEVELS } from "../drawing/stencils";
 import { assemblePng, sliceOf, type ISlice, type TDeflate } from "./assemble";
 
@@ -34,7 +35,12 @@ function toRows(pixels: Uint8Array, width: number, height: number): Uint8Array {
 }
 
 /** Draws a wallpaper anywhere. The Worker uses the faster kernel, which draws the same picture. */
-export function renderFlat(design: TDesign, today: TDay, deflate: TDeflate): Uint8Array[] {
+export function renderFlat(
+  design: TDesign,
+  today: TDay,
+  deflate: TDeflate,
+  quote?: IQuote,
+): Uint8Array[] {
   const rowBytes = design.w + 1;
   const drawn = new Map<Uint8Array, ISlice>();
   const blanks = new Map<number, ISlice>();
@@ -48,7 +54,7 @@ export function renderFlat(design: TDesign, today: TDay, deflate: TDeflate): Uin
     return slice;
   };
 
-  for (const { pixels, height } of drawBands(design, today)) {
+  for (const { pixels, height } of drawBands(design, today, quote)) {
     if (pixels) {
       const slice = drawn.get(pixels) ?? sliceOf(toRows(pixels, design.w, height), deflate);
 

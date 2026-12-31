@@ -1,6 +1,6 @@
 import "../worker-configuration.d.ts";
 import { bakePhoto } from "@daymark/core";
-import { expect, test } from "bun:test";
+import { afterEach, expect, spyOn, test } from "bun:test";
 
 import { decodePng, deflate, design } from "../../../../../packages/core/src/testing/support";
 import worker from "../index";
@@ -16,6 +16,7 @@ const PHOTO = Buffer.concat(
 function fixture(allowed = true) {
   const photos = new Map<string, ArrayBuffer>();
   const env: IBindings = {
+    QUOTES: "https://quotes.test/list.json",
     PHOTOS: {
       async get(id) {
         const packed = photos.get(id);
@@ -179,4 +180,56 @@ test("sizes in a pack have to add up, and chunks have to be image data", async (
   }
 
   expect(photos.size).toBe(0);
+});
+
+const source = spyOn(globalThis, "fetch");
+const answerWith = (reply: () => Promise<Response>) =>
+  source.mockImplementation(Object.assign(reply, { preconnect() {} }));
+const listOf = (text: string) => Response.json([{ text, author: "Seneca" }]);
+
+afterEach(() => source.mockReset());
+
+test("the quote comes from its source, and the wallpaper draws the same one", async () => {
+  const { fetch } = fixture();
+  const drawn = async () =>
+    Buffer.from(await (await fetch(`${LINK}&quote=1`)).arrayBuffer()).toString("base64");
+
+  answerWith(async () => listOf("A new one."));
+
+  const quote = await fetch("/api/quote?day=2026-12-31");
+  const first = await drawn();
+
+  expect(source).toHaveBeenCalledWith("https://quotes.test/list.json", expect.anything());
+
+  expect(await quote.json()).toMatchObject({ lines: ["A new one."], author: "SENECA" });
+  expect(quote.headers.get("cache-control")).toBe("public, max-age=3600");
+
+  answerWith(async () => listOf("Another one."));
+  expect(await drawn()).not.toBe(first);
+});
+
+test("the built-in quotes take over when the source is down or broken", async () => {
+  const { fetch } = fixture();
+  const answers = [
+    async () => Promise.reject(new Error("Offline")),
+    async () => new Response("Not found", { status: 404 }),
+    async () => new Response("<html>"),
+    async () => Response.json([]),
+  ];
+
+  for (const answer of answers) {
+    answerWith(answer);
+
+    const quote = await fetch("/api/quote?day=2026-12-31");
+
+    expect(quote.status).toBe(200);
+    expect(await quote.json()).toMatchObject({ author: expect.stringMatching(/^[A-Z ]+$/) });
+    await expectPng(await fetch(`${LINK}&quote=1`), 1);
+  }
+});
+
+test("wallpapers without a quote never ask for one", async () => {
+  await expectPng(await fixture().fetch(LINK), 1);
+  expect(source).not.toHaveBeenCalled();
+  expect((await fixture().fetch("/api/quote?day=tomorrow")).status).toBe(400);
 });

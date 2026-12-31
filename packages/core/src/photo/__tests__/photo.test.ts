@@ -2,7 +2,15 @@ import { expect, test } from "bun:test";
 
 import type { TDesign } from "../../calendar/design";
 import { paletteOf, renderFlat } from "../../png/flat";
-import { day, decodePng, deflate, design, tools, unfilterRows } from "../../testing/support";
+import {
+  day,
+  decodePng,
+  deflate,
+  design,
+  LONG_QUOTE,
+  tools,
+  unfilterRows,
+} from "../../testing/support";
 import { bakePhoto } from "../bake";
 import { composePhoto, readPack } from "../pack";
 
@@ -17,8 +25,8 @@ function packOf(wanted: TDesign) {
 
 /** The largest color difference to the flat wallpaper, for a photo as black as the ground. */
 function differenceTo(wanted: TDesign, pack: ReturnType<typeof packOf>, date: string): number {
-  const flat = decodePng(renderFlat(wanted, day(date), deflate));
-  const photo = decodePng(composePhoto(pack, day(date), tools));
+  const flat = decodePng(renderFlat(wanted, day(date), deflate, LONG_QUOTE));
+  const photo = decodePng(composePhoto(pack, day(date), tools, LONG_QUOTE));
   const rgb = unfilterRows(photo.raw, wanted.w, wanted.h);
   const palette = paletteOf(wanted);
   let most = 0;
@@ -64,15 +72,15 @@ const GOAL_DATES = [
 ];
 
 test.each([
-  ["cal=year&line=1", YEAR_DATES],
+  ["cal=year&quote=1", YEAR_DATES],
   ["cal=year&group=months&mark=dot&now=outline", YEAR_DATES],
-  ["cal=year&group=months&mark=diamond&line=1", YEAR_DATES],
+  ["cal=year&group=months&mark=diamond&quote=1", YEAR_DATES],
   ["cal=year&group=quarters&mark=square&today=ffc53d80", YEAR_DATES],
   ["cal=year&group=quarters&size=40&ahead=ffffff40", YEAR_DATES],
-  ["cal=life&born=2000-02-29&line=1&ink=ff000080", LIFE_DATES],
+  ["cal=life&born=2000-02-29&quote=1&ink=ff000080", LIFE_DATES],
   ["cal=life&born=2000-02-29&size=140&now=outline", LIFE_DATES],
   [
-    "cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&line=1&now=outline&size=140&dx=60",
+    "cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&quote=1&now=outline&size=140&dx=60",
     GOAL_DATES,
   ],
   ["cal=goal&title=Trip&from=2027-12-01&to=2027-12-30&mark=dot&label=0", GOAL_DATES],

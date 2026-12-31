@@ -1,6 +1,6 @@
 import type { TDesign } from "../calendar/design";
 import { parseColor, type IColor } from "../colors/colors";
-import type { ILabel } from "../drawing/labels";
+import { colorOf, type ILabel } from "../drawing/labels";
 import { LEVELS, type IStencil } from "../drawing/stencils";
 import { paintText } from "../text/text";
 
@@ -47,12 +47,9 @@ export function stampMark(
   }
 }
 
-export function stampText(
-  rgb: Uint8Array,
-  { w: width, ink, lived }: TDesign,
-  { line, text }: ILabel,
-) {
-  const color = parseColor(ink ?? lived);
+export function stampText(rgb: Uint8Array, design: TDesign, { line, text }: ILabel) {
+  const { w: width } = design;
+  const color = parseColor(design[colorOf(line)] ?? design.lived);
   const drawn = paintText(text, width, line);
   const { levels } = drawn;
 

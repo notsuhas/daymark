@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 
 import { renderFlat } from "../../png/flat";
-import { day, decodePng, deflate, design, drawing } from "../../testing/support";
+import { day, decodePng, deflate, design, drawing, LONG_QUOTE } from "../../testing/support";
 
 const CALENDARS = [
   "cal=life&born=1996-03-14",
@@ -14,8 +14,8 @@ const CALENDARS = [
   "cal=goal&title=Tomorrow&from=2026-12-31&to=2027-01-01&label=0",
 ];
 const LOOKS = [
-  "line=1",
-  "mark=dot&now=outline&size=140&dx=60&dy=60&line=1&ink=ff000080",
+  "quote=1",
+  "mark=dot&now=outline&size=140&dx=60&dy=60&quote=1&ink=ff000080",
   "mark=square&now=outline&size=61&dx=-60&dy=-60",
   "mark=diamond&size=40",
 ];
@@ -29,9 +29,9 @@ test.each(SIZES)(
         const wanted = design(`${calendar}&${look}`, size);
 
         for (const today of [day("2026-12-31"), day("2027-01-01"), day("2024-02-29")]) {
-          const png = Buffer.from(drawing.drawFlat(wanted, today));
+          const png = Buffer.from(drawing.drawFlat(wanted, today, LONG_QUOTE));
           const drawn = decodePng([png]);
-          const expected = decodePng(renderFlat(wanted, today, deflate));
+          const expected = decodePng(renderFlat(wanted, today, deflate, LONG_QUOTE));
 
           expect(drawn).toMatchObject({ width: wanted.w, height: wanted.h });
           expect(drawn.raw.equals(expected.raw)).toBe(true);
@@ -43,10 +43,10 @@ test.each(SIZES)(
 );
 
 test("a drawing that fails leaves nothing behind in the next one", () => {
-  const wanted = design("cal=life&born=1996-03-14&line=1");
+  const wanted = design("cal=life&born=1996-03-14&quote=1");
   const today = day("2026-12-31");
-  const before = Buffer.from(drawing.drawFlat(wanted, today));
+  const before = Buffer.from(drawing.drawFlat(wanted, today, LONG_QUOTE));
 
   expect(() => drawing.drawFlat({ ...wanted, h: 1_000_000_000 }, today)).toThrow();
-  expect(Buffer.from(drawing.drawFlat(wanted, today)).equals(before)).toBe(true);
+  expect(Buffer.from(drawing.drawFlat(wanted, today, LONG_QUOTE)).equals(before)).toBe(true);
 });

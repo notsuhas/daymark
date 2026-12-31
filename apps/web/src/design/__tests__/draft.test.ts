@@ -34,7 +34,7 @@ describe("the address", () => {
 
   test.each([
     ["/nowhere", blank],
-    ["/life?group=decades&mark=star&now=glowing&label=2&line=yes&clock=huge&widgets=left", blank],
+    ["/life?group=decades&mark=star&now=glowing&label=2&quote=yes&clock=huge&widgets=left", blank],
     ["/life?tz=Mars/Olympus", blank],
     ["/life?constructor=1&__proto__=2&unknown=3", blank],
   ])("%s falls back to the defaults", (address, expected) => {
@@ -66,7 +66,7 @@ describe("the address", () => {
       ahead: "ffffff40",
       ink: "0a0b0c",
       label: "0",
-      line: "1",
+      quote: "1",
       clock: "tall",
       stretch: "40",
       widgets: "bottom",

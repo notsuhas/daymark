@@ -116,8 +116,9 @@ export const LOOK = {
   colors: { ground: "Background", lived: "Past", today: "Today", ahead: "Ahead", ink: "Text" },
   label: "Progress text",
   labelHint: "A small count under the marks.",
-  line: "Daily line",
-  lineHint: "One short sentence, different every day.",
+  quote: "Daily quote",
+  quoteHint: "A short quote under the marks, different every day.",
+  quoteHidden: "There's no room for it with this clock and these widgets.",
 } as const;
 
 export const LOCK = {

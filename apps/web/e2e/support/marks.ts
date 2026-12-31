@@ -55,3 +55,25 @@ export async function expectSameMarks(setup: Setup): Promise<IArea> {
 
   return picture;
 }
+
+/** How many pixels of the preview differ from the picture a phone would get. */
+export async function pixelsUnlikePicture(setup: Setup): Promise<number> {
+  const link = await setup.link.inputValue();
+
+  return setup.screen.evaluate(async (preview: HTMLCanvasElement, address) => {
+    const image = await createImageBitmap(await (await fetch(address)).blob());
+    const picture = new OffscreenCanvas(image.width, image.height).getContext("2d");
+    const shown = preview.getContext("2d");
+
+    if (!picture || !shown || preview.width !== image.width) return Number.POSITIVE_INFINITY;
+
+    picture.drawImage(image, 0, 0);
+
+    const [a, b] = [picture, shown].map(
+      (context) => context.getImageData(0, 0, image.width, image.height).data,
+    );
+
+    // Blending in the browser rounds a little differently.
+    return a?.filter((value, i) => Math.abs(value - (b?.[i] ?? 0)) > 3).length ?? 0;
+  }, link);
+}

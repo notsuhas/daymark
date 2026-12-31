@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PREVIEW } from "../content";
 import type { TChange } from "../design/use-draft";
+import { useQuote } from "../design/use-quote";
 import { movePhoto, renderPhoto, type IPhoto } from "../photo/photo";
 import { PhoneFrame } from "../phone/phone-frame";
 import { Button } from "../ui/button";
@@ -27,11 +28,12 @@ export function PhonePreview(props: IPhonePreview) {
   const { w, h } = design;
   const isMovingPhoto = photo !== undefined && target === "photo";
   const isMoved = design.dx !== 0 || design.dy !== 0 || design.size !== 100;
+  const quote = useQuote(today, design.quote === "1");
   const background = useMemo(() => photo && renderPhoto(photo, w, h), [photo, w, h]);
 
   useEffect(() => {
-    if (canvas.current) paintWallpaper(canvas.current, design, today, background);
-  }, [design, today, background]);
+    if (canvas.current) paintWallpaper(canvas.current, design, today, background, quote);
+  }, [design, today, background, quote]);
 
   return (
     <div className="preview" data-no-drag>

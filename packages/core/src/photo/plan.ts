@@ -6,7 +6,7 @@ import type { ITextLine } from "../text/text";
 
 /** Below this, marks can touch the edge of their cell, so filtered cells can't be moved around. */
 const FILTERED_PITCH = 12;
-/** How tall captions and notes really are, for their size. The rest of their line stays photo. */
+/** How tall captions and quotes really are, for their size. The rest of their line stays photo. */
 const INK_HEIGHT = 1.2;
 const LEAP_DAY = parseDay("2024-02-29") ?? 0;
 const COMMON_DAY = parseDay("2023-01-01") ?? 0;
@@ -129,7 +129,7 @@ function versionsOf(row: TRow | undefined): number {
 }
 
 function drawnRows(design: TDesign, layout: ILayout): TRow[] {
-  const { headline, caption, note, pitch } = layout;
+  const { headline, caption, quote, pitch } = layout;
   const rows: TRow[] = [];
 
   if (headline) rows.push({ y: headline.y, height: headline.height, kind: "headline" });
@@ -144,7 +144,7 @@ function drawnRows(design: TDesign, layout: ILayout): TRow[] {
     rows.push({ y: leap.y, height: pitch, kind: "strip", strip });
   }
 
-  for (const line of [caption, note]) {
+  for (const line of [caption, ...quote]) {
     if (line) rows.push({ y: inkOf(line).y, height: inkOf(line).height, kind: "text" });
   }
 

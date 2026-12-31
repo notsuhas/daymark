@@ -3,6 +3,7 @@ import { activeDesign, progressOf, type IProgress } from "../calendar/progress";
 import { labelsOf } from "../drawing/labels";
 import type { IKernel, IStripRows } from "../kernel/kernel";
 import { assemblePng, CHUNK, type ISlice } from "../png/assemble";
+import type { IQuote } from "../text/quotes";
 import type { IPack } from "./format";
 import { inkOf, type IBand, type ILook, type IStripPlan } from "./plan";
 
@@ -16,7 +17,12 @@ export interface IPhotoTools {
   inflate: (deflated: Uint8Array, length: number) => Uint8Array;
 }
 
-export function composePhoto(pack: IPack, today: TDay, tools: IPhotoTools): Uint8Array[] {
+export function composePhoto(
+  pack: IPack,
+  today: TDay,
+  tools: IPhotoTools,
+  quote?: IQuote,
+): Uint8Array[] {
   const design = activeDesign(pack.design, today);
   const look = pack.plan.looks[design === pack.design ? 0 : 1];
 
@@ -24,7 +30,7 @@ export function composePhoto(pack: IPack, today: TDay, tools: IPhotoTools): Uint
 
   const isCommon = daysInMonth(yearOf(today), FEBRUARY) === 28;
   const progress = progressOf(design, today);
-  const labels = labelsOf(design, today, look.layout).map(({ line, text }) => ({
+  const labels = labelsOf(design, today, look.layout, quote).map(({ line, text }) => ({
     line: inkOf(line),
     text,
   }));

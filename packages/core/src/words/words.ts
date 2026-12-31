@@ -10,8 +10,6 @@ export interface IWords {
   daysToGo: (days: number) => string;
   goalToday: string;
   goalReached: string;
-  /** A different one appears each day, in the same order for everyone. */
-  lines: readonly [string, ...string[]];
   problems: {
     link: string;
     color: string;

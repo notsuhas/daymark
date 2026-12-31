@@ -1,11 +1,28 @@
 import { LEVELS } from "../drawing/stencils";
 import { GLYPHS } from "./glyphs.gen";
-import { decodeUnit } from "./outline";
+import { decodeUnit, UNITS, type TGlyphs } from "./outline";
+import { SERIF } from "./serif.gen";
 
-const UNITS = 1000;
 const CURVE_STEPS = 6;
 
+type TFace = "plain" | "quote" | "author";
+
+interface IFace {
+  glyphs: TGlyphs;
+  /** Extra space after each letter, in units. */
+  tracking: number;
+  /** The size of the letters, as a share of the size of their line. */
+  scale: number;
+}
+
+const FACES: Record<TFace, IFace> = {
+  plain: { glyphs: GLYPHS, tracking: 0, scale: 1 },
+  quote: { glyphs: SERIF, tracking: 0, scale: 1 },
+  author: { glyphs: GLYPHS, tracking: 90, scale: 0.6 },
+};
+
 export interface ITextLine {
+  face: TFace;
   x: number;
   y: number;
   size: number;
@@ -34,19 +51,21 @@ interface IPlacedText {
 }
 
 export function placeText(text: string, width: number, line: ITextLine): IPlacedText {
-  const letters = Array.from(text, (char) => GLYPHS[char]).filter((glyph) => glyph !== undefined);
-  const units = letters.reduce((sum, [advance]) => sum + advance, 0);
-  const natural = (units / UNITS) * line.size;
+  const { glyphs: table, tracking, scale } = FACES[line.face];
+  const letters = Array.from(text, (char) => table[char]).filter((glyph) => glyph !== undefined);
+  const units = letters.reduce((sum, [advance]) => sum + advance + tracking, 0);
+  const full = line.size * scale;
+  const natural = (units / UNITS) * full;
   const available = line.right - line.left;
-  const size = natural > available ? line.size * (available / natural) : line.size;
+  const size = natural > available ? full * (available / natural) : full;
   const start = Math.max(line.left, Math.min(line.x, line.right - natural));
-  // No Overpass glyph reaches further than this past its own advance.
+  // No letter reaches further than this past its own advance.
   const reach = Math.ceil(size / 4) + 1;
   let x = start;
   const glyphs = letters.map(([advance, outline]) => {
     const glyph = { x, outline };
 
-    x += (advance / UNITS) * size;
+    x += ((advance + tracking) / UNITS) * size;
 
     return glyph;
   });

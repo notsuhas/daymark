@@ -32,7 +32,7 @@ export interface IDraft {
   ahead: string;
   ink: string;
   label: "0" | "1";
-  line: "0" | "1";
+  quote: "0" | "1";
   clock: "small" | "regular" | "tall";
   stretch: string;
   widgets: "none" | "top" | "bottom";
@@ -106,7 +106,7 @@ function defaults(): IDraft {
     ahead: theme.ahead,
     ink: theme.lived,
     label: "1",
-    line: "0",
+    quote: "0",
     clock: "regular",
     stretch: "100",
     widgets: "none",
@@ -122,7 +122,7 @@ const CHOICES = new Map<string, readonly string[]>([
   ["mark", ["stroke", "square", "diamond", "dot"]],
   ["now", ["filled", "outline"]],
   ["label", ["0", "1"]],
-  ["line", ["0", "1"]],
+  ["quote", ["0", "1"]],
   ["clock", ["small", "regular", "tall"]],
   ["widgets", ["none", "top", "bottom"]],
 ]);

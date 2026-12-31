@@ -1,4 +1,4 @@
-import { drawBands, LEVELS, parseColor, type TDay, type TDesign } from "@daymark/core";
+import { drawBands, LEVELS, parseColor, type IQuote, type TDay, type TDesign } from "@daymark/core";
 
 /** Little-endian RGBA for each palette index. Index 0 stays clear so the background shows. */
 function inksOf(design: TDesign): Uint32Array {
@@ -23,6 +23,7 @@ export function paintWallpaper(
   design: TDesign,
   today: TDay,
   photo: HTMLCanvasElement | undefined,
+  quote?: IQuote,
 ) {
   const context = canvas.getContext("2d");
   const marks = new OffscreenCanvas(design.w, design.h);
@@ -35,7 +36,7 @@ export function paintWallpaper(
 
   const inks = inksOf(design);
 
-  for (const band of drawBands(design, today)) {
+  for (const band of drawBands(design, today, quote)) {
     if (!band.pixels) continue;
 
     const image = marksContext.createImageData(design.w, band.height);

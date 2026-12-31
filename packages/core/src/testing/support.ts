@@ -5,6 +5,7 @@ import { constants, crc32, deflateRawSync, inflateRawSync, inflateSync } from "n
 import { parseDay } from "../calendar/dates";
 import { designFromQuery, type TDesign } from "../calendar/design";
 import { kernelOf } from "../kernel/kernel";
+import type { IQuote } from "../text/quotes";
 import type { IPhotoTools } from "../photo/pack";
 
 const wasm = readFileSync(join(import.meta.dir, "../kernel/kernel.wasm"));
@@ -17,6 +18,17 @@ export const deflate = (raw: Uint8Array): Uint8Array =>
 export const tools: IPhotoTools = {
   kernel: drawing,
   inflate: (deflated) => inflateRawSync(deflated, { finishFlush: constants.Z_SYNC_FLUSH }),
+};
+
+/** As long as a quote can be: three lines and an author. */
+export const LONG_QUOTE: IQuote = {
+  lines: [
+    "Only consider at what price you sell",
+    "your freedom of will. If you must sell",
+    "it, man, “at least” don’t sell it cheap.",
+  ],
+  author: "ZENO OF ÉLÉA",
+  width: 0.79,
 };
 
 export function day(iso: string): number {

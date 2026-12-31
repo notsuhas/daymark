@@ -1,10 +1,11 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { parseColor } from "../colors/colors";
-import type { ILabel } from "../drawing/labels";
+import { colorOf, type ILabel } from "../drawing/labels";
 import { CHUNK, type ISlice } from "../png/assemble";
 import { paletteOf } from "../png/flat";
 import { storeRows } from "../png/stored";
+import type { IQuote } from "../text/quotes";
 import { startKernel } from "./memory";
 import { MARK, SceneWriter } from "./scene";
 
@@ -20,7 +21,7 @@ export interface IStripRows {
 
 export interface IKernel {
   /** A finished PNG of the same picture as `renderFlat`. */
-  drawFlat: (design: TDesign, today: TDay) => Uint8Array<ArrayBuffer>;
+  drawFlat: (design: TDesign, today: TDay, quote?: IQuote) => Uint8Array<ArrayBuffer>;
   /** Draws a line of text on a band that is stored without compression or a filter. */
   drawText: (design: TDesign, label: ILabel, bare: ISlice) => ISlice;
   /** Draws today's mark on a row of marks, with its cell starting at `x`. */
@@ -77,10 +78,10 @@ function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number)
   };
 
   return {
-    drawFlat(design, today) {
+    drawFlat(design, today, quote) {
       const steps = paletteOf(design);
 
-      scene.write(design, today);
+      scene.write(design, today, quote);
       palette.set(steps);
 
       const length = call(
@@ -101,7 +102,10 @@ function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number)
     drawText(design, label, { chunk, rawLength, adler }) {
       band.set(chunk);
       look[ADLER] = adler;
-      setLook({ w: design.w, height: label.line.height }, design.ink ?? design.lived);
+      setLook(
+        { w: design.w, height: label.line.height },
+        design[colorOf(label.line)] ?? design.lived,
+      );
       scene.writeText(label, design.w);
       change(
         "blend_text",
