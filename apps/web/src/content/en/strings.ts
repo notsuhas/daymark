@@ -82,6 +82,7 @@ export const FORM = {
   from: "Start date",
   to: "Deadline",
   phone: "Phone model",
+  phoneFound: "Picked by your screen size. Models with the same size get the same wallpaper.",
   phoneSearch: "Search phones",
   phoneEmpty: "No phone by that name. Choose another screen size below.",
   customGroup: "Another screen size",

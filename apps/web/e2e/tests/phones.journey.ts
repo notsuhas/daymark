@@ -1,3 +1,5 @@
+import { devices } from "@playwright/test";
+
 import { FORM, LOCK, ZONE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
@@ -82,6 +84,35 @@ test("a chosen time zone goes into the link", async ({ page }) => {
   await setup.search(ZONE.label, "wherever");
   await setup.options(ZONE.label).filter({ hasText: ZONE.follow }).click();
   await expect.poll(() => setup.query()).not.toHaveProperty("tz");
+});
+
+test.describe("on an iPhone 15 Pro Max", () => {
+  const { userAgent, viewport, deviceScaleFactor } = devices["iPhone 15 Pro Max"];
+
+  const screen = { width: 430, height: 932 };
+
+  test.use({ userAgent, viewport, screen, deviceScaleFactor, isMobile: true, hasTouch: true });
+
+  test("the phone is picked by its screen, and another choice survives a refresh", async ({
+    page,
+  }) => {
+    const setup = new Setup(page);
+    const picked = (name: string) =>
+      setup.panel.getByRole("button", { name: new RegExp(`^${FORM.phone}: ${name}`) });
+
+    await setup.open("/year", "this phone");
+    await expect(picked("iPhone 15 Pro Max")).toBeVisible();
+    await expect(page.getByText(FORM.phoneFound)).toBeVisible();
+    await setup.expectLink({ w: "1290", h: "2796" });
+
+    await setup.openSheet(FORM.phone);
+    await page.getByRole("searchbox", { name: FORM.phoneSearch }).fill("iphone 18 pro");
+    await setup.options(FORM.phone).first().tap();
+    await expect(page).toHaveURL(/phone=iphone-18-pro/);
+    await page.reload();
+    await expect(picked("iPhone 18 Pro")).toBeVisible();
+    await setup.expectLink({ w: "1206", h: "2622" });
+  });
 });
 
 test.describe("on a phone", () => {

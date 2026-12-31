@@ -2,6 +2,7 @@ import { MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
 
 import { FORM } from "../../content";
 import { isCustom, phoneFields, type IDraft } from "../../design/draft";
+import { THIS_PHONE } from "../../design/this-phone";
 import type { TChange } from "../../design/use-draft";
 import { Choice } from "../../ui/fields/choice";
 import { DateField } from "../../ui/fields/date-field";
@@ -85,7 +86,11 @@ export function CalendarFields(props: ICalendarFields) {
         </>
       )}
 
-      <PhonePicker value={draft.phone} onChange={(phone) => onChange(phoneFields(phone))} />
+      <PhonePicker
+        isFound={draft.phone === THIS_PHONE?.phone}
+        value={draft.phone}
+        onChange={(phone) => onChange(phoneFields(phone))}
+      />
       {isCustom(draft.phone) && (
         <div className="field-pair">
           <TextField

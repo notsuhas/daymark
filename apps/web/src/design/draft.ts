@@ -114,8 +114,14 @@ function isUsableZone(value: string): boolean {
   return value === FOLLOW_PHONE || isTimeZone(value);
 }
 
-/** Reads the address, so a refresh or a shared address keeps the design. */
-export function draftFromAddress(location: Pick<Location, "pathname" | "search">): IDraft {
+/**
+ * Reads the address, so a refresh or a shared address keeps the design. Without a phone in it, the
+ * design is for the phone that the page is open on.
+ */
+export function draftFromAddress(
+  location: Pick<Location, "pathname" | "search">,
+  thisPhone?: Partial<IDraft>,
+): IDraft {
   const draft = defaults();
   const query = new URLSearchParams(location.search);
   const path = location.pathname.slice(1);
@@ -131,15 +137,20 @@ export function draftFromAddress(location: Pick<Location, "pathname" | "search">
     return isKnown ? [[key, value]] : [];
   });
 
-  return { ...draft, ...Object.fromEntries(saved) };
+  const phone = query.has("phone") ? undefined : thisPhone;
+
+  return { ...draft, ...Object.fromEntries(saved), ...phone };
 }
 
-export function addressOf(draft: IDraft): string {
+/** On a phone the address always names one, or it would be opened as the phone it's on. */
+export function addressOf(draft: IDraft, thisPhone?: Partial<IDraft>): string {
   const initial = new Map(Object.entries(defaults()));
   const query = new URLSearchParams();
 
   for (const [key, value] of Object.entries(draft)) {
-    if (key !== "cal" && value !== initial.get(key)) query.set(key, value);
+    const isNeeded = value !== initial.get(key) || (key === "phone" && thisPhone);
+
+    if (key !== "cal" && isNeeded) query.set(key, value);
   }
 
   const search = query.toString();

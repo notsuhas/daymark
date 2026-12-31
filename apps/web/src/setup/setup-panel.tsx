@@ -4,6 +4,7 @@ import { useState } from "react";
 import { CALENDARS, GUIDES, PANEL, SETUP, type TPlatform } from "../content";
 import { OPENER } from "../home/opener";
 import { designOf, phoneFields, platformOf, type IDraft } from "../design/draft";
+import { THIS_PHONE } from "../design/this-phone";
 import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
 import { Button } from "../ui/button";
@@ -32,7 +33,7 @@ interface ISetupPanel {
 export function SetupPanel(props: ISetupPanel) {
   const { draft, today, isOpen, onChange, onClose } = props;
   // An address with details in it was already set up for a phone.
-  const [hasPhone, setHasPhone] = useState(() => window.location.search !== "");
+  const [hasPhone, setHasPhone] = useState(() => !!THIS_PHONE || window.location.search !== "");
   const [photo, setPhoto] = useState<IPhoto>();
   const platform = platformOf(draft.phone);
   const [androidMethod, setAndroidMethod] = useState<"app" | "macrodroid">("app");
@@ -40,7 +41,11 @@ export function SetupPanel(props: ISetupPanel) {
   const guide = GUIDES[method];
 
   const pickPlatform = (next: TPlatform) => {
-    if (next !== platform) onChange(phoneFields(FIRST_PHONE[next]));
+    if (next !== platform) {
+      const isThis = platformOf(THIS_PHONE?.phone ?? "") === next;
+
+      onChange((isThis && THIS_PHONE) || phoneFields(FIRST_PHONE[next]));
+    }
 
     setHasPhone(true);
   };

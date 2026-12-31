@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { CALENDARS, type TCalendar } from "../content";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
+import { THIS_PHONE } from "./this-phone";
 
 const SAVE_DELAY = 300;
 const HOME_TITLE = document.title;
@@ -26,7 +27,7 @@ function isCalendarAddress(): boolean {
 
 /** The design being made. The address holds it too, so a refresh or the Back button keeps it. */
 export function useDraft(): IEditor {
-  const [draft, setDraft] = useState(() => draftFromAddress(window.location));
+  const [draft, setDraft] = useState(() => draftFromAddress(window.location, THIS_PHONE));
   const [isOpen, setIsOpen] = useState(isCalendarAddress);
   /** An edit the address doesn't hold yet. */
   const unsaved = useRef<IDraft>(undefined);
@@ -38,7 +39,7 @@ export function useDraft(): IEditor {
   const open = (cal: TCalendar) => {
     const next = { ...draft, cal };
 
-    window.history.pushState(null, "", addressOf(next));
+    window.history.pushState(null, "", addressOf(next, THIS_PHONE));
     setDraft(next);
     setIsOpen(true);
   };
@@ -58,7 +59,7 @@ export function useDraft(): IEditor {
 
       const isUnsaved = window.location.pathname === `/${unsaved.current?.cal}`;
 
-      setDraft((isUnsaved && unsaved.current) || draftFromAddress(window.location));
+      setDraft((isUnsaved && unsaved.current) || draftFromAddress(window.location, THIS_PHONE));
     };
 
     window.addEventListener("popstate", restore);
@@ -78,7 +79,7 @@ export function useDraft(): IEditor {
 
     const timer = setTimeout(() => {
       unsaved.current = undefined;
-      window.history.replaceState(null, "", addressOf(draft));
+      window.history.replaceState(null, "", addressOf(draft, THIS_PHONE));
     }, SAVE_DELAY);
 
     return () => clearTimeout(timer);

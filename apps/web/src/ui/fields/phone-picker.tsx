@@ -7,6 +7,8 @@ import { SearchPicker } from "../picker/search-picker";
 
 interface IPhonePicker {
   value: string;
+  /** Whether it was picked from the size of the screen. */
+  isFound: boolean;
   onChange: (id: string) => void;
 }
 
@@ -45,13 +47,14 @@ function search(text: string) {
 }
 
 export function PhonePicker(props: IPhonePicker) {
-  const { value, onChange } = props;
+  const { value, isFound, onChange } = props;
 
   const selected = [...PHONES, IPHONE].find((phone) => phone.value === value);
 
   return (
     <SearchPicker
       label={FORM.phone}
+      hint={isFound ? FORM.phoneFound : undefined}
       placeholder={FORM.phoneSearch}
       emptyNote={FORM.phoneEmpty}
       selected={selected ?? ANDROID}
