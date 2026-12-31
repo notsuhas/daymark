@@ -85,8 +85,7 @@ for (const { width, height, isTouch } of SCREENS) {
 
           const { sideways, short, wide, clipped } = await layoutProblems(page);
 
-          // The page is a pixel wider for a moment while the panel opens.
-          expect.soft(sideways, `${view}: sideways scroll`).toBeLessThanOrEqual(1);
+          expect.soft(sideways, `${view}: sideways scroll`).toBe(0);
           expect.soft(clipped, `${view}: clipped text`).toEqual([]);
 
           if (isTouch) expect.soft(short, `${view}: controls under 44px tall`).toEqual([]);

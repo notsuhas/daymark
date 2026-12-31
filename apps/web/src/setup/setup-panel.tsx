@@ -1,4 +1,4 @@
-import { DEVICES, type TDay } from "@daymark/core";
+import type { TDay } from "@daymark/core";
 import { useState } from "react";
 
 import { GUIDES } from "../content/setup";
@@ -36,9 +36,7 @@ export function SetupPanel(props: ISetupPanel) {
   const guide = GUIDES[platform];
 
   const pickPlatform = (next: TPlatform) => {
-    const device = DEVICES.find((candidate) => candidate.id === FIRST_PHONE[next]);
-
-    if (next !== platform && device) onChange(phoneFields(device));
+    if (next !== platform) onChange(phoneFields(FIRST_PHONE[next]));
 
     setHasPhone(true);
   };

@@ -8,6 +8,7 @@ import {
   addressOf,
   designOf,
   draftFromAddress,
+  CUSTOM_PHONES,
   phoneFields,
   platformOf,
   previewOf,
@@ -135,7 +136,7 @@ describe("the phone", () => {
   test("brings its own screen size and platform", () => {
     const { id, width, height } = deviceOf("android");
 
-    expect(phoneFields(deviceOf("android"))).toMatchObject({
+    expect(phoneFields(deviceOf("android").id)).toMatchObject({
       phone: id,
       w: String(width),
       h: String(height),
@@ -144,14 +145,29 @@ describe("the phone", () => {
     expect(platformOf(blank.phone)).toBe("iphone");
   });
 
+  test("keeps the lock screen settings for an iPhone that isn't listed", () => {
+    const tall = { ...blank, clock: "tall", widgets: "bottom" } satisfies IDraft;
+
+    expect(platformOf(CUSTOM_PHONES.iphone)).toBe("iphone");
+    expect({ ...tall, ...phoneFields(CUSTOM_PHONES.iphone) }).toEqual({
+      ...tall,
+      phone: CUSTOM_PHONES.iphone,
+    });
+    expect({ ...tall, ...phoneFields(CUSTOM_PHONES.android) }).toMatchObject({
+      phone: CUSTOM_PHONES.android,
+      clock: "regular",
+      widgets: "none",
+    });
+  });
+
   test("keeps the clock and widgets between iPhones, and drops them on Android", () => {
     const tall = { ...blank, clock: "tall", widgets: "bottom" } satisfies IDraft;
 
-    expect({ ...tall, ...phoneFields(deviceOf("iphone")) }).toMatchObject({
+    expect({ ...tall, ...phoneFields(deviceOf("iphone").id) }).toMatchObject({
       clock: "tall",
       widgets: "bottom",
     });
-    expect({ ...tall, ...phoneFields(deviceOf("android")) }).toMatchObject({
+    expect({ ...tall, ...phoneFields(deviceOf("android").id) }).toMatchObject({
       clock: "regular",
       widgets: "none",
     });

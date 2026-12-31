@@ -9,7 +9,10 @@ test("a phone is found by typing and picked with the keyboard", async ({ page })
 
   await setup.open("/year");
   await setup.search(FORM.phone, "s26 galaxy");
-  await expect(options.filter({ hasNotText: "S26" })).toHaveText([FORM.custom]);
+  await expect(options.filter({ hasNotText: "S26" })).toHaveText([
+    FORM.custom.iphone,
+    FORM.custom.android,
+  ]);
 
   const names = await options.allInnerTexts();
   const ultra = names.findIndex((name) => name.startsWith("Samsung Galaxy S26 Ultra"));
@@ -42,7 +45,7 @@ test("a phone that isn't listed gets its own screen size", async ({ page }) => {
   await setup.open("/year");
   await setup.search(FORM.phone, "nokia 3310");
   await expect(page.getByText(FORM.phoneEmpty)).toBeVisible();
-  await setup.options(FORM.phone).filter({ hasText: FORM.custom }).click();
+  await setup.options(FORM.phone).filter({ hasText: FORM.custom.android }).click();
 
   await setup.field(FORM.width).fill("1000");
   await setup.field(FORM.height).fill("2100");

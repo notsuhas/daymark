@@ -1,7 +1,6 @@
 import {
   DEVICES,
   formatDay,
-  type IDevice,
   isTimeZone,
   dayInTimeZone,
   parseDesign,
@@ -42,7 +41,8 @@ export interface IDraft {
   size: string;
 }
 
-export const CUSTOM_PHONE = "custom";
+/** Phones that aren't in the list, where the size is typed in. */
+export const CUSTOM_PHONES = { iphone: "custom-iphone", android: "custom" } as const;
 /** Leaves the zone out of the link, so the Worker uses the phone's location. */
 export const FOLLOW_PHONE = "auto";
 export const TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -64,15 +64,22 @@ export function todayHere(): TDay {
 }
 
 export function platformOf(phone: string): "iphone" | "android" {
+  if (phone === CUSTOM_PHONES.iphone) return "iphone";
+
   return DEVICES.find((device) => device.id === phone)?.platform ?? "android";
 }
 
-/** Switches the design to a phone. Only iPhones have the clock and widget settings. */
-export function phoneFields(device: IDevice): Partial<IDraft> {
-  const { id, width, height, platform } = device;
-  const size = { phone: id, w: String(width), h: String(height) };
+export function isCustom(phone: string): boolean {
+  return Object.values<string>(CUSTOM_PHONES).includes(phone);
+}
 
-  return platform === "iphone" ? size : { ...size, clock: "regular", widgets: "none" };
+/** Switches the design to a phone. Only iPhones have the clock and widget settings. */
+export function phoneFields(phone: string): Partial<IDraft> {
+  const device = DEVICES.find(({ id }) => id === phone);
+  const size = device && { w: String(device.width), h: String(device.height) };
+  const lock = { clock: "regular", widgets: "none" } as const;
+
+  return { phone, ...size, ...(platformOf(phone) === "android" && lock) };
 }
 
 function defaults(): IDraft {
@@ -87,7 +94,7 @@ function defaults(): IDraft {
     title: "",
     from: formatDay(todayHere()),
     to: formatDay(todayHere() + GOAL_DAYS),
-    phone: phone?.id ?? CUSTOM_PHONE,
+    phone: phone?.id ?? CUSTOM_PHONES.android,
     tz: TIME_ZONE,
     w: String(phone?.width ?? 1206),
     h: String(phone?.height ?? 2622),

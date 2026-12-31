@@ -1,6 +1,7 @@
 import { DEVICES } from "@daymark/core";
 
 import { FORM } from "../../content/strings";
+import { CUSTOM_PHONES } from "../../design/draft";
 import { SearchPicker, type ISearchItem } from "../search-picker";
 
 interface IPhonePicker {
@@ -8,13 +9,23 @@ interface IPhonePicker {
   onChange: (id: string) => void;
 }
 
-const CUSTOM: ISearchItem = { value: "custom", name: FORM.custom, detail: "", group: "" };
 const PHONES: readonly ISearchItem[] = DEVICES.map((device) => ({
   value: device.id,
   name: device.name,
   detail: `${device.width} × ${device.height}`,
   group: device.brand,
 }));
+
+const [IPHONE, ANDROID] = [customItem("iphone"), customItem("android")];
+
+function customItem(platform: "iphone" | "android"): ISearchItem {
+  return {
+    value: CUSTOM_PHONES[platform],
+    name: FORM.custom[platform],
+    detail: "",
+    group: FORM.customGroup,
+  };
+}
 
 /** Every typed word has to appear somewhere in the name, in any order. */
 function search(text: string) {
@@ -29,18 +40,20 @@ function search(text: string) {
   // "Pixel 10 Pro" should offer that phone before the Pixel 10 Pro XL.
   const ranked = [...matches.filter(isExact), ...matches.filter((phone) => !isExact(phone))];
 
-  return { items: [...ranked, CUSTOM], isEmpty: matches.length === 0 };
+  return { items: [...ranked, IPHONE, ANDROID], isEmpty: matches.length === 0 };
 }
 
 export function PhonePicker(props: IPhonePicker) {
   const { value, onChange } = props;
+
+  const selected = [...PHONES, IPHONE].find((phone) => phone.value === value);
 
   return (
     <SearchPicker
       label={FORM.phone}
       placeholder={FORM.phoneSearch}
       emptyNote={FORM.phoneEmpty}
-      selected={PHONES.find((phone) => phone.value === value) ?? CUSTOM}
+      selected={selected ?? ANDROID}
       search={search}
       onChange={onChange}
     />

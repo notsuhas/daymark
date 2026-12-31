@@ -85,8 +85,9 @@ export const FORM = {
   to: "Deadline",
   phone: "Phone model",
   phoneSearch: "Search phones",
-  phoneEmpty: "No phone by that name. Choose Another screen size below.",
-  custom: "Another screen size",
+  phoneEmpty: "No phone by that name. Choose another screen size below.",
+  customGroup: "Another screen size",
+  custom: { iphone: "Other iPhone", android: "Other Android phone" },
   width: "Width in pixels",
   height: "Height in pixels",
 } as const;

@@ -1,7 +1,7 @@
-import { DEVICES, MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
+import { MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
 
 import { FORM } from "../../content/strings";
-import { CUSTOM_PHONE, phoneFields, type IDraft } from "../../design/draft";
+import { isCustom, phoneFields, type IDraft } from "../../design/draft";
 import type { TChange } from "../../design/use-draft";
 import { Choice } from "../../ui/fields/choice";
 import { DateField } from "../../ui/fields/date-field";
@@ -22,12 +22,6 @@ export function CalendarFields(props: ICalendarFields) {
   // Untouched fields are empty, not wrong.
   const errorFor = (field: keyof IDraft) =>
     !result.ok && result.field === field && draft[field] !== "" ? result.message : undefined;
-
-  const pickPhone = (id: string) => {
-    const phone = DEVICES.find((device) => device.id === id);
-
-    onChange(phone ? phoneFields(phone) : { phone: CUSTOM_PHONE });
-  };
 
   return (
     <>
@@ -91,8 +85,8 @@ export function CalendarFields(props: ICalendarFields) {
         </>
       )}
 
-      <PhonePicker value={draft.phone} onChange={pickPhone} />
-      {draft.phone === CUSTOM_PHONE && (
+      <PhonePicker value={draft.phone} onChange={(phone) => onChange(phoneFields(phone))} />
+      {isCustom(draft.phone) && (
         <div className="field-pair">
           <TextField
             label={FORM.width}
