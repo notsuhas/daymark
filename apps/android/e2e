@@ -9,4 +9,10 @@ case "${1:-}" in
     *) echo "Usage: ./e2e emulator-5554 (see adb devices)" >&2; exit 1 ;;
 esac
 
+adb="${ANDROID_HOME:?Set it to your Android SDK}/platform-tools/adb"
+
+# On Android 8 only root can turn Wi-Fi off. Emulators with Google Play refuse, and don't need it.
+"$adb" -s "$1" root || true
+"$adb" -s "$1" wait-for-device
+
 ANDROID_SERIAL="$1" exec ./gradlew connectedDebugAndroidTest
