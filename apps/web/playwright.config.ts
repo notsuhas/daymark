@@ -30,7 +30,6 @@ export default defineConfig({
   reporter: "list",
   use: {
     baseURL,
-    channel: "chrome",
     locale: "en-US",
     timezoneId: "Europe/Lisbon",
     viewport: { width: 1280, height: 900 },

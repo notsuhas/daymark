@@ -28,7 +28,7 @@ bun run dev
 | `apps/android`  | The Android app that sets the wallpaper each day                                                 |
 | `docs`          | The [spec](docs/spec.md), [quality checks](docs/quality.md) and [drawing kernel](docs/kernel.md) |
 
-`bun run check` runs every check, and `bun run test:e2e` runs the browser tests with your installed Chrome. `bun run update` moves every dependency, tool and compiler to its newest version and runs the checks.
+`bun run check` runs every check, and `bun run test:e2e` runs the browser tests in a browser of their own, which it downloads the first time. `bun run update` moves every dependency, tool and compiler to its newest version and runs the checks.
 
 ## Hosting your own
 

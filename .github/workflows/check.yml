@@ -46,5 +46,5 @@ jobs:
         with:
           bun-version-file: package.json
       - run: bun install --frozen-lockfile
-      # Builds the site first, then runs in the Chrome that comes with the machine.
+      # Downloads the test browser and builds the site first.
       - run: bun run test:e2e

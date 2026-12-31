@@ -1,15 +1,12 @@
-// Draws the share image and the home screen icon with the installed Google Chrome.
-// Run it from anywhere: bun apps/web/scripts/share-images.ts
+// Draws the share image and the home screen icon in the browser of the tests.
+// Run it from anywhere: bun run --cwd apps/web images
 import { designFromQuery, parseDay, renderFlat } from "@daymark/core";
-import { mkdtemp, rm } from "node:fs/promises";
-import { tmpdir } from "node:os";
+import { chromium } from "@playwright/test";
 import { join } from "node:path";
 import { constants, deflateRawSync } from "node:zlib";
 
 import { HERO, SITE } from "../src/content";
 
-const CHROME =
-  process.env["CHROME"] ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PUBLIC = join(import.meta.dir, "../public");
 const FONT = Bun.resolveSync(
   "@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2",
@@ -75,33 +72,15 @@ async function icon(): Promise<string> {
 }
 
 async function capture(html: string, file: string, width: number, height: number) {
-  const folder = await mkdtemp(join(tmpdir(), "daymark-"));
+  const page = await browser.newPage({ viewport: { width, height } });
 
-  try {
-    const page = join(folder, "page.html");
-
-    await Bun.write(page, html);
-
-    const chrome = Bun.spawn(
-      [
-        CHROME,
-        "--headless=new",
-        "--hide-scrollbars",
-        "--force-device-scale-factor=1",
-        "--no-first-run",
-        `--user-data-dir=${join(folder, "profile")}`,
-        `--window-size=${width},${height}`,
-        `--screenshot=${join(PUBLIC, file)}`,
-        `file://${page}`,
-      ],
-      { stdout: "ignore", stderr: "pipe", timeout: 30_000 },
-    );
-
-    if ((await chrome.exited) !== 0) throw new Error(await new Response(chrome.stderr).text());
-  } finally {
-    await rm(folder, { recursive: true, force: true, maxRetries: 5 });
-  }
+  await page.setContent(html);
+  await page.evaluate("document.fonts.ready");
+  await page.screenshot({ path: join(PUBLIC, file) });
 }
+
+const browser = await chromium.launch();
 
 await capture(await shareImage(), "og.png", WIDTH, HEIGHT);
 await capture(await icon(), "apple-touch-icon.png", ICON, ICON);
+await browser.close();
