@@ -9,11 +9,16 @@ interface ILockFields {
   onChange: TChange;
 }
 
+const PLACES = ["none", "top", "bottom"] as const;
+
 /** What the phone itself puts on the lock screen, so the marks can stay clear of it. */
 export function LockFields(props: ILockFields) {
   const { draft, onChange } = props;
 
   if (platformOf(draft.phone) === "android") return <p className="hint">{LOCK.androidHint}</p>;
+
+  // iOS moves widgets to the bottom as soon as the clock is stretched.
+  const places = draft.clock === "tall" ? PLACES.filter((place) => place !== "top") : PLACES;
 
   return (
     <>
@@ -25,7 +30,12 @@ export function LockFields(props: ILockFields) {
           value,
           label: LOCK.clocks[value],
         }))}
-        onChange={(clock) => onChange({ clock })}
+        onChange={(clock) =>
+          onChange(({ widgets }) => ({
+            clock,
+            widgets: clock === "tall" && widgets === "top" ? "bottom" : widgets,
+          }))
+        }
       />
       {draft.clock === "tall" && (
         <Slider
@@ -41,10 +51,7 @@ export function LockFields(props: ILockFields) {
         isWide
         label={LOCK.widgets}
         value={draft.widgets}
-        options={(["none", "top", "bottom"] as const).map((value) => ({
-          value,
-          label: LOCK.places[value],
-        }))}
+        options={places.map((value) => ({ value, label: LOCK.places[value] }))}
         onChange={(widgets) => onChange({ widgets })}
       />
       <p className="hint">{draft.clock === "small" ? LOCK.smallHint : LOCK.hint}</p>
