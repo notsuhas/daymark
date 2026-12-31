@@ -1,0 +1,149 @@
+.ui-icon {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+}
+
+.ui-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.ui-field {
+  position: relative;
+  display: grid;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.ui-label {
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 500;
+  line-height: 1.25rem;
+}
+
+.ui-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+
+.ui-note-error {
+  color: var(--danger);
+}
+
+.ui-box {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  height: var(--control);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--raised);
+  color: var(--text);
+  font-size: var(--text-m);
+  transition: border-color 120ms ease;
+}
+
+.ui-box:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+/* The button beside a field has its own ring. */
+.ui-box:has(.ui-box-button:focus-visible) {
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+[data-invalid] > .ui-box {
+  border-color: var(--danger);
+}
+
+[data-invalid] > .ui-box:focus-within:not(:has(.ui-box-button:focus-visible)) {
+  box-shadow: 0 0 0 1px var(--danger);
+}
+
+.ui-input {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0 0.75rem;
+  border: 0;
+  border-radius: inherit;
+  outline: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+}
+
+.ui-input::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+
+.ui-suffix {
+  flex: none;
+  padding-right: 0.75rem;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.ui-box-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  align-self: stretch;
+  width: var(--control);
+  margin: 0 0 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: calc(var(--radius-s) - 1px);
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.ui-box-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.ui-box-button[data-open] {
+  color: var(--text);
+}
+
+@media (hover: hover) {
+  .ui-box:hover:not(:focus-within) {
+    border-color: var(--line-strong);
+  }
+
+  [data-invalid] > .ui-box:hover:not(:focus-within) {
+    border-color: var(--danger);
+  }
+
+  .ui-box-button:hover {
+    color: var(--text);
+  }
+}
+
+@media (pointer: coarse) {
+  /* iOS zooms the page into any field with smaller text. */
+  .ui-box,
+  .ui-input {
+    font-size: 1rem;
+  }
+}

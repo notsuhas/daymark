@@ -1,0 +1,36 @@
+/* The site's own look. It never changes with the wallpaper being made. */
+:root {
+  color-scheme: dark;
+
+  --bg: #0c0e12;
+  --surface: #14171d;
+  --raised: #1d2129;
+  --raised-hover: #262b35;
+  --line: rgb(255 255 255 / 8%);
+  --line-strong: rgb(255 255 255 / 16%);
+  --text: #f3f5f8;
+  --muted: #9ba4b2;
+  --accent: #ffc53d;
+  --on-accent: #1a1405;
+  --danger: #ff8573;
+
+  --radius-s: 8px;
+  --radius: 12px;
+  --radius-l: 20px;
+
+  /* Every control in the form is this tall. Fingers get more. */
+  --control: 2.5rem;
+
+  --text-s: 0.8125rem;
+  --text-m: 0.9375rem;
+  --text-l: 1.125rem;
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --shadow-popup: 0 16px 48px rgb(0 0 0 / 55%), 0 0 0 1px var(--line-strong);
+}
+
+@media (pointer: coarse) {
+  :root {
+    --control: 2.75rem;
+  }
+}

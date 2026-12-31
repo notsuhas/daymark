@@ -1,0 +1,163 @@
+.ui-popup {
+  margin: 0;
+  padding: 0.75rem;
+  border: 0;
+  border-radius: var(--radius);
+  outline: none;
+  background: var(--surface);
+  box-shadow: var(--shadow-popup);
+  color: var(--text);
+  font-size: var(--text-m);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 160ms var(--ease-out),
+    scale 160ms var(--ease-out);
+}
+
+.ui-popup:is([data-starting-style], [data-ending-style]):not([data-presentation="sheet"]) {
+  opacity: 0;
+  scale: 0.97;
+}
+
+.ui-popup[data-ending-style] {
+  transition-duration: 110ms;
+}
+
+.ui-picker .ui-input {
+  cursor: pointer;
+}
+
+.ui-picker .ui-input[data-open] {
+  cursor: text;
+}
+
+.ui-picker-popup {
+  --list-height: min(var(--available-height), 22rem);
+
+  display: flex;
+  flex-direction: column;
+  width: max(var(--anchor-width), 17rem);
+  max-width: calc(100vw - 1rem);
+  max-height: var(--list-height);
+  padding: 0;
+  overflow: hidden;
+}
+
+.ui-picker-list {
+  flex: 1;
+  min-height: 0;
+  padding: 0.25rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 2.25rem 0 0.25rem;
+  scrollbar-color: var(--line-strong) transparent;
+  scrollbar-width: thin;
+}
+
+.ui-picker-empty {
+  margin: 0;
+  padding: 0.75rem 0.875rem 0.375rem;
+  color: var(--muted);
+  font-size: var(--text-s);
+  line-height: 1.4;
+}
+
+.ui-picker-heading {
+  position: sticky;
+  z-index: 1;
+  top: -0.25rem;
+  padding: 0.5rem 0.625rem 0.25rem;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.ui-picker-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.125rem;
+  padding: 0.25rem 0.625rem;
+  border-radius: 6px;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ui-picker-item[data-highlighted] {
+  background: var(--raised-hover);
+}
+
+.ui-picker-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ui-picker-detail {
+  flex: none;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-variant-numeric: tabular-nums;
+}
+
+.ui-picker-check {
+  display: flex;
+  color: var(--accent);
+}
+
+/* On a phone the list is a sheet, with the search field in its header. */
+.ui-picker-popup[data-presentation="sheet"] {
+  width: 100%;
+  max-width: none;
+  height: min(85dvh, var(--available-height));
+  max-height: none;
+  border-radius: var(--radius-l) var(--radius-l) 0 0;
+  padding: 0;
+  box-shadow: 0 0 0 1px var(--line-strong);
+  --sheet-backdrop: rgb(0 0 0 / 60%);
+}
+
+.ui-picker-popup[data-presentation="sheet"] .ui-picker-list {
+  padding-bottom: calc(0.25rem + env(safe-area-inset-bottom));
+}
+
+.ui-picker-popup[data-presentation="sheet"]::before {
+  flex: none;
+  align-self: center;
+  width: 2.25rem;
+  height: 4px;
+  margin: 0.625rem 0;
+  border-radius: 2px;
+  background: rgb(255 255 255 / 24%);
+  content: "";
+}
+
+.ui-picker-popup[data-presentation="sheet"] .ui-input {
+  flex: none;
+  width: calc(100% - 1.5rem);
+  height: var(--control);
+  margin: 0 0.75rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-s);
+  background: var(--raised);
+}
+
+.ui-picker-popup[data-presentation="sheet"] .ui-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+@media (pointer: coarse) {
+  .ui-picker-item {
+    min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-popup:is([data-starting-style], [data-ending-style]) {
+    scale: none;
+  }
+}
