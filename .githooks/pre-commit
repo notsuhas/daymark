@@ -17,5 +17,4 @@ for dependency in "$web"/*; do
 done
 
 cd "$snapshot"
-bun run format:check
-bun run lint
+bun run static

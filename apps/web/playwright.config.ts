@@ -36,8 +36,9 @@ export default defineConfig({
     viewport: { width: 1280, height: 900 },
     trace: "retain-on-failure",
   },
+  // The dev server reloads the page when it finds a new dependency, which breaks whatever is running.
   webServer: {
-    command: `bun run dev --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `bun run build && bunx vp preview --host 127.0.0.1 --port ${port} --strictPort`,
     url: baseURL,
     timeout: 60_000,
   },

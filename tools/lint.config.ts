@@ -1,4 +1,4 @@
-import { definePlugin, defineRule } from "@oxlint/plugins";
+import { definePlugin, defineRule } from "vite-plus/lint/plugins";
 
 const conventions = defineRule({
   meta: { fixable: "whitespace" },

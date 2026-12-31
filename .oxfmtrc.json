@@ -1,3 +1,0 @@
-{
-  "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.wrangler/**"]
-}

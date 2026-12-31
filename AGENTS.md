@@ -9,6 +9,7 @@ Daymark turns a life, a year or a goal into a lock screen wallpaper. A phone dow
 - `bun run check` runs formatting, lint, types, folder sizes, unused code and tests. It has to pass before a commit.
 - `bun run test:e2e` runs the browser journeys.
 - `bun run fix` formats and applies safe lint fixes.
+- Vite+ (`vp`) runs the dev server, build, formatter, linter and type checks. Don't add Vite, Oxlint or Oxfmt separately.
 
 ## Where things go
 

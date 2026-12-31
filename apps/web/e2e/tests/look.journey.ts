@@ -1,72 +1,102 @@
-import { FORM, HERO, LOOK } from "../../src/content/strings";
+import type { Page } from "@playwright/test";
+
+import { THEMES } from "../../../../packages/core/src/colors/themes";
+import { COLOR } from "../../src/content/controls";
+import { LOOK } from "../../src/content/strings";
 import { expect, test } from "../support/journey";
-import { Studio } from "../support/studio";
+import { Setup } from "../support/setup";
+
+function themeAt(index: number) {
+  const theme = THEMES[index];
+
+  if (!theme) throw new Error("There should be more themes");
+
+  return theme;
+}
+
+async function openColor(page: Page, name: string) {
+  const popover = page.getByRole("dialog", { name, exact: true });
+
+  await page.getByRole("button", { name: LOOK.own, exact: true }).click();
+  await page.getByRole("group", { name, exact: true }).getByRole("button").click();
+  await expect(popover).toBeVisible();
+
+  return popover;
+}
 
 test("a theme sets every color", async ({ page }) => {
-  const studio = new Studio(page);
-  const kelp = page.getByRole("button", { name: "Kelp" });
+  const setup = new Setup(page);
+  const { name, ground, lived, today, ahead } = themeAt(1);
+  const button = page.getByRole("button", { name, exact: true });
 
-  await studio.open("/year");
-  await studio.expectLink({ ground: "0a1420" });
-  await kelp.click();
-  await expect(kelp).toHaveAttribute("aria-pressed", "true");
-  await studio.expectLink({
-    ground: "0b1a14",
-    lived: "a9d6b4",
-    today: "ff8f6b",
-    ahead: "1f3a2e",
-    ink: "a9d6b4",
-  });
-  await studio.expectPng(1206, 2622);
+  await setup.open("/year");
+  await setup.expectLink({ ground: themeAt(0).ground });
+  await button.click();
+  await expect(button).toHaveAttribute("aria-pressed", "true");
+  await setup.expectLink({ ground, lived, today, ahead, ink: lived });
+  await setup.expectPng(1206, 2622);
 });
 
 test("marks, outline, count and daily line change the link", async ({ page }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
-  await studio.open("/year");
-  await studio.expectLink({ mark: "stroke", now: "filled", label: "1", line: "0" });
+  await setup.open("/year");
+  await setup.expectLink({ mark: "dot", now: "filled", label: "1", line: "0" });
 
-  for (const mark of ["square", "diamond", "dot"] as const) {
-    await studio.choose(LOOK.mark, LOOK.marks[mark]);
-    await studio.expectLink({ mark });
+  for (const mark of ["square", "stroke", "diamond"] as const) {
+    await setup.choose(LOOK.mark, LOOK.marks[mark]);
+    await setup.expectLink({ mark });
   }
 
-  await studio.choose(LOOK.now, LOOK.nows.outline);
+  await setup.choose(LOOK.now, LOOK.nows.outline);
   await page.getByRole("switch", { name: LOOK.label }).click();
   await page.getByRole("switch", { name: LOOK.line }).click();
-  await studio.expectLink({ mark: "dot", now: "outline", label: "0", line: "1" });
-  await studio.expectPng(1206, 2622);
+  await setup.expectLink({ mark: "diamond", now: "outline", label: "0", line: "1" });
+  await setup.expectPng(1206, 2622);
 });
 
-test("own colors keep their opacity", async ({ page }) => {
-  const studio = new Studio(page);
-  const opacity = page.getByRole("slider", { name: LOOK.opacity(LOOK.colors.ahead) });
+test("a hex code changes one color and keeps its opacity", async ({ page }) => {
+  const setup = new Setup(page);
 
-  await studio.open("/year");
-  await page.getByRole("button", { name: LOOK.own }).click();
-  await opacity.fill("50");
-  await studio.expectLink({ ahead: "24384a80" });
+  await setup.open("/year");
 
-  await studio.fill(LOOK.colors.ahead, "#ff0000");
-  await studio.expectLink({ ahead: "ff000080" });
-  await studio.expectPng(1206, 2622);
+  const popover = await openColor(page, LOOK.colors.ahead);
+  const hex = popover.getByRole("textbox", { name: COLOR.hex });
 
-  await opacity.fill("100");
-  await studio.expectLink({ ahead: "ff0000" });
+  await hex.fill("#ff000080");
+  await hex.press("Enter");
+  await setup.expectLink({ ahead: "ff000080", lived: themeAt(0).lived });
+  await setup.expectPng(1206, 2622);
+
+  await popover.getByRole("slider", { name: COLOR.opacity }).focus();
+  await page.keyboard.press("End");
+  await setup.expectLink({ ahead: "ff0000" });
+  await page.keyboard.press("Home");
+  await setup.expectLink({ ahead: "ff00001a" });
+
+  await page.keyboard.press("Escape");
+  await expect(popover).toBeHidden();
+  await setup.expectOpen("year");
 });
 
-test("the birthday in the introduction fills in the form", async ({ page }) => {
-  const studio = new Studio(page);
-  const place = new RegExp(HERO.place("[\\d,]+", "4,680"));
+test("the color picker works by dragging", async ({ page }) => {
+  const setup = new Setup(page);
 
-  await studio.open("/");
-  await expect(page.getByText(HERO.empty)).toBeVisible();
-  await studio.fill(HERO.bornLabel, "1996-03-14");
-  await expect(page.getByText(place)).toBeVisible();
-  await page.getByRole("link", { name: HERO.action }).click();
-  await expect(studio.field(FORM.born)).toHaveValue("1996-03-14");
-  await studio.expectLink({ cal: "life", born: "1996-03-14" });
+  await setup.open("/year");
 
-  await page.getByRole("slider", { name: FORM.years }).fill("75");
-  await studio.expectLink({ years: "75" });
+  const before = (await setup.query())["today"];
+  const popover = await openColor(page, LOOK.colors.today);
+  const thumb = await popover.getByRole("slider", { name: COLOR.hue }).boundingBox();
+
+  if (!thumb) throw new Error("The hue slider should be visible");
+
+  const y = thumb.y + thumb.height / 2;
+
+  await page.mouse.move(thumb.x + thumb.width / 2, y);
+  await page.mouse.down();
+  await page.mouse.move(thumb.x + 100, y, { steps: 5 });
+  await page.mouse.up();
+  await expect.poll(async () => (await setup.query())["today"]).not.toBe(before);
+  expect((await setup.query())["today"]).toMatch(/^[0-9a-f]{6}$/);
+  await setup.expectOpen("year");
 });

@@ -1,9 +1,9 @@
 /// <reference lib="dom" />
 import type { Page } from "@playwright/test";
 
-import { LINK, LOOK, PHOTO } from "../../src/content/strings";
+import { LINK, LOOK, PHOTO, PREVIEW } from "../../src/content/strings";
 import { expect, test } from "../support/journey";
-import { Studio } from "../support/studio";
+import { Setup } from "../support/setup";
 
 async function drawPhoto(page: Page): Promise<Buffer> {
   const encoded = await page.evaluate(() => {
@@ -28,41 +28,48 @@ async function drawPhoto(page: Page): Promise<Buffer> {
   return Buffer.from(encoded, "base64");
 }
 
-async function addPhoto(page: Page, buffer: Buffer, mimeType: string) {
+async function addPhoto(page: Page, buffer: Buffer) {
   const chooser = page.waitForEvent("filechooser");
 
-  await page.getByText(PHOTO.add, { exact: true }).click();
-  await (await chooser).setFiles({ name: "photo.jpg", mimeType, buffer });
+  await page.getByRole("button", { name: PHOTO.add }).click();
+  await (await chooser).setFiles({ name: "photo.jpg", mimeType: "image/jpeg", buffer });
 }
 
 // The Worker allows five uploads a minute, so one journey covers the whole life of a photo.
 test("a photo becomes a wallpaper that can be deleted", async ({ page }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
-  await studio.open("/year");
-  await addPhoto(page, await drawPhoto(page), "image/jpeg");
-  await expect(page.getByText(PHOTO.change, { exact: true })).toBeVisible();
-  await expect(page.getByText(LINK.readyPhoto)).toBeVisible();
+  await setup.open("/year");
+  await addPhoto(page, await drawPhoto(page));
+  await expect(page.getByRole("button", { name: PHOTO.change })).toBeVisible();
+  await expect(page.getByText(LINK.photo)).toBeVisible();
+
+  await setup.choose(PREVIEW.moveLabel, PREVIEW.movePhoto);
+  await page.getByRole("button", { name: PREVIEW.photo }).press("ArrowRight");
+  await setup.expectOpen("year");
 
   await page.getByRole("button", { name: LINK.create, exact: true }).click();
-  await expect(studio.link).toHaveValue(/\/p\/[0-9a-f]{32}\.png$/);
-  await studio.expectPng(1206, 2622);
+  await expect(setup.link).toHaveValue(/\/p\/[0-9a-f]{32}\.png$/);
+  await setup.expectPng(1206, 2622);
 
-  const link = await studio.link.inputValue();
+  const link = await setup.link.inputValue();
 
-  await studio.choose(LOOK.mark, LOOK.marks.dot);
+  await setup.choose(LOOK.mark, LOOK.marks.square);
   await expect(page.getByText(LINK.stale)).toBeVisible();
 
   await page.getByRole("button", { name: LINK.remove }).click();
   await expect(page.getByText(LINK.removed)).toBeVisible();
   expect((await page.request.get(link)).status()).toBe(404);
+
+  await page.getByRole("button", { name: PHOTO.plain }).click();
+  await setup.expectLink({ cal: "year", mark: "square" });
 });
 
 test("a file that isn't a photo is explained", async ({ page }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
-  await studio.open("/year");
-  await addPhoto(page, Buffer.from("not a photo"), "image/jpeg");
+  await setup.open("/year");
+  await addPhoto(page, Buffer.from("not a photo"));
   await expect(page.getByText(PHOTO.unreadable)).toBeVisible();
-  await studio.expectLink({ cal: "year" });
+  await setup.expectLink({ cal: "year" });
 });

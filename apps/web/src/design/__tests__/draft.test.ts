@@ -92,6 +92,19 @@ describe("the address", () => {
   });
 });
 
+describe("a birthday", () => {
+  test.each([TIME_ZONE, FOLLOW_PHONE])("in the future gives no link (time zone %p)", (tz) => {
+    const life = { ...blank, cal: "life", tz } as const;
+
+    expect(designOf({ ...life, born: "2990-03-14" })).toMatchObject({ ok: false, field: "born" });
+    expect(designOf({ ...life, born: formatDay(todayHere()) }).ok).toBe(true);
+  });
+
+  test("doesn't matter to the other calendars", () => {
+    expect(designOf({ ...blank, cal: "year", born: "2990-03-14" }).ok).toBe(true);
+  });
+});
+
 describe("the time zone", () => {
   test("goes into the link", () => {
     expect(designOf({ ...blank, cal: "year", tz: "Pacific/Auckland" })).toMatchObject({

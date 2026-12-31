@@ -1,58 +1,98 @@
-import { FORM, LINK } from "../../src/content/strings";
+import type { Page } from "@playwright/test";
+
+import { DATE } from "../../src/content/controls";
+import { FORM, LOOK, PANEL } from "../../src/content/strings";
 import { expect, test } from "../support/journey";
 import { layoutProblems } from "../support/layout";
-import { Studio } from "../support/studio";
+import { Setup } from "../support/setup";
 
 const SCREENS = [
   { width: 320, height: 568, isTouch: true },
   { width: 390, height: 844, isTouch: true },
   { width: 768, height: 1024, isTouch: true },
   { width: 1280, height: 800, isTouch: false },
-  { width: 1600, height: 1000, isTouch: false },
+  { width: 1440, height: 900, isTouch: false },
+  { width: 3440, height: 1440, isTouch: false },
 ];
 
-const ADDRESSES = [
-  "/",
-  "/life?born=1996-03-14",
-  "/year?line=1&dx=5",
-  "/goal?title=Run+the+whole+Lisbon+marathon+2027",
-  "/goal?title=Ship&to=2020-01-01&phone=custom&w=10",
-];
+type TShow = (page: Page, setup: Setup) => Promise<unknown>;
+
+/** Each journey measures every view on the way, to save loading the page again. */
+const JOURNEYS: Record<string, [string, TShow][]> = {
+  home: [
+    ["the home page", (page) => page.goto("/")],
+    [
+      "the phone question",
+      async (page) => {
+        await page.goto("/year");
+        await expect(page.getByRole("heading", { name: PANEL.phoneTitle })).toBeVisible();
+      },
+    ],
+  ],
+  life: [
+    ["the life design", (_, setup) => setup.open("/life?born=1996-03-14")],
+    [
+      "the birthday calendar",
+      async (page) => {
+        await page.getByRole("button", { name: DATE.open(FORM.born) }).click();
+        await expect(page.getByRole("grid")).toBeVisible();
+      },
+    ],
+  ],
+  year: [
+    [
+      "the year design",
+      (_, setup) => setup.open("/year?line=1&dx=5&clock=tall&widgets=bottom&ahead=ff0000"),
+    ],
+    [
+      "the color picker",
+      async (page) => {
+        const { ahead } = LOOK.colors;
+
+        await page.getByRole("group", { name: ahead, exact: true }).getByRole("button").click();
+        await expect(page.getByRole("dialog", { name: ahead, exact: true })).toBeVisible();
+      },
+    ],
+  ],
+  goal: [
+    ["the goal design", (_, setup) => setup.open("/goal?title=Run+the+whole+Lisbon+marathon")],
+    [
+      "the phone list",
+      async (_, setup) => {
+        await setup.search(FORM.phone, "fold");
+        await expect(setup.options(FORM.phone).last()).toBeAttached();
+      },
+    ],
+  ],
+  mistakes: [
+    [
+      "a design with mistakes",
+      (_, setup) => setup.open("/goal?title=Ship&to=2020-01-01&phone=custom&w=10"),
+    ],
+  ],
+};
 
 for (const { width, height, isTouch } of SCREENS) {
   test.describe(`${width} wide`, () => {
     test.use({ viewport: { width, height }, hasTouch: isTouch, isMobile: isTouch });
 
-    for (const address of ADDRESSES) {
-      test(`${address} fits`, async ({ page }) => {
-        const studio = new Studio(page);
+    for (const [name, views] of Object.entries(JOURNEYS)) {
+      test(`${name} fits`, async ({ page }) => {
+        const setup = new Setup(page);
 
-        await studio.open(address);
-        await expect(page.getByRole("heading", { name: LINK.title })).toBeVisible();
+        for (const [view, show] of views) {
+          await show(page, setup);
 
-        const { sideways, short, clipped } = await layoutProblems(page);
+          const { sideways, short, wide, clipped } = await layoutProblems(page);
 
-        expect.soft(sideways, "horizontal scroll").toBeLessThanOrEqual(0);
-        expect.soft(clipped, "clipped text").toEqual([]);
+          // The page is a pixel wider for a moment while the panel opens.
+          expect.soft(sideways, `${view}: sideways scroll`).toBeLessThanOrEqual(1);
+          expect.soft(clipped, `${view}: clipped text`).toEqual([]);
 
-        if (isTouch) expect.soft(short, "controls under 44px tall").toEqual([]);
+          if (isTouch) expect.soft(short, `${view}: controls under 44px tall`).toEqual([]);
+          if (width === 3440) expect.soft(wide, `${view}: controls wider than 40rem`).toEqual([]);
+        }
       });
     }
-
-    test("the phone list fits", async ({ page }) => {
-      const studio = new Studio(page);
-
-      await studio.open("/year");
-      await studio.searchPhone("fold");
-      await expect(
-        page.getByRole("listbox", { name: FORM.phone }).getByRole("option", { name: FORM.custom }),
-      ).toBeAttached();
-
-      const { sideways, short } = await layoutProblems(page);
-
-      expect.soft(sideways, "horizontal scroll").toBeLessThanOrEqual(0);
-
-      if (isTouch) expect.soft(short, "controls under 44px tall").toEqual([]);
-    });
   });
 }

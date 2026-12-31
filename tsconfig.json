@@ -15,6 +15,7 @@
     "**/*.spec.ts",
     "**/*.spec.tsx",
     "**/tests/**/*",
+    "apps/web/e2e/**/*",
     "packages/core/src/testing/**/*"
   ]
 }

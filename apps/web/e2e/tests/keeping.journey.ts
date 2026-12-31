@@ -1,71 +1,91 @@
-import { CALENDARS, FORM, LINK, LOOK } from "../../src/content/strings";
+import { CALENDARS, FORM, LINK, LOOK, SHOWCASE } from "../../src/content/strings";
 import { expect, test } from "../support/journey";
-import { Studio } from "../support/studio";
+import { Setup } from "../support/setup";
 
 test("a refresh keeps the design", async ({ page }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
-  await studio.open("/goal");
-  await studio.fill(FORM.goal, "Ship it");
-  await studio.choose(LOOK.mark, LOOK.marks.diamond);
-  await studio.expectLink({ title: "Ship it", mark: "diamond" });
+  await setup.open("/goal");
+  await setup.field(FORM.goal).fill("Ship it");
+  await setup.choose(LOOK.mark, LOOK.marks.diamond);
+  await setup.expectLink({ title: "Ship it", mark: "diamond" });
   await expect(page).toHaveURL(/\/goal\?.*mark=diamond/);
 
-  const before = await studio.query();
+  const before = await setup.query();
 
   await page.reload();
-  await studio.expectLink(before);
-  await expect(studio.field(FORM.goal)).toHaveValue("Ship it");
-  await expect(page).toHaveTitle(CALENDARS.goal.title);
+  await setup.expectLink(before);
+  await expect(setup.field(FORM.goal)).toHaveValue("Ship it");
+  await setup.expectOpen("goal");
+});
+
+test("Back and Forward keep the design", async ({ page }) => {
+  const setup = new Setup(page);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: `${SHOWCASE.open}: ${CALENDARS.year.name}` }).click();
+  await setup.pickPlatform("iphone");
+  await setup.choose(FORM.group, FORM.groups.quarters);
+  await expect(page).toHaveURL(/group=quarters/);
+
+  await page.goBack();
+  await setup.expectClosed();
+  await page.goForward();
+  await setup.expectOpen("year");
+  await setup.expectLink({ cal: "year", group: "quarters" });
+});
+
+test("Back right after an edit doesn't lose it", async ({ page }) => {
+  const setup = new Setup(page);
+
+  await page.goto("/");
+  await page.getByRole("button", { name: `${SHOWCASE.open}: ${CALENDARS.year.name}` }).click();
+  await setup.pickPlatform("iphone");
+  await setup.option(FORM.group, FORM.groups.quarters).click();
+  await page.evaluate("history.back()");
+  await setup.expectClosed();
+  await page.goForward();
+  await setup.expectOpen("year");
+  await setup.expectLink({ cal: "year", group: "quarters" });
+});
+
+test("closing and opening another calendar keeps the look", async ({ page }) => {
+  const setup = new Setup(page);
+
+  await setup.open("/year");
+  await setup.choose(LOOK.mark, LOOK.marks.square);
+  await page.keyboard.press("Escape");
+  await setup.expectClosed();
+  await page.getByRole("button", { name: `${SHOWCASE.open}: ${CALENDARS.goal.name}` }).click();
+  await setup.expectOpen("goal");
+  await setup.field(FORM.goal).fill("Ship it");
+  await setup.expectLink({ cal: "goal", mark: "square" });
 });
 
 test("the copy button puts the link on the clipboard", async ({ page, context }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await studio.open("/year");
+  await setup.open("/year");
 
-  const link = await studio.link.inputValue();
+  const link = await setup.link.inputValue();
+  const copy = setup.panel.getByRole("button", { name: LINK.copy });
+  const copied = setup.panel.getByRole("button", { name: LINK.copied });
 
-  await page.getByRole("button", { name: LINK.copy }).first().click();
-  await expect(page.getByRole("button", { name: LINK.copied })).toBeVisible();
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(link);
-  await expect(page.getByRole("button", { name: LINK.copied })).toBeHidden();
+  await copy.click();
+  await expect(copied).toBeVisible();
+  expect(await page.evaluate("navigator.clipboard.readText()")).toBe(link);
+  await expect(copied).toBeHidden();
 });
 
 test("Back returns to the design after opening the wallpaper", async ({ page }) => {
-  const studio = new Studio(page);
+  const setup = new Setup(page);
 
-  await studio.open("/year");
-  await studio.choose(FORM.group, FORM.groups.quarters);
+  await setup.open("/year");
+  await setup.choose(FORM.group, FORM.groups.quarters);
   await expect(page).toHaveURL(/group=quarters/);
 
-  await page.goto(await studio.link.inputValue());
+  await page.goto(await setup.link.inputValue());
   await page.goBack();
-  await studio.expectLink({ cal: "year", group: "quarters" });
-});
-
-test("Back leaves a design instead of stepping through every edit", async ({ page }) => {
-  const studio = new Studio(page);
-
-  await studio.open("/life");
-  await studio.open("/year");
-  await studio.choose(LOOK.mark, LOOK.marks.dot);
-  await expect(page).toHaveURL(/mark=dot/);
-  await page.goBack();
-  await expect(page).toHaveURL(/\/life$/);
-  await expect(studio.option(FORM.calendar, CALENDARS.life.name).getByRole("radio")).toBeChecked();
-});
-
-test("Back returns to the calendar chosen before", async ({ page }) => {
-  const studio = new Studio(page);
-
-  await studio.open("/goal");
-  await studio.fill(FORM.goal, "Ship it");
-  await expect(page).toHaveURL(/title=Ship/);
-  await studio.count("year");
-  await expect(page).toHaveURL(/\/year/);
-  await page.goBack();
-  await expect(studio.field(FORM.goal)).toHaveValue("Ship it");
-  await studio.expectLink({ cal: "goal", title: "Ship it" });
+  await setup.expectLink({ cal: "year", group: "quarters" });
 });
