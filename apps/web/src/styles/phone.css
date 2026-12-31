@@ -13,6 +13,7 @@
 }
 
 .phone-android {
+  --bezel: 2.3cqw;
   --corner: 11.5cqw;
 }
 
@@ -89,8 +90,32 @@
   transform: scaleX(-1);
 }
 
-.phone-android .phone-key-action {
+/* A flat band of dark metal, with the volume and power buttons together on the right. */
+.phone-android .phone-body {
+  background: linear-gradient(100deg, #5b5f66, #3a3d43 30%, #2c2e33 70%, #4a4d54);
+}
+
+.phone-android .phone-key-action,
+.phone-android .phone-key-down {
   display: none;
+}
+
+.phone-android .phone-key {
+  background: linear-gradient(90deg, #26282c, #5a5d64 45%, #303237);
+}
+
+.phone-android .phone-key-up {
+  top: 19%;
+  right: -0.65cqw;
+  left: auto;
+  height: 13%;
+  transform: scaleX(-1);
+}
+
+.phone-android .phone-key-power {
+  top: 36%;
+  height: 7.6%;
+  border-radius: 0.45cqw 0 0 0.45cqw;
 }
 
 .phone-screen {

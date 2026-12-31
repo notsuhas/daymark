@@ -9,16 +9,15 @@ import { Widgets } from "./widgets";
 const WIDTH = 402;
 
 interface ILockScreen extends Pick<TDesign, "clock" | "stretch" | "widgets"> {
-  platform: "iphone" | "android";
   /** The screen's height divided by its width. */
   ratio: number;
   /** Leaves the clock empty for a script to fill in, because this page is drawn ahead of time. */
   isPrerendered?: boolean | undefined;
 }
 
-/** What the phone itself draws over a wallpaper, in the places the wallpaper leaves free. */
+/** What an iPhone draws over a wallpaper, in the places the wallpaper leaves free. */
 export function LockScreen(props: ILockScreen) {
-  const { platform, ratio, clock, stretch, isPrerendered = false } = props;
+  const { ratio, clock, stretch, isPrerendered = false } = props;
   const [now] = useState(() => (isPrerendered ? undefined : new Date()));
   const lock = lockScreenOf(props);
   const height = WIDTH * ratio;
@@ -29,15 +28,9 @@ export function LockScreen(props: ILockScreen) {
         <g transform="translate(288.5 26.2)">
           <StatusIcons />
         </g>
-        {platform === "iphone" ? (
-          <>
-            <rect x={304} y={47} width={47.5} height={2.2} rx={1.1} opacity={0.4} />
-            <rect x={138.4} y={14} width={125.2} height={36.7} rx={18.35} fill="#000" />
-            <circle className="lock-lens" cx={245} cy={32.35} r={5.5} />
-          </>
-        ) : (
-          <circle cx={WIDTH / 2} cy={32} r={11} fill="#000" />
-        )}
+        <rect x={304} y={47} width={47.5} height={2.2} rx={1.1} opacity={0.4} />
+        <rect x={138.4} y={14} width={125.2} height={36.7} rx={18.35} fill="#000" />
+        <circle className="lock-lens" cx={245} cy={32.35} r={5.5} />
         <Clock
           now={now}
           clock={clock}

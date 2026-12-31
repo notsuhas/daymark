@@ -62,3 +62,30 @@
 .lock-camera svg {
   width: 45%;
 }
+
+.lock-android {
+  font-family: "Instrument Sans Variable", Roboto, sans-serif;
+}
+
+.lock-android .lock-time {
+  letter-spacing: -0.03em;
+}
+
+.lock-android .lock-shortcut {
+  width: 12.4%;
+  background: rgb(135 140 150 / 30%);
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.lock-android .lock-shortcut svg {
+  width: 46%;
+}
+
+.lock-call {
+  left: 15%;
+}
+
+.lock-photo {
+  left: 85%;
+}

@@ -1,6 +1,7 @@
 import type { TDesign } from "@daymark/core";
 import type { ReactNode } from "react";
 
+import { AndroidLock } from "./android-lock";
 import { LockScreen } from "./lock-screen";
 import { PhoneSide } from "./phone-side";
 
@@ -43,14 +44,17 @@ export function PhoneFrame(props: IPhoneFrame) {
         <div className="phone-body">
           <div className="phone-screen" style={{ aspectRatio: `${width} / ${height}` }}>
             {children}
-            <LockScreen
-              platform={platform}
-              ratio={height / width}
-              clock={clock}
-              stretch={stretch}
-              widgets={widgets}
-              isPrerendered={isPrerendered}
-            />
+            {platform === "android" ? (
+              <AndroidLock ratio={height / width} />
+            ) : (
+              <LockScreen
+                ratio={height / width}
+                clock={clock}
+                stretch={stretch}
+                widgets={widgets}
+                isPrerendered={isPrerendered}
+              />
+            )}
             <span className="phone-glare" />
           </div>
         </div>
