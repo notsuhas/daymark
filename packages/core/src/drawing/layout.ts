@@ -41,7 +41,7 @@ interface IGrid {
 
 /** The space at the sides, as a share of the width. */
 const MARGIN = 0.1;
-/** With less height than this, a life may put two years in a row. Older links always have more. */
+/** With less height than this, a life may put two years in a row. */
 const ROOMY = 0.5;
 
 export function layoutOf(design: TDesign, today: TDay): ILayout {

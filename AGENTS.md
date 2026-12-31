@@ -2,6 +2,10 @@
 
 Daymark turns a life, a year or a goal into a lock screen wallpaper. A phone downloads the same link every day and gets that day's picture. Read [docs/spec.md](docs/spec.md) before changing behavior.
 
+## This is an alpha
+
+The owner is the only user. Until the owner says otherwise, don't write or keep code for backward compatibility. Rename or remove query parameters, change stored formats and break old links whenever the result is simpler, and delete what you replace. Don't add migrations, fallbacks for old data or support for old links.
+
 ## Commands
 
 - `bun install` sets up the workspace and the pre-commit hook.
@@ -19,13 +23,13 @@ Daymark turns a life, a year or a goal into a lock screen wallpaper. A phone dow
 - `apps/web/src/ui` holds the controls. They are built on UI SDK, so don't add native date, color, range or select inputs. Read `apps/web/node_modules/@ui-sdk/react/docs/llms.txt` before using it, and search `core.md` and `rendering.md` next to it before building a new control.
 - `apps/web/src/styles/tokens.css` is the site's one theme. It never changes with the wallpaper.
 - `apps/web/src/content` holds all user-facing text. Don't write copy inside components.
+- `packages/core/kernel` is written in Blood. Use the `blood` skill in `.agents/skills/blood` before you change it.
 - Group files by domain, with at most 8 files in a folder and 250 lines in a file.
 
 ## Rules that are easy to break
 
 - Workers Free allows 10 ms of CPU per request, and most requests hit a cold Worker. Measure CPU on Cloudflare with `wrangler tail`, because local timings are far lower.
 - Links contain birth dates. Never log a request URL or query.
-- A link has to keep working for years. Add new query parameters as optional and keep the old ones.
 - "Today" depends on the link's time zone. Pass the date in, and never read the clock inside `packages/core`.
 - Commits follow Conventional Commits.
 - Check every page at 320, 1440 and 3440 pixels wide. Content stays in one centered column.
