@@ -2,7 +2,7 @@
 import { $, file, write } from "bun";
 
 const WORKFLOW = ".github/workflows/check.yml";
-const WRANGLER = "apps/web/wrangler.jsonc";
+const WORKER = "apps/web/cloudflare.config.ts";
 
 async function published(name: string, field: string): Promise<string> {
   const value = (await $`bun info ${name} ${field}`.text()).trim();
@@ -54,11 +54,11 @@ async function updateActions(): Promise<void> {
 
 /** Cloudflare changes how Workers behave by date, so the date is a dependency too. */
 async function updateWorkerDate(): Promise<void> {
-  const config = await file(WRANGLER).text();
+  const config = await file(WORKER).text();
   const today = new Date().toISOString().slice(0, 10);
-  const dated = config.replace(/(?<="compatibility_date": ")[^"]*/, today);
+  const dated = config.replace(/(?<=compatibilityDate: ")[^"]*/, today);
 
-  await write(WRANGLER, dated);
+  await write(WORKER, dated);
   await $`bun run --cwd apps/web types`.quiet();
 }
 

@@ -14,9 +14,16 @@ Run `bun run check` before opening a pull request. It runs all checks in paralle
 
 The pre-commit hook runs `bun run static` in a temporary copy of the Git index, and `bun run kernel:check` when the commit touches the kernel. It sees the full staged snapshot, including staged configuration. It leaves unstaged edits and the index alone. Run `git hook run pre-commit` to try it without committing.
 
-On pull requests and pushes to main, GitHub Actions installs from the lockfile, runs the same checks and builds the app.
+On pull requests and pushes to main, GitHub Actions installs from the lockfile and runs the same checks. A second job builds the site and runs the browser tests.
 
 After changing Cloudflare bindings, regenerate their types with `bun run --cwd apps/web types`.
+
+## Tests
+
+A test has to fail when something a person would notice breaks. Don't test defaults, types, constants or what a library does, and don't repeat in a unit test what a browser test already covers.
+
+- Unit tests cover dates, link parsing, layout limits, the PNG itself and what the Worker accepts and refuses. The two drawing codes are compared pixel by pixel.
+- `apps/web/e2e` covers what people do on the site, on six screen sizes. Every journey also fails on any error in the console.
 
 ## Updating
 

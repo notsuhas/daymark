@@ -3,7 +3,7 @@ import { defineConfig } from "vite-plus";
 // Formatting, lint and types for the whole workspace. The site is built by apps/web/vite.config.ts.
 export default defineConfig({
   fmt: {
-    ignorePatterns: ["**/*.gen.ts", "**/*.d.ts", "**/.wrangler/**"],
+    ignorePatterns: ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**"],
   },
   lint: {
     plugins: ["typescript", "import", "react", "oxc", "unicorn"],
@@ -14,7 +14,7 @@ export default defineConfig({
         specifier: "vite-plus/oxlint-plugin",
       },
     ],
-    ignorePatterns: ["**/*.gen.ts", "**/*.d.ts", "**/.wrangler/**"],
+    ignorePatterns: ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**"],
     rules: {
       "max-lines": ["error", 250],
       complexity: ["error", 20],

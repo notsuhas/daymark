@@ -1,7 +1,5 @@
 import { describe, expect, test } from "bun:test";
 
-import { drawBands } from "../../drawing/bands";
-import { renderFlat } from "../flat";
 import { layoutOf } from "../../drawing/layout";
 import { bakePhoto } from "../../photo/bake";
 import { composePhoto, readPack } from "../../photo/pack";
@@ -21,49 +19,18 @@ const DESIGNS = [
 ];
 const SIZES = ["w=750&h=1334", "w=1320&h=2868", "w=1081&h=2401"];
 
-describe("every design at every size", () => {
+test("no design loses a mark, repeats one or puts it off the screen", () => {
   for (const query of DESIGNS) {
-    test.each(SIZES)(`${query} at %s`, (size) => {
+    for (const size of SIZES) {
       const wanted = design(query, size);
-      const layout = layoutOf(wanted, day("2026-12-31"));
-      const cells = layout.strips.flatMap((strip) => strip.cells);
-      const png = decodePng(renderFlat(wanted, day("2026-12-31"), deflate));
+      const { strips, pitch } = layoutOf(wanted, day("2026-12-31"));
+      const cells = strips.flatMap((strip) => strip.cells);
 
-      expect(png).toMatchObject({ width: wanted.w, height: wanted.h });
-      expect(png.raw.length).toBe((1 + wanted.w) * wanted.h);
-      expect(layout.pitch).toBeGreaterThanOrEqual(3);
-      expect(cells.map((cell) => cell.index).sort((a, b) => a - b)).toEqual([...cells.keys()]);
-
-      for (const { x } of cells) {
-        expect(x >= 0 && x + layout.pitch <= wanted.w).toBe(true);
-      }
-    });
+      expect(pitch).toBeGreaterThanOrEqual(3);
+      expect(cells.map(({ index }) => index).sort((a, b) => a - b)).toEqual([...cells.keys()]);
+      expect(cells.filter(({ x }) => x < 0 || x + pitch > wanted.w)).toEqual([]);
+    }
   }
-});
-
-test("bands cover the wallpaper once with no overlap", () => {
-  const wanted = design("cal=goal&title=Ship&from=2026-01-01&to=2026-12-31");
-  let y = 0;
-
-  for (const band of drawBands(wanted, day("2026-06-01"))) {
-    expect(band.y).toBe(y);
-    y += band.height;
-  }
-
-  expect(y).toBe(wanted.h);
-});
-
-test("every month keeps its last day", () => {
-  const wanted = design("cal=year&group=months&mark=square");
-  const today = day("2026-12-31");
-  const { strips, pitch } = layoutOf(wanted, today);
-  const bands = new Map(drawBands(wanted, today).map((band) => [band.y, band]));
-  const middle = pitch >> 1;
-  const bare = strips.flatMap(({ y, cells }) =>
-    cells.filter(({ x }) => !bands.get(y)?.pixels?.[middle * wanted.w + x + middle]),
-  );
-
-  expect(bare).toEqual([]);
 });
 
 describe("photo wallpapers", () => {

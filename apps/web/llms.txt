@@ -2,12 +2,12 @@
 
 > Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts.
 
-Site: https://daymark.theclau.de
-Source code (AGPL-3.0): https://github.com/notsuhas/daymark
+Site: %URL%
+Source code (AGPL-3.0): %REPO%
 
 ## Make a wallpaper link
 
-GET https://daymark.theclau.de/wallpaper.png returns a PNG for today. The design is in the query string.
+GET %URL%/wallpaper.png returns a PNG for today. The design is in the query string.
 
 Required for every calendar:
 
@@ -32,8 +32,9 @@ Optional for every calendar:
 - `widgets`: `none`, `top` or `bottom`
 - `dx`, `dy`: move the grid by -60 to 60 percent of the screen
 - `size`: scale the grid, 40 to 140 percent
+- `lang`: language of the text on the wallpaper. Only `en` for now.
 
-Example: https://daymark.theclau.de/wallpaper.png?cal=year&group=months&w=1206&h=2622&tz=Asia/Kolkata
+Example: %URL%/wallpaper.png?cal=year&group=months&w=1206&h=2622&tz=Asia/Kolkata
 
 A wrong value returns status 400 and JSON with `message` and `field`.
 
@@ -41,4 +42,4 @@ A wrong value returns status 400 and JSON with `message` and `field`.
 
 - Links contain personal details such as a birth date. Don't publish someone's link.
 - Photo backgrounds can only be made on the site.
-- Setup steps for iPhone (Shortcuts) and Android (MacroDroid) are at https://daymark.theclau.de/#setup
+- Setup steps for iPhone (Shortcuts) and Android (MacroDroid) are at %URL%/#setup

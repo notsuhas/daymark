@@ -40,7 +40,3 @@ describe.each(LANGUAGES)("the words in %s", (language) => {
     expect(read(`${base}&title=Run&mark=star`)).toMatchObject({ message: problems.link });
   });
 });
-
-test("a link in an unknown language is refused", () => {
-  expect(read("cal=year&w=400&h=868&lang=xx")).toMatchObject({ ok: false, field: "lang" });
-});

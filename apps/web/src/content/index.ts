@@ -15,7 +15,6 @@ const TEXT: Record<TLanguage, TTranslated<typeof en>> = { en };
 
 /** The one place that chooses the site's language. New links use it too. */
 export const LANGUAGE: TLanguage = "en";
-export const REPO = "https://github.com/notsuhas/daymark";
 
 export const {
   CALENDARS,

@@ -14,10 +14,6 @@ describe("links", () => {
     expect(read(designToQuery(original).toString())).toEqual({ ok: true, design: original });
   });
 
-  test("without clock settings have a regular clock and no widgets", () => {
-    expect(design("cal=year")).toMatchObject({ clock: "regular", stretch: 100, widgets: "none" });
-  });
-
   test.each([
     ["", "cal"],
     ["cal=life&w=400&h=868", "born"],

@@ -1,0 +1,30 @@
+import { bindings, defineConfig } from "cf/config";
+
+import { DEPLOYMENT } from "./site.config.ts";
+
+const { hostname } = new URL(DEPLOYMENT.url);
+
+export default defineConfig({
+  worker: {
+    name: DEPLOYMENT.worker,
+    compatibilityDate: "2026-12-31",
+    compatibilityFlags: ["nodejs_compat"],
+    entrypoint: "src/worker/index.ts",
+    workersDev: true,
+    domains: hostname.endsWith(".workers.dev") ? [] : [hostname],
+    assets: {
+      notFoundHandling: "single-page-application",
+      runWorkerFirst: ["/api/*", "/wallpaper.png", "/p/*"],
+    },
+    env: {
+      PHOTOS: bindings.r2({ name: DEPLOYMENT.photos }),
+      UPLOADS: bindings.rateLimit({ namespace: "4101", simple: { limit: 5, period: 60 } }),
+    },
+    // Links hold birth dates, so requests are never logged or traced. Only errors are.
+    observability: {
+      enabled: true,
+      logs: { enabled: true, invocationLogs: false },
+      traces: { enabled: false },
+    },
+  },
+});

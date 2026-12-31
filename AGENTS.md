@@ -29,7 +29,8 @@ The owner is the only user. Until the owner says otherwise, don't write or keep 
 
 ## Rules that are easy to break
 
-- Workers Free allows 10 ms of CPU per request, and most requests hit a cold Worker. Measure CPU on Cloudflare with `wrangler tail`, because local timings are far lower.
+- Workers Free allows 10 ms of CPU per request, and most requests hit a cold Worker. Measure CPU on Cloudflare with `cf observability tail`, because local timings are far lower.
+- `apps/web/site.config.ts` holds the address, repo and Cloudflare names of this deployment. Never write them anywhere else, because other people host their own copy.
 - Links contain birth dates. Never log a request URL or query.
 - "Today" depends on the link's time zone. Pass the date in, and never read the clock inside `packages/core`.
 - Commits follow Conventional Commits.

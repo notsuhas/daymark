@@ -44,7 +44,7 @@ function fixture(allowed = true) {
       headers: { "content-length": String(length), "cf-connecting-ip": "192.0.2.1" },
     });
 
-  return { fetch, photos, upload };
+  return { env, fetch, photos, upload };
 }
 
 async function expectPng(response: Response, channels: number) {
@@ -70,6 +70,35 @@ test("valid links return a fresh PNG and HEAD sends only headers", async () => {
   expect(head.headers.get("content-type")).toBe("image/png");
   expect(head.headers.get("cache-control")).toBe("no-store");
   expect(head.body).toBeNull();
+});
+
+test("a link without a time zone uses the place it is opened from", async () => {
+  const { env } = fixture();
+  const link = `${ORIGIN}/wallpaper.png?cal=year&w=400&h=868`;
+  const opened = async (query: string, timezone: string) => {
+    const request = Object.assign(new Request(link + query), { cf: { timezone } });
+
+    return Buffer.from(await (await worker.fetch(request, env)).arrayBuffer());
+  };
+  // These two are 25 hours apart, so it's never the same day in both.
+  const [ahead, behind] = ["Pacific/Kiritimati", "Pacific/Pago_Pago"] as const;
+
+  expect((await opened("", ahead)).equals(await opened(`&tz=${ahead}`, behind))).toBe(true);
+  expect((await opened("", ahead)).equals(await opened("", behind))).toBe(false);
+});
+
+test("a failure says nothing about the link that caused it", async () => {
+  const { env } = fixture();
+  const id = "a".repeat(32);
+
+  env.PHOTOS.get = async (key) => {
+    throw new Error(`Can't read ${key}`);
+  };
+
+  const response = await worker.fetch(new Request(`${ORIGIN}/p/${id}.png`), env);
+
+  expect(response.status).toBe(500);
+  expect(await response.text()).not.toContain(id);
 });
 
 test("invalid dates, routes and long queries fail before drawing", async () => {

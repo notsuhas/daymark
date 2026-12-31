@@ -31,7 +31,11 @@ bun run dev
 
 ## Hosting your own
 
-Change `name` and `routes` in [`apps/web/wrangler.jsonc`](apps/web/wrangler.jsonc) to your own, then run `bun run deploy`. Cloudflare creates the photo storage on the first deploy. The free plan is enough.
+1. Change the values in [`apps/web/site.config.ts`](apps/web/site.config.ts) to your own. The address can be a domain on your Cloudflare account or a free `workers.dev` one.
+2. Sign in with `bunx cf auth login`.
+3. Run `bun run deploy`. The first deploy creates the photo storage.
+
+The site's text is in [`apps/web/src/content/en`](apps/web/src/content/en) and its colors are in [`tokens.css`](apps/web/src/styles/tokens.css). Cloudflare's free plan is enough.
 
 ## License
 

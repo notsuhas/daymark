@@ -7,8 +7,8 @@
     "dev": "vp dev",
     "build": "vp build",
     "test:e2e": "playwright test",
-    "deploy": "vp build && wrangler deploy",
-    "types": "wrangler types src/worker/worker-configuration.d.ts",
+    "deploy": "vp build && cf deploy --prebuilt",
+    "types": "cf workers types --output src/worker/worker-configuration.d.ts",
     "images": "bun scripts/share-images.ts"
   },
   "dependencies": {
@@ -21,13 +21,13 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/vite-plugin": "1",
+    "@cloudflare/vite-plugin": "^2.2.3",
     "@playwright/test": "^1.66.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.4.0",
+    "cf": "^1.4.0",
     "vite": "catalog:",
-    "vite-plus": "catalog:",
-    "wrangler": "^4.177.0"
+    "vite-plus": "catalog:"
   }
 }
