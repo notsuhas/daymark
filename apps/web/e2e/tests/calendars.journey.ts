@@ -43,6 +43,8 @@ test("a birthday is picked from the calendar with the keyboard", async ({ page }
   const popover = page.getByRole("dialog", { name: FORM.born });
   const opener = page.getByRole("button", { name: DATE.open(FORM.born) });
 
+  // The years start 30 years back.
+  await page.clock.setFixedTime(new Date("2026-06-15T12:00:00Z"));
   await setup.open("/life");
   await opener.press("Enter");
   await expect(popover.getByRole("option", { name: "1996", exact: true })).toBeFocused();
