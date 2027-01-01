@@ -1,0 +1,112 @@
+/*
+ * Motion on the front page. Text never moves, and everything here is in place without it: while
+ * the page loads, in browsers that can't tie motion to scrolling, and for people who turn it off.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  /* The phone arrives once, then floats. */
+  .hero-phone .phone {
+    animation:
+      arrive 900ms var(--ease-out) backwards,
+      float 3.6s var(--ease-float) 900ms infinite alternate;
+  }
+
+  /* No need to draw it while something covers it. */
+  :root:has([role="dialog"], :popover-open) .hero-phone .phone {
+    animation-play-state: paused;
+  }
+
+  /* Its calendar fills in from the first week. */
+  .hero-phone canvas {
+    animation: fill-in 1.4s var(--ease-in-out) 250ms backwards;
+  }
+
+  @supports (animation-timeline: view()) {
+    /* The phones rise into their cards, each a little after the one before it. */
+    .calendar-card {
+      view-timeline: --card;
+    }
+
+    .calendar-card .phone {
+      --rise: 4rem;
+
+      animation: rise linear both;
+      animation-timeline: --card;
+      animation-range: entry 0% entry 100%;
+    }
+
+    .calendar-card:nth-child(2) .phone {
+      --rise: 6.5rem;
+    }
+
+    .calendar-card:nth-child(3) .phone {
+      --rise: 9rem;
+    }
+
+    /* One line after another, like the steps they belong to. */
+    .how ol {
+      view-timeline: --steps;
+    }
+
+    .how li::before {
+      animation: draw linear both;
+      animation-timeline: --steps;
+      animation-range: entry 20% cover 32%;
+    }
+
+    .how li:nth-child(2)::before {
+      animation-range: cover 24% cover 40%;
+    }
+
+    .how li:nth-child(3)::before {
+      animation-range: cover 32% cover 48%;
+    }
+  }
+}
+
+/* Nothing moves, but the phone still doesn't pop in. */
+@media (prefers-reduced-motion: reduce) {
+  .hero-phone .phone {
+    animation: appear 400ms ease backwards;
+  }
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(2.5rem) scale(0.97);
+  }
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes float {
+  to {
+    translate: 0 -0.75rem;
+  }
+}
+
+@keyframes fill-in {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(var(--rise));
+  }
+}
+
+@keyframes draw {
+  from {
+    transform: scaleX(0);
+  }
+}

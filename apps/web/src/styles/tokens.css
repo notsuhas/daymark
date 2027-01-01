@@ -26,6 +26,9 @@
   --text-l: 1.125rem;
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  /* Slow at both ends and never quick, for something that hangs in the air. */
+  --ease-float: cubic-bezier(0.37, 0, 0.63, 1);
   --shadow-popup: 0 16px 48px rgb(0 0 0 / 55%), 0 0 0 1px var(--line-strong);
 }
 

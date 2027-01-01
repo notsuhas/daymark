@@ -165,9 +165,21 @@ main > section {
 }
 
 .how li {
+  position: relative;
   padding-top: 1.25rem;
   border-top: 1px solid var(--line-strong);
   counter-increment: step;
+}
+
+.how li::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  right: 0;
+  left: 0;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: 0 0;
 }
 
 .how h3::before {
