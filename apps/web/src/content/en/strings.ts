@@ -202,9 +202,14 @@ export const SETUP = {
 } as const;
 
 export const FILM = {
-  title: "Watch the setup on iPhone",
-  detail: "Every tap in Shortcuts, start to finish",
+  titles: {
+    "iphone-27": "Watch the setup on iOS 27",
+    "iphone-26": "Watch the setup on iOS 26",
+    android: "Watch the setup on Android",
+  },
   close: "Close the video",
+  language: "en",
+  captions: "English",
 } as const;
 
 export const QUESTIONS_TITLE = "Questions";

@@ -30,7 +30,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
           title: "Turn off Show Preview and Crop to Subject",
           text: "They're under the arrow on Set Wallpaper Photo. If they stay on, your iPhone waits for you to confirm and crops the picture. Legibility Blur is there too. It blurs the Home Screen, so turn it off if you want to see the dots there.",
         },
-        note: "Press **play** to try it now, and choose **Always Allow** if your iPhone asks. You need a photo wallpaper to replace, so if there's none in the list, add any photo in **Settings**, under **Wallpaper**.",
+        note: "Press **play** to try it now, and choose **Allow** or **Always Allow** if your iPhone asks. You need a photo wallpaper to replace, so if there's none in the list, add any photo in **Settings**, under **Wallpaper**.",
       },
     ],
     troubleshooting: [

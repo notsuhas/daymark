@@ -1,6 +1,6 @@
 import { GUIDES, SETUP } from "../content";
 import { DownloadApp } from "../setup/app-links";
-import { FilmCard } from "../setup/film/film-card";
+import { Films } from "../setup/film/films";
 import { GuideParts } from "../setup/guide-parts";
 import { Accordion } from "../ui/accordion";
 
@@ -10,7 +10,7 @@ export function SetupList() {
     title: SETUP.names[method],
     body: (
       <div className="setup-list-guide">
-        {method === "shortcuts" && <FilmCard id="guide-film" />}
+        <Films method={method} place="guide" />
         <GuideParts parts={GUIDES[method].parts} slots={{ download: <DownloadApp /> }} />
         <h3>{SETUP.trouble}</h3>
         <dl>

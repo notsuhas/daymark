@@ -1,0 +1,46 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.719
+Here's how to put your calendar on your lock screen, on an iPhone with iOS 27.
+
+00:00:05.769 --> 00:00:11.509
+Design your wallpaper on the Daymark site. When you like it, scroll down and copy your link.
+
+00:00:11.559 --> 00:00:14.590
+Now open the Shortcuts app, and tap the plus.
+
+00:00:14.640 --> 00:00:20.445
+If it offers to describe a shortcut, tap Edit. Then tap Automation, and Time of Day.
+
+00:00:20.495 --> 00:00:24.764
+Set the time to 12 AM, so every day starts with a new dot.
+
+00:00:25.940 --> 00:00:30.742
+Tap the arrow to check that it repeats every day, and that Automation is on.
+
+00:00:30.792 --> 00:00:36.810
+Search for Get Contents of URL, and add it. This is what downloads today's wallpaper.
+
+00:00:36.860 --> 00:00:39.528
+Tap the URL, and paste in your link.
+
+00:00:40.082 --> 00:00:42.772
+Under that, add Set Wallpaper Photo.
+
+00:00:44.415 --> 00:00:49.431
+Tap Wallpaper, and pick the one it should replace. It has to be one with a photo.
+
+00:00:49.481 --> 00:00:56.629
+It changes both your lock screen and your home screen. If you only want the lock screen, untick Home Screen here.
+
+00:00:56.679 --> 00:01:05.044
+This part matters. Tap the arrow, and turn everything here off. Otherwise, your iPhone crops the picture, and asks you every time.
+
+00:01:05.094 --> 00:01:08.851
+Tap play to try it. When your iPhone asks, tap Allow.
+
+00:01:09.316 --> 00:01:12.838
+There's nothing to save. Your iPhone already did that.
+
+00:01:12.888 --> 00:01:17.903
+That's it. From now on, your lock screen updates itself every night, at midnight.

@@ -13,7 +13,7 @@ import { Choice } from "../ui/fields/choice";
 import { Panel } from "../ui/panel";
 import { DownloadApp } from "./app-links";
 import { DesignStep } from "./design-step";
-import { FilmCard } from "./film/film-card";
+import { Films } from "./film/films";
 import { GuideParts } from "./guide-parts";
 import { LinkBox } from "./link-box";
 import { PhoneStep } from "./phone-step";
@@ -87,7 +87,7 @@ export function SetupPanel(props: ISetupPanel) {
             />
           )}
           <div className="setup-guide">
-            {method === "shortcuts" && <FilmCard id="panel-film" />}
+            <Films method={method} place="panel" />
             <GuideParts
               parts={guide.parts}
               firstNumber={2}

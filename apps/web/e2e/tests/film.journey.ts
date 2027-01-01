@@ -12,8 +12,8 @@ for (const { name, size } of WINDOWS) {
     page,
   }) => {
     const setup = new Setup(page);
-    const player = page.getByRole("dialog", { name: FILM.title });
-    const card = setup.panel.getByRole("button", { name: FILM.title });
+    const player = page.getByRole("dialog", { name: FILM.titles["iphone-27"] });
+    const card = setup.panel.getByRole("button", { name: FILM.titles["iphone-27"] });
 
     await page.setViewportSize(size);
     await setup.open("/year");
@@ -41,16 +41,29 @@ test("the front page has the film too, and only loads it once it's opened", asyn
   await page.goto("/");
   await page.getByText(SETUP.names.shortcuts).click();
 
-  const card = page.getByRole("button", { name: FILM.title });
+  const card = page.getByRole("button", { name: FILM.titles["iphone-27"] });
 
   await expect(card.locator("img")).toHaveJSProperty("complete", true);
   expect(parts).toEqual([]);
   await card.click();
-  await expect(page.getByRole("dialog", { name: FILM.title })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("dialog", { name: FILM.titles["iphone-27"] })).toBeInViewport({
+    ratio: 1,
+  });
   await expect.poll(() => parts).toContain(206);
 
   const film = page.locator("dialog:popover-open video");
   const seconds = () => film.evaluate((video) => "currentTime" in video && video.currentTime);
 
   await expect.poll(seconds).toBeGreaterThan(0);
+});
+
+test("each way to set up a phone has its own films", async ({ page }) => {
+  const setup = new Setup(page);
+  const films = setup.panel.locator(".film-card");
+
+  await setup.open("/year");
+  await expect(films).toHaveText([/iOS 27/, /iOS 26/]);
+
+  await setup.open("/year", "android");
+  await expect(films).toHaveText([/Android/]);
 });
