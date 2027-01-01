@@ -27,10 +27,13 @@ export function wallpaper(parts: Uint8Array[] | null): Response {
   });
 }
 
+/** Phones ask at midnight exactly, and the clock of one can be a little ahead of this one. */
+const EARLY = 60_000;
+
 /** Uses the design's time zone, or the caller's location for links written by hand. */
 export function todayFor(design: TDesign, request?: Request): TDay {
   const located = request?.cf?.timezone;
   const timeZone = design.tz ?? (typeof located === "string" ? located : "UTC");
 
-  return dayInTimeZone(new Date(), timeZone);
+  return dayInTimeZone(new Date(Date.now() + EARLY), timeZone);
 }
