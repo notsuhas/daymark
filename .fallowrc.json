@@ -1,5 +1,9 @@
 {
-  "entry": ["apps/web/cloudflare.config.ts", "apps/web/src/home/prerender/render.tsx"],
+  "entry": [
+    "apps/web/cloudflare.config.ts",
+    "apps/web/src/home/prerender/render.tsx",
+    "apps/web/film/film.tsx"
+  ],
   "supportEntry": ["tools/lint.config.ts"],
   "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**", "apps/android"],
   "ignoreDependencies": ["@fontsource/inter", "@fontsource/noto-serif"]

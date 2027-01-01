@@ -1,11 +1,10 @@
 // Draws the share image and the home screen icon in the browser of the tests.
 // Run it from anywhere: bun run --cwd apps/web images
-import { designFromQuery, parseDay, renderFlat } from "@daymark/core";
 import { chromium } from "@playwright/test";
 import { join } from "node:path";
-import { constants, deflateRawSync } from "node:zlib";
 
 import { HERO, SITE } from "../src/content";
+import { sampleWallpaper } from "./sample-wallpaper";
 
 const PUBLIC = join(import.meta.dir, "../public");
 const FONT = Bun.resolveSync(
@@ -27,19 +26,6 @@ async function dataUrl(path: string, type: string): Promise<string> {
   return `data:${type};base64,${Buffer.from(await Bun.file(path).arrayBuffer()).toString("base64")}`;
 }
 
-function wallpaper(): string {
-  const parsed = designFromQuery(new URLSearchParams(WALLPAPER));
-  const today = parseDay(DAY);
-
-  if (!parsed.ok || today === undefined) throw new Error("The sample wallpaper is invalid");
-
-  const png = renderFlat(parsed.design, today, (raw) =>
-    deflateRawSync(raw, { finishFlush: constants.Z_FULL_FLUSH }),
-  );
-
-  return `data:image/png;base64,${Buffer.concat(png).toString("base64")}`;
-}
-
 async function shareImage(): Promise<string> {
   const logo = await dataUrl(join(PUBLIC, "favicon.svg"), "image/svg+xml");
 
@@ -57,7 +43,7 @@ async function shareImage(): Promise<string> {
       border-radius: 48px; box-shadow: 0 0 0 3px #8d9097; }
   </style>
   <div class="name"><img src="${logo}">${SITE.name}</div>
-  <h1>${HERO.title}</h1><p>${HERO.note}</p><img class="phone" src="${wallpaper()}">`;
+  <h1>${HERO.title}</h1><p>${HERO.note}</p><img class="phone" src="${sampleWallpaper(WALLPAPER, DAY)}">`;
 }
 
 /** iOS rounds the corners itself, so the icon has to reach them. */

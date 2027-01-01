@@ -1,0 +1,283 @@
+/* What slides or pops up over the editor. */
+.search {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 13px;
+  border-radius: 21px;
+  background: #ebebee;
+}
+
+.search span {
+  flex: 1;
+  color: #8e8e93;
+}
+
+.search .filled {
+  color: #000;
+}
+
+.toolbar,
+.drawer {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  left: 20px;
+  padding: 20px 17px 14px;
+  border-radius: 34px;
+  background: #fdfdfe;
+  box-shadow: 0 6px 30px rgb(0 0 0 / 12%);
+}
+
+.drawer {
+  right: 7px;
+  bottom: -30px;
+  left: 7px;
+  height: 470px;
+  padding-top: 22px;
+}
+
+.tools {
+  display: flex;
+  justify-content: space-between;
+  padding: 15px 11px 0;
+}
+
+.tools span {
+  height: 23px;
+}
+
+.off {
+  opacity: 0.3;
+}
+
+.pills {
+  display: flex;
+  overflow: hidden;
+  gap: 10px;
+  margin: 15px -17px 8px 0;
+}
+
+.pills span {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 13px;
+  border-radius: 20px;
+  background: #ebebee;
+  color: #007aff;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  margin-top: 10px;
+  padding: 0 14px;
+  border-radius: 25px;
+  background: #fff;
+}
+
+.drawer .row {
+  padding: 0 12px;
+}
+
+.row .badge {
+  width: 27px;
+  height: 27px;
+  margin-right: 11px;
+}
+
+.row b {
+  flex: 1;
+  font-weight: 500;
+}
+
+.about {
+  height: 19px;
+  color: #8e8e93;
+}
+
+.shade {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 9%);
+}
+
+.sheet {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  border-radius: 34px 34px 0 0;
+  background: #f2f2f7;
+  box-shadow: 0 -6px 30px rgb(0 0 0 / 10%);
+}
+
+.sheet.tall {
+  top: 56px;
+  padding: 22px 16px 0;
+}
+
+.sheet.half {
+  height: 574px;
+  padding: 16px;
+}
+
+.sheet h3 {
+  padding: 18px 4px 2px;
+  font-size: 20px;
+}
+
+.sheet-search {
+  display: flex;
+  gap: 10px;
+  padding-bottom: 4px;
+}
+
+.sheet-search .search {
+  height: 44px;
+  background: #fff;
+}
+
+.sheet-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sheet-title b {
+  font-weight: 600;
+}
+
+.wallpapers {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding-top: 32px;
+  font-size: 14px;
+}
+
+.wallpapers div {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.wallpapers img,
+.wallpapers .home-ground {
+  display: block;
+  width: 134px;
+  height: 291px;
+  border-radius: 24px;
+  outline: 3.5px solid transparent;
+  outline-offset: 2.5px;
+}
+
+.keyboard {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 11px;
+  padding: 11px 5px 66px;
+  background: #d3d4da;
+  font-size: 23px;
+}
+
+.keyboard div {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.keyboard span {
+  display: grid;
+  place-items: center;
+  width: 33.5px;
+  height: 43px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1px 0 #a5a6ac;
+}
+
+.keyboard .key-wide {
+  width: 84px;
+  background: #b5b7c0;
+}
+
+.keyboard .key-space {
+  width: 208px;
+}
+
+.menu {
+  position: absolute;
+  z-index: 1;
+  border-radius: 24px;
+  background: #fdfdfe;
+  box-shadow: 0 10px 44px rgb(0 0 0 / 20%);
+}
+
+.menu-above {
+  bottom: calc(100% - 4px);
+  left: 128px;
+  padding: 9px 19px;
+  border-radius: 21px;
+  transform-origin: 50% 100%;
+}
+
+.menu-below {
+  top: calc(100% - 4px);
+  left: 14px;
+  display: grid;
+  width: 235px;
+  padding: 9px 0;
+  transform-origin: 30% 0;
+}
+
+.tick {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  height: 44px;
+  padding: 0 19px;
+}
+
+.picker {
+  top: calc(100% + 4px);
+  left: 56px;
+  display: flex;
+  overflow: hidden;
+  justify-content: center;
+  gap: 18px;
+  width: 246px;
+  height: 184px;
+  transform-origin: 20% 0;
+}
+
+.picker::before {
+  content: "";
+  position: absolute;
+  inset: 75px 10px;
+  border-radius: 10px;
+  background: #ededf0;
+}
+
+.wheel {
+  position: relative;
+  width: 42px;
+}
+
+.wheel span {
+  position: absolute;
+  top: 75px;
+  right: 0;
+  left: 0;
+  line-height: 34px;
+  font-size: 20px;
+  text-align: center;
+}
