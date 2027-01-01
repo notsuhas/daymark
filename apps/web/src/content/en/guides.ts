@@ -11,7 +11,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
             text: "Open **Shortcuts** and tap **+**. If you see **Describe a shortcut**, tap **Edit**.",
           },
           { text: "Tap **Automation**, then **Time of Day**." },
-          { text: "Choose a time after midnight, such as **5:00 AM**, and keep **Every Day**." },
+          { text: "Set the time to **12:00 AM** and keep **Every Day**." },
         ],
         note: "On iOS 26, open the **Automation** tab first. Tap **+**, then **Time of Day**, keep **Daily** and select **Run Immediately**.",
       },
@@ -22,11 +22,13 @@ export const GUIDES: Record<TMethod, IGuide> = {
           {
             text: "Below it, add **Set Wallpaper Photo**. Tap **Wallpaper** and pick the one to replace.",
           },
-          { text: "Tap **Lock Screen and Home Screen** and untick **Home Screen**." },
+          {
+            text: "It changes both screens. To leave your Home Screen as it is, tap **Lock Screen and Home Screen** and untick **Home Screen**.",
+          },
         ],
         warning: {
           title: "Turn off Show Preview and Crop to Subject",
-          text: "They're under the arrow on Set Wallpaper Photo. If they stay on, your iPhone waits for you to confirm and crops the picture.",
+          text: "They're under the arrow on Set Wallpaper Photo. If they stay on, your iPhone waits for you to confirm and crops the picture. Legibility Blur is there too. It blurs the Home Screen, so turn it off if you want to see the dots there.",
         },
         note: "Press **play** to try it now, and choose **Always Allow** if your iPhone asks. You need a photo wallpaper to replace, so if there's none in the list, add any photo in **Settings**, under **Wallpaper**.",
       },
@@ -46,7 +48,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
       },
       {
         title: "The day is off by one",
-        body: "Make sure the automation runs after midnight. Your link also keeps the time zone it was made with, so make a new one if you've moved.",
+        body: "Make sure the automation runs at 12:00 AM or later. Your link also keeps the time zone it was made with, so make a new one if you've moved.",
       },
     ],
   },
@@ -58,7 +60,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
         steps: [
           { text: "On your phone, download the app and open the file.", slot: "download" },
           {
-            text: "Android asks if your browser may install apps. Allow it, then tap **Install**.",
+            text: "Android asks if your browser may install apps. Allow it, then tap **Install**. If Play Protect offers to scan the app, tap **Scan app**.",
           },
         ],
         note: "Android asks because the app isn't from Google Play. It's free, has no ads or tracking, and its code is public. You need Android 8 or newer.",
@@ -76,6 +78,10 @@ export const GUIDES: Record<TMethod, IGuide> = {
       {
         title: "Android won't install it",
         body: "In your phone's settings, open your browser under Apps and allow it to install unknown apps. If an older copy is installed from somewhere else, remove that first.",
+      },
+      {
+        title: "The clock covers the calendar",
+        body: "On a Pixel, search your phone's settings for Dynamic clock and turn it off. The clock then stays small, at the top.",
       },
       {
         title: "The wallpaper is cropped",
@@ -99,7 +105,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
         steps: [
           { text: "Install **MacroDroid** from Google Play and tap **Add Macro**." },
           {
-            text: "Add the **Day/Time** trigger. Choose a time after midnight, such as **5:00 AM**, and select all seven days.",
+            text: "Add the **Day/Time** trigger. Set the time to **12:00 AM** and select all seven days.",
           },
           { text: "Turn on **Use Alarm** so it runs on time." },
         ],
@@ -141,7 +147,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
       },
       {
         title: "The day is off by one",
-        body: "Make sure the trigger runs after midnight and that Block next action until complete is on. Your link also keeps the time zone it was made with, so make a new one if you've moved.",
+        body: "Make sure the trigger runs at 12:00 AM or later and that Block next action until complete is on. Your link also keeps the time zone it was made with, so make a new one if you've moved.",
       },
     ],
   },
