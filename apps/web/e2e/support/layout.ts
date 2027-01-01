@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 interface ILayoutProblems {
   sideways: number;
   short: string[];
-  /** Form controls wider than 40rem. The questions on the home page fill their column. */
+  /** Form controls wider than 40rem. Questions and the card of the film fill their column. */
   wide: string[];
   clipped: string[];
 }
@@ -44,7 +44,7 @@ export async function layoutProblems(page: Page): Promise<ILayoutProblems> {
 
     const targets = new Set([...document.querySelectorAll(controls)].map(targetOf));
     const wide = [...targets].filter(isShown).flatMap((target) => {
-      if (target.matches(".ui-accordion-trigger")) return [];
+      if (target.matches(".ui-accordion-trigger, .film-card")) return [];
 
       const { width } = target.getBoundingClientRect();
 

@@ -201,4 +201,10 @@ export const SETUP = {
   trouble: "If something goes wrong",
 } as const;
 
+export const FILM = {
+  title: "Watch the setup on iPhone",
+  detail: "Every tap in Shortcuts, start to finish",
+  close: "Close the video",
+} as const;
+
 export const QUESTIONS_TITLE = "Questions";

@@ -67,6 +67,22 @@ export function CopyIcon() {
   );
 }
 
+export function CloseIcon() {
+  return (
+    <Icon>
+      <path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />
+    </Icon>
+  );
+}
+
+export function PlayIcon() {
+  return (
+    <svg className="ui-icon" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <path d="M5 3.3v9.4c0 .6.65.96 1.16.65l7.6-4.7a.76.76 0 0 0 0-1.3l-7.6-4.7A.76.76 0 0 0 5 3.3Z" />
+    </svg>
+  );
+}
+
 export function PipetteIcon() {
   return (
     <Icon>

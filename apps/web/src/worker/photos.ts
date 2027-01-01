@@ -5,6 +5,8 @@ import { quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
 
 export interface IBindings {
+  /** The files of the site. */
+  FILES: { fetch(request: Request): Promise<Response> };
   /** The address of the list of quotes. */
   QUOTES: string;
   PHOTOS: {

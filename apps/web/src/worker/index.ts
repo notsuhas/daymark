@@ -1,6 +1,7 @@
 import { designFromQuery } from "@daymark/core";
 
 import { kernel } from "./codec";
+import { filmPart } from "./film";
 import { photoWallpaper, savePhoto, type IBindings } from "./photos";
 import { dailyQuote, quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
@@ -20,6 +21,8 @@ function route(request: Request, env: IBindings): Response | Promise<Response> {
   if (url.pathname.startsWith("/p/") && (isRead || request.method === "DELETE")) {
     return photoWallpaper(request, env);
   }
+
+  if (url.pathname.endsWith(".mp4") && isRead) return filmPart(request, env.FILES);
 
   return problem(404, "Nothing lives at this address.");
 }

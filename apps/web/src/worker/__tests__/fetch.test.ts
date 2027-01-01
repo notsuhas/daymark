@@ -16,6 +16,7 @@ const PHOTO = Buffer.concat(
 function fixture(allowed = true) {
   const photos = new Map<string, ArrayBuffer>();
   const env: IBindings = {
+    FILES: { fetch: async () => new Response() },
     QUOTES: "https://quotes.test/list.json",
     PHOTOS: {
       async get(id) {

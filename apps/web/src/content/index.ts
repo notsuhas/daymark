@@ -25,6 +25,7 @@ export const {
   COLOR,
   DATE,
   EDIT,
+  FILM,
   FORM,
   GUIDES,
   HERO,

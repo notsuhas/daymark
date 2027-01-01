@@ -40,6 +40,7 @@ The Worker reads quotes from [storopoli/stoic-quotes](https://github.com/storopo
 
 - `packages/core` holds dates, layout, drawing and PNG assembly. It runs unchanged in the Worker and the browser, so the preview matches the phone.
 - `apps/web/src/worker` is the Worker. `apps/web/src` is the site.
+- `apps/web/film` draws the film of the setup on iPhone. The Worker sends it in parts, because Safari on iPhone asks for that and Cloudflare's own file server doesn't do it.
 - `apps/web/src/content` holds the site's text, and `packages/core/src/words` holds the wallpaper's. See [languages](languages.md).
 
 ## Constraints

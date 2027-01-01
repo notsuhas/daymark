@@ -179,6 +179,10 @@ legend {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .setup-guide > .film {
+    grid-column: 1 / -1;
+  }
+
   .part-design {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
