@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import { MAX_CHAPTERS, parseChapters } from "./chapters";
+import { MAX_MILESTONES, parseMilestones } from "./milestones";
 import { isTimeZone, parseDay } from "./dates";
+import { MAX_OWN_TEXT, ownWords } from "../text/quotes";
 import { GLYPHS } from "../text/glyphs.gen";
 import { THEMES } from "../colors/themes";
 import { LANGUAGES, WORDS, type IWords, type TLanguage } from "../words/words";
@@ -51,7 +52,13 @@ const look = {
   ahead: color.default(DEFAULT.ahead),
   ink: color.default(DEFAULT.ink),
   label: z.enum(["0", "1"]).default("1"),
-  quote: z.enum(["0", "1"]).default("0"),
+  quote: z.enum(["0", "1", "own"]).default("0"),
+  /** What is under the marks when `quote` is `own`. */
+  note: z
+    .string()
+    .max(MAX_OWN_TEXT, because("note"))
+    .refine((value) => !value.trim() || ownWords(value) !== undefined, because("note"))
+    .default(""),
   /** Moves the grid by a percentage of the screen, and scales it. */
   dx: z.coerce.number().min(-60).max(60).default(0),
   dy: z.coerce.number().min(-60).max(60).default(0),
@@ -70,24 +77,31 @@ const look = {
   sky: z.enum(["0", "1"]).default("0"),
 };
 
+const milestones = z
+  .string()
+  .refine((value) => parseMilestones(value) !== undefined, because("milestones"))
+  .default("");
+/** Days that stand out every year, such as birthdays. */
+const dates = milestones;
+
 const designSchema = z
   .discriminatedUnion("cal", [
     z.object({
       cal: z.literal("life"),
       born: date,
       years: z.coerce.number().int().min(60).max(100).default(90),
-      chapters: z
-        .string()
-        .refine((value) => parseChapters(value) !== undefined, because("chapters"))
-        .default(""),
+      chapters: milestones,
       ...look,
     }),
     z.object({
       cal: z.literal("year"),
+      /** How much of the year is shown. Only a whole one can be in groups. */
+      span: z.enum(["year", "quarter", "month", "week"]).default("year"),
       group: z.enum(["whole", "months", "quarters"]).default("whole"),
+      dates,
       ...look,
     }),
-    z.object({ cal: z.literal("goal"), title, from: date, to: date, ...look }),
+    z.object({ cal: z.literal("goal"), title, from: date, to: date, dates, ...look }),
   ])
   .superRefine((design, context) => {
     if (design.h < design.w * 1.3) {
@@ -143,11 +157,12 @@ function languageOf(input: unknown): TLanguage {
 }
 
 function explain(problem: string | undefined, language: TLanguage): string {
-  const { longTitle, longGoal, chapters, ...problems } = WORDS[language].problems;
+  const { longTitle, longGoal, milestones: unnamed, note, ...problems } = WORDS[language].problems;
 
   if (problem === because("longTitle")) return longTitle(MAX_TITLE_LENGTH);
   if (problem === because("longGoal")) return longGoal(MAX_GOAL_DAYS);
-  if (problem === because("chapters")) return chapters(MAX_CHAPTERS);
+  if (problem === because("milestones")) return unnamed(MAX_MILESTONES);
+  if (problem === because("note")) return note(MAX_OWN_TEXT);
 
   return new Map(Object.entries(problems)).get(problem ?? "") ?? problems.link;
 }

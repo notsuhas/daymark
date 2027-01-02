@@ -1,0 +1,38 @@
+/* Settings that start folded. They build on the rows of guide.css. */
+.folds {
+  border-top: 1px solid var(--line);
+}
+
+.ui-fold > .ui-accordion-trigger {
+  justify-content: flex-start;
+}
+
+.ui-fold-value {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: var(--text-s);
+  font-weight: 400;
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* What's chosen can be seen below once it's open. */
+.ui-fold[open] > .ui-accordion-trigger .ui-fold-value {
+  visibility: hidden;
+}
+
+.ui-fold-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+  /* Keeps the rings of focused controls inside, because the fold clips what sticks out. */
+  margin-inline: -4px;
+  padding: 0.25rem 4px 1.75rem;
+}
+
+.ui-fold-body > .hint:not(:first-child) {
+  margin-top: -0.75rem;
+}

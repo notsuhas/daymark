@@ -83,102 +83,30 @@ export const PANEL = {
   title: "Set up your wallpaper",
   lead: (app: string) => `Design it here, then connect it once in ${app}.`,
   design: "Design your wallpaper",
+  phone: "Phone and lock screen",
+  link: "Get your link",
   changePhone: "Change phone",
   missing: "The setup didn't load. Check your connection.",
   reload: "Reload the page",
   done: "Done",
 } as const;
 
-export const FORM = {
-  born: "Your birthday",
-  years: "Count to age",
-  group: "Layout",
-  groups: { whole: "All days", months: "Months", quarters: "Quarters" },
-  goal: "Goal",
-  goalHint: "Run the Lisbon half",
-  from: "Start date",
-  to: "Deadline",
-  phone: "Phone model",
-  phoneFound: "Picked by your screen size. Models with the same size get the same wallpaper.",
-  phoneSearch: "Search phones",
-  phoneEmpty: "No phone by that name. Choose another screen size below.",
-  customGroup: "Another screen size",
-  custom: { iphone: "Other iPhone", android: "Other Android phone" },
-  width: "Width in pixels",
-  height: "Height in pixels",
-} as const;
-
-export const ZONE = {
-  label: "Time zone",
-  follow: "Wherever my phone is",
-  hint: "The day changes at midnight here, even when you travel.",
-  followHint: "Based on your internet connection, so a VPN can shift the day.",
-} as const;
-
-export const LOOK = {
-  theme: "Colors",
-  themes: {
-    classic: "Classic",
-    mono: "Mono",
-    mint: "Mint",
-    ocean: "Ocean",
-  },
-  own: "Custom",
-  fromPhoto: "From photo",
-  colors: { ground: "Background", lived: "Past", today: "Today", ahead: "Ahead", ink: "Text" },
-  label: "Progress text",
-  labelHint: "A small count under the dots.",
-  quote: "Daily quote",
-  quoteHint: "A short quote under the dots, different every day.",
-  quoteHidden: "There's no room for it with this clock and these widgets.",
-} as const;
-
-export const LOCK = {
-  clock: "Clock size",
-  clocks: { small: "Small", regular: "Standard", tall: "Tall" },
-  stretch: "Clock height",
-  widgets: "Widgets",
-  places: { none: "None", top: "Under clock", bottom: "At bottom" },
-  hint: "Match your lock screen, and the dots move out of the way.",
-  smallHint: "The small clock needs iOS 27.",
-  androidHint: "Android lock screens vary, so drag the dots to fit around your clock.",
-} as const;
-
-export const PHOTO = {
-  title: "Background",
-  plain: "Plain",
-  add: "Add photo",
-  change: "Change photo",
-  zoom: "Zoom",
-  dim: "Darken",
-  blur: "Blur",
-  unreadable: "This file can't be opened as a photo. Try a JPEG or PNG.",
-} as const;
-
-export const PREVIEW = {
-  title: "Preview",
-  label: "Preview of today's wallpaper",
-  moveLabel: "What dragging moves",
-  moveMarks: "Move dots",
-  movePhoto: "Move photo",
-  hintMarks: "Drag the dots to move them, or a corner to resize.",
-  hintPhoto: "Drag the photo to move it.",
-  grid: "Position of the dots. Use the arrow keys to move them, and plus or minus to resize.",
-  photo: "Photo position. Use the arrow keys to move it.",
-  corner: "Resize the dots",
-  reset: "Reset",
-} as const;
-
 export const LINK = {
   incomplete: "Finish the design above to get your link.",
   privacy: "Your link contains your details, so keep it private.",
+  secret: "Anyone with this link can see and change your wallpaper, so keep it private.",
   photo:
-    "Creating the link uploads the finished wallpaper. Your original photo stays on this device.",
+    "Creating the link uploads the finished wallpaper. Your original photo stays on this device. Anyone with the link can see the wallpaper and delete it.",
   field: "Your link",
   copy: "Copy",
   copied: "Copied",
   open: "See today's wallpaper",
   openInApp: "Open in the app",
+  makeFirst: "Make your link above first.",
+  uploads: "Photo wallpapers you made in this browser",
+  uploadsHint: "They stay online until you delete them.",
+  removeOne: (place: number) => `Delete photo wallpaper ${place}`,
+  wallpaper: (place: number) => `Photo wallpaper ${place}`,
   create: "Create link",
   creating: "Creating link",
   remove: "Delete this wallpaper",

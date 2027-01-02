@@ -1,15 +1,7 @@
-# Cloudflare adds an analytics script to pages unless they're marked no-transform.
-/
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-/life
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-/year
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-/goal
-  Cache-Control: public, max-age=0, must-revalidate, no-transform
-# The names of these files change with their content, so browsers never need to ask again.
+# The names of these files change with their content, so browsers don't need to ask again. A day is
+# enough, and also how long a browser remembers a file that was missing during a deployment.
 /assets/*
-  Cache-Control: public, max-age=31536000, immutable
+  Cache-Control: public, max-age=86400, immutable
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

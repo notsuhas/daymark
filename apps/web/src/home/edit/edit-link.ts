@@ -1,5 +1,7 @@
+import { pageAt } from "../opener";
+
+const SAVED_PATH = /^\/w\/[0-9a-f]{32}\.png$/;
 const PHOTO_PATH = /^\/p\/[^/]+$/;
-const CALENDARS = ["life", "year", "goal"];
 /** What a design without a time zone is called in the setup page's address. */
 const FOLLOW_PHONE = "auto";
 
@@ -12,15 +14,21 @@ type TEdit = { address: string } | { problem: "photo" | "unknown" };
 export function editOf(text: string): TEdit {
   const link = text.trim();
   const full = /^https?:\/\//i.test(link) ? link : `https://${link}`;
-  const { pathname = "", searchParams: query } = URL.canParse(full)
-    ? new URL(full)
-    : { searchParams: new URLSearchParams() };
+
+  if (!URL.canParse(full)) return { problem: "unknown" };
+
+  const { pathname, searchParams: query, search, hash } = new URL(full);
 
   if (PHOTO_PATH.test(pathname)) return { problem: "photo" };
+  // The key after the # opens the wallpaper, and never leaves the browser.
+  if (SAVED_PATH.test(pathname)) return { address: `/mine${hash}` };
+  // Someone copied the address of this site's own design page.
+  if (pageAt(pathname)) return { address: `${pathname}${search}${hash}` };
 
   const cal = query.get("cal") ?? "";
 
-  if (pathname !== "/wallpaper.png" || !CALENDARS.includes(cal)) return { problem: "unknown" };
+  if (pathname !== "/wallpaper.png" || cal === "mine" || !pageAt(`/${cal}`))
+    return { problem: "unknown" };
 
   query.delete("cal");
   query.delete("lang");

@@ -13,7 +13,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
           { text: "Tap **Automation**, then **Time of Day**." },
           { text: "Set the time to **12:00 AM** and keep **Every Day**." },
         ],
-        note: "On iOS 26, open the **Automation** tab first. Tap **+**, then **Time of Day**, keep **Daily** and select **Run Immediately**.",
+        note: "On iOS 26, open the **Automation** tab first. Tap **+**, then **Time of Day**, keep **Daily** and select **Run Immediately**. Tap **Next**, then **Create New Shortcut**. When the wallpaper is set up, tap the tick to save it.",
       },
       {
         title: "Set the wallpaper",

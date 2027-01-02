@@ -1,25 +1,22 @@
 import { MAX_TITLE_LENGTH, type TParsedDesign } from "@daymark/core";
 
 import { FORM } from "../../content";
-import type { IDraft } from "../../design/draft";
-import { isCustom, phoneFields } from "../../design/phone/phones";
-import { THIS_PHONE } from "../../design/phone/this-phone";
+import { EARLIEST_BIRTH, type IDraft } from "../../design/draft";
 import type { TChange } from "../../design/use-draft";
 import { Choice } from "../../ui/fields/choice";
 import { DateField } from "../../ui/fields/date-field";
-import { PhonePicker } from "../../ui/fields/phone-picker";
 import { Slider } from "../../ui/fields/slider";
 import { TextField } from "../../ui/fields/text-field";
-import { ZonePicker } from "../../ui/fields/zone-picker";
 
 interface ICalendarFields {
   draft: IDraft;
   result: TParsedDesign;
+  hasPhoto: boolean;
   onChange: TChange;
 }
 
 export function CalendarFields(props: ICalendarFields) {
-  const { draft, result, onChange } = props;
+  const { draft, result, hasPhoto, onChange } = props;
 
   // Untouched fields are empty, not wrong.
   const errorFor = (field: keyof IDraft) =>
@@ -32,7 +29,7 @@ export function CalendarFields(props: ICalendarFields) {
           <DateField
             isBirthday
             label={FORM.born}
-            min="1900-01-01"
+            min={EARLIEST_BIRTH}
             value={draft.born}
             error={errorFor("born")}
             onChange={(born) => onChange({ born })}
@@ -48,16 +45,32 @@ export function CalendarFields(props: ICalendarFields) {
       )}
 
       {draft.cal === "year" && (
-        <Choice
-          isWide
-          label={FORM.group}
-          value={draft.group}
-          options={(["whole", "months", "quarters"] as const).map((value) => ({
-            value,
-            label: FORM.groups[value],
-          }))}
-          onChange={(group) => onChange({ group })}
-        />
+        <>
+          {!hasPhoto && (
+            <Choice
+              isWide
+              label={FORM.span}
+              value={draft.span}
+              options={(["year", "quarter", "month", "week"] as const).map((value) => ({
+                value,
+                label: FORM.spans[value],
+              }))}
+              onChange={(span) => onChange({ span })}
+            />
+          )}
+          {(hasPhoto || draft.span === "year") && (
+            <Choice
+              isWide
+              label={FORM.group}
+              value={draft.group}
+              options={(["whole", "months", "quarters"] as const).map((value) => ({
+                value,
+                label: FORM.groups[value],
+              }))}
+              onChange={(group) => onChange({ group })}
+            />
+          )}
+        </>
       )}
 
       {draft.cal === "goal" && (
@@ -86,31 +99,6 @@ export function CalendarFields(props: ICalendarFields) {
           </div>
         </>
       )}
-
-      <PhonePicker
-        isFound={draft.phone === THIS_PHONE?.phone}
-        value={draft.phone}
-        onChange={(phone) => onChange(phoneFields(phone))}
-      />
-      {isCustom(draft.phone) && (
-        <div className="field-pair">
-          <TextField
-            label={FORM.width}
-            inputMode="numeric"
-            value={draft.w}
-            error={errorFor("w")}
-            onChange={(w) => onChange({ w })}
-          />
-          <TextField
-            label={FORM.height}
-            inputMode="numeric"
-            value={draft.h}
-            error={errorFor("h")}
-            onChange={(h) => onChange({ h })}
-          />
-        </div>
-      )}
-      <ZonePicker value={draft.tz} onChange={(tz) => onChange({ tz })} />
     </>
   );
 }

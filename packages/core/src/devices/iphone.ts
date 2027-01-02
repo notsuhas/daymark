@@ -34,10 +34,4 @@ export const IPHONES = [
   ["iPhone 11 Pro Max", 1242, 2688],
   ["iPhone 11 Pro", 1125, 2436],
   ["iPhone 11", 828, 1792],
-  ["iPhone XS Max", 1242, 2688],
-  ["iPhone XS", 1125, 2436],
-  ["iPhone XR", 828, 1792],
-  ["iPhone X", 1125, 2436],
-  ["iPhone 8 Plus", 1080, 1920],
-  ["iPhone 8", 750, 1334],
 ] as const;

@@ -1,3 +1,4 @@
+import { pageAt, PAGES } from "../src/home/opener";
 import { runnerImport, type Plugin, type PluginOption, type ResolvedConfig } from "vite-plus";
 
 const RENDER = "/src/home/prerender/render.tsx";
@@ -12,7 +13,36 @@ type TRender = typeof import("../src/home/prerender/render");
 
 /** Puts the finished front page into index.html, and makes it quick to show. */
 export function frontPage(): PluginOption {
-  return [homePlugin(), stylesPlugin()];
+  return [homePlugin(), stylesPlugin(), addressesPlugin()];
+}
+
+/**
+ * The panel opens over the front page, so its addresses hold the same file. Any other address gets
+ * it too, marked as not found.
+ */
+function addressesPlugin(): Plugin {
+  return {
+    name: "daymark:front-page-addresses",
+    enforce: "post",
+    configureServer({ middlewares }) {
+      middlewares.use((request, _, next) => {
+        if (pageAt(request.url?.split("?")[0] ?? "")) request.url = "/";
+
+        next();
+      });
+    },
+    generateBundle: {
+      order: "post",
+      handler(_, bundle) {
+        const page = bundle["index.html"];
+
+        if (page?.type !== "asset") return;
+
+        for (const name of [...PAGES, "404"])
+          this.emitFile({ type: "asset", fileName: `${name}.html`, source: page.source });
+      },
+    },
+  };
 }
 
 /**

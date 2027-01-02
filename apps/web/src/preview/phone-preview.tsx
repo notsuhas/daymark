@@ -1,4 +1,4 @@
-import type { TDay, TDesign } from "@daymark/core";
+import type { TDay, TDesign, TRecord } from "@daymark/core";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { PREVIEW } from "../content";
@@ -10,6 +10,7 @@ import { Button } from "../ui/button";
 import { Choice } from "../ui/fields/choice";
 import { GridHandle } from "./grid-handle";
 import { isLight, paintWallpaper } from "./paint";
+import { sampleRecord } from "./sample-record";
 import { useDrag } from "./use-drag";
 
 interface IPhonePreview {
@@ -17,23 +18,32 @@ interface IPhonePreview {
   today: TDay;
   platform: "iphone" | "android";
   photo: IPhoto | undefined;
+  /** What was noted so far, or undefined to make it up. */
+  record: TRecord | undefined;
   onChange: TChange;
   onPhotoChange: (photo: IPhoto) => void;
 }
 
 export function PhonePreview(props: IPhonePreview) {
-  const { design, today, platform, photo, onChange, onPhotoChange } = props;
+  const { design, today, platform, photo, record, onChange, onPhotoChange } = props;
   const canvas = useRef<HTMLCanvasElement>(null);
   const [target, setTarget] = useState<"marks" | "photo">("marks");
   const { w, h } = design;
   const isMovingPhoto = photo !== undefined && target === "photo";
   const isMoved = design.dx !== 0 || design.dy !== 0 || design.size !== 100;
   const quote = useQuote(today, design.quote === "1");
-  const background = useMemo(() => photo && renderPhoto(photo, w, h), [photo, w, h]);
+  const background = useMemo(
+    () => photo && renderPhoto(photo, w, h, design.ground),
+    [photo, w, h, design.ground],
+  );
 
   useEffect(() => {
-    if (canvas.current) paintWallpaper(canvas.current, design, today, background, { quote });
-  }, [design, today, background, quote]);
+    if (canvas.current)
+      paintWallpaper(canvas.current, design, today, background, {
+        quote,
+        record: record ?? sampleRecord(today),
+      });
+  }, [design, today, background, quote, record]);
 
   return (
     <div className="preview" data-no-drag>

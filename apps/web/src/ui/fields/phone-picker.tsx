@@ -46,6 +46,10 @@ function search(text: string) {
   return { items: [...ranked, IPHONE, ANDROID], isEmpty: matches.length === 0 };
 }
 
+export function phoneName(id: string): string {
+  return ([...PHONES, IPHONE].find(({ value }) => value === id) ?? ANDROID).name;
+}
+
 export function PhonePicker(props: IPhonePicker) {
   const { value, isFound, onChange } = props;
 

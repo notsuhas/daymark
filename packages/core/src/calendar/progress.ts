@@ -1,5 +1,5 @@
-import { firstDayOfYear, parseDay, yearOf, type TDay } from "./dates";
-import { parseChapters } from "./chapters";
+import { parseDay, periodOf, sameDayIn, yearOf, type TDay } from "./dates";
+import { nextDate, parseMilestones } from "./milestones";
 import type { TDesign } from "./design";
 import { NO_RECORD } from "./record";
 import { noteCaption } from "./notes";
@@ -7,6 +7,8 @@ import { WORDS, type IWords } from "../words/words";
 
 const DAYS_PER_WEEK = 7;
 const WEEKS_PER_ROW = 52;
+/** How many days ahead a date that stands out is announced. */
+const NOTICE = 14;
 
 export interface IProgress {
   total: number;
@@ -34,7 +36,7 @@ export function activeDesign(design: TDesign, today: TDay): TDesign {
 
   const { title: _title, from: _from, to: _to, ...look } = design;
 
-  return { ...look, cal: "year", group: "whole" };
+  return { ...look, cal: "year", span: "year", group: "whole" };
 }
 
 function span(total: number, position: number) {
@@ -49,10 +51,8 @@ function span(total: number, position: number) {
 
 /** Each birthday starts a new row of 52 marks. The 365th and 366th days join the last week. */
 export function weekOfLife(born: TDay, today: TDay): number {
-  const birth = new Date(born * 86_400_000);
-  const birthday = (age: number) =>
-    Date.UTC(birth.getUTCFullYear() + age, birth.getUTCMonth(), birth.getUTCDate()) / 86_400_000;
-  const guess = yearOf(today) - birth.getUTCFullYear();
+  const birthday = (age: number) => sameDayIn(born, yearOf(born) + age);
+  const guess = yearOf(today) - yearOf(born);
   const age = birthday(guess) > today ? guess - 1 : guess;
   const week = Math.floor((today - birthday(age)) / DAYS_PER_WEEK);
 
@@ -78,17 +78,17 @@ export function progressOf(design: TDesign, today: TDay, record = NO_RECORD): IP
     }
 
     case "year": {
-      const year = yearOf(today);
-      const first = firstDayOfYear(year);
-      const progress = span(firstDayOfYear(year + 1) - first, today - first);
+      const { first, next } = periodOf(design.span, today);
+      const progress = span(next - first, today - first);
       const left = progress.total - progress.lived - 1;
 
       return {
         ...progress,
         first,
-        count: left === 0 ? words.lastDay(year) : words.daysLeft(left),
+        count: left === 0 ? words.lastDay(design.span, yearOf(today)) : words.daysLeft(left),
         share: words.percent((progress.lived + 1) / progress.total),
         ...noteCaption(design, { first, today }, record),
+        ...dateAhead(words, design.dates, today),
       };
     }
 
@@ -102,7 +102,12 @@ export function progressOf(design: TDesign, today: TDay, record = NO_RECORD): IP
         first: from,
         headline: design.title,
         ...goalCaption(words, from, to, today),
-        ...(today > from && today < to ? noteCaption(design, { first: from, today }, record) : {}),
+        ...(today > from && today < to
+          ? {
+              ...noteCaption(design, { first: from, today }, record),
+              ...dateAhead(words, design.dates, today),
+            }
+          : {}),
       };
     }
   }
@@ -110,9 +115,15 @@ export function progressOf(design: TDesign, today: TDay, record = NO_RECORD): IP
 
 /** The chapter of a life that today is in. */
 function chapterNow(text: string, today: TDay): { count?: string } {
-  const chapter = parseChapters(text)?.findLast(({ from }) => from <= today);
+  const chapter = parseMilestones(text)?.findLast(({ from }) => from <= today);
 
   return chapter ? { count: chapter.name } : {};
+}
+
+function dateAhead(words: IWords, text: string, today: TDay): { share?: string } {
+  const date = nextDate(text, today, NOTICE);
+
+  return date ? { share: words.dateIn(date.name, date.days) } : {};
 }
 
 function goalCaption(words: IWords, from: TDay, to: TDay, today: TDay) {

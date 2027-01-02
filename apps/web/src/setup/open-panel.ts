@@ -1,6 +1,5 @@
-import { calendarOf, OPENER } from "../home/opener";
+import { OPENER, pageAt, pageOf } from "../home/opener";
 
-const HOME = "/";
 /** Pointing at one of these means the panel is probably wanted soon. */
 const SIGNS = `${OPENER}, a[href="#calendars"]`;
 
@@ -14,7 +13,7 @@ function hideProblem() {
 
 function showProblem() {
   hideProblem();
-  if (window.location.pathname === HOME) return;
+  if (!pageAt(window.location.pathname)) return;
 
   // The page brings the message along, because this script holds no text.
   const message = document.querySelector<HTMLTemplateElement>("template#load-problem");
@@ -46,15 +45,15 @@ function load(): Promise<void> {
 }
 
 function open(event: MouseEvent) {
-  const calendar = calendarOf(event);
+  const page = pageOf(event);
 
-  if (!calendar) return;
+  if (!page) return;
 
   event.preventDefault();
   // Safari doesn't focus a button that's clicked, and closing the panel returns to what had focus.
   if (event.target instanceof HTMLElement) event.target.focus({ preventScroll: true });
 
-  window.history.pushState(null, "", `/${calendar}`);
+  window.history.pushState(null, "", `/${page}`);
   void showWait(event.target, load());
 }
 
@@ -69,7 +68,7 @@ async function showWait(button: EventTarget | null, loaded: Promise<void>) {
 
 /** Back and Forward can lead to a calendar before the panel has loaded. */
 function follow() {
-  if (window.location.pathname === HOME) hideProblem();
+  if (!pageAt(window.location.pathname)) hideProblem();
   else void load();
 }
 
@@ -86,7 +85,7 @@ export function watchForPanel() {
     void load();
   });
 
-  for (const button of document.querySelectorAll(OPENER)) inView.observe(button);
+  for (const button of document.querySelectorAll(`main ${OPENER}`)) inView.observe(button);
 
   document.addEventListener("pointerover", prepare, { passive: true });
   document.addEventListener("focusin", prepare);

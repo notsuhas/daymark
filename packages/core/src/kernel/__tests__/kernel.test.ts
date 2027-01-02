@@ -19,6 +19,8 @@ const CALENDARS = [
   "cal=year&group=months&track=distance&unit=mi&sky=1",
   `cal=life&born=1996-03-14&sky=1&chapters=${LIFE}`,
   "cal=goal&title=Run&from=2023-01-01&to=2027-02-01&track=wins&sky=1",
+  "cal=year&span=month&quote=own&note=Call Mum",
+  "cal=year&span=quarter&sky=1&dates=Anna~1998-02-14~3ddc97;Leap~2000-02-29~4c8dff",
   "cal=goal&title=Tomorrow&from=2026-12-31&to=2027-01-01&label=0",
 ];
 /** Notes on every kind of day, next to days without any. */

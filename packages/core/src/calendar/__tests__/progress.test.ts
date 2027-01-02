@@ -56,6 +56,26 @@ describe("year", () => {
   });
 });
 
+describe("a shorter span", () => {
+  test.each([
+    [
+      "week",
+      "2027-01-03",
+      { first: day("2026-12-28"), total: 7, current: 6, count: "Last day of the week" },
+    ],
+    ["week", "2027-01-04", { first: day("2027-01-04"), total: 7, current: 0, count: "6d left" }],
+    [
+      "month",
+      "2028-02-29",
+      { first: day("2028-02-01"), total: 29, count: "Last day of the month" },
+    ],
+    ["month", "2026-12-31", { first: day("2026-12-01"), total: 31, current: 30 }],
+    ["quarter", "2026-12-01", { first: day("2026-10-01"), total: 92, current: 61 }],
+  ])("of a %s on %s", (span, today, expected) => {
+    expect(progressOf(design(`cal=year&span=${span}`), day(today))).toMatchObject(expected);
+  });
+});
+
 describe("goal", () => {
   const goal = design("cal=goal&title=Ship it&from=2026-12-01&to=2026-12-31");
 

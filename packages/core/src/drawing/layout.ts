@@ -1,4 +1,4 @@
-import { daysInMonth, parseDay, yearOf, type TDay } from "../calendar/dates";
+import { daysInMonth, parseDay, periodOf, yearOf, type TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { lockScreenOf } from "../devices/lock-screen";
 import type { ITextLine } from "../text/text";
@@ -42,6 +42,8 @@ interface IGrid {
 }
 
 /** The space at the sides, as a share of the width. */
+const ONE_WEEK = { blockColumns: 1, columns: 7, rows: 1 };
+const LONGEST_QUARTER = 92;
 const MARGIN = 0.115;
 /** With less height than this, a life may put two years in a row. */
 const ROOMY = 0.45;
@@ -60,7 +62,7 @@ export function layoutOf(design: TDesign, today: TDay): ILayout {
   const grid =
     design.cal === "life"
       ? lifeGrid(design.years, isRoomy ? 0 : width / room)
-      : gridFor(design, yearOf(today), width / room);
+      : gridFor(design, today, width / room);
   const blockRows = Math.ceil(grid.counts.length / grid.blockColumns);
   const unitsWide = grid.blockColumns * (grid.columns + 1) - 1;
   const unitsTall = blockRows * (grid.rows + 1) - 1;
@@ -122,7 +124,7 @@ function textSizes(design: TDesign) {
   const hasLabel = design.label === "1";
   const headline = measure(0.038, 3, hasLabel && design.cal === "goal");
   const caption = measure(0.028, 4.4, hasLabel);
-  const quote = measure(QUOTE.size, 1.4, design.quote === "1" && hasRoomForQuote(design));
+  const quote = measure(QUOTE.size, 1.4, design.quote !== "0" && hasRoomForQuote(design));
   const quoteGap = Math.round(quote.height / 2);
   const total = headline.height + caption.height + quoteGap + quote.height * (QUOTE.lines + 1);
 
@@ -138,7 +140,7 @@ function lifeGrid(years: number, aspect: number): IGrid {
   return { counts: [years * 52], blockColumns: 1, columns, rows };
 }
 
-function gridFor(design: Exclude<TDesign, { cal: "life" }>, year: number, aspect: number): IGrid {
+function gridFor(design: Exclude<TDesign, { cal: "life" }>, today: TDay, aspect: number): IGrid {
   switch (design.cal) {
     case "goal": {
       const total = (parseDay(design.to) ?? 0) - (parseDay(design.from) ?? 0) + 1;
@@ -147,7 +149,13 @@ function gridFor(design: Exclude<TDesign, { cal: "life" }>, year: number, aspect
     }
 
     case "year": {
-      const months = monthLengths(year);
+      const { first, next } = periodOf(design.span, today);
+
+      if (design.span === "week") return { ...ONE_WEEK, counts: [next - first] };
+      if (design.span === "month") return { ...ONE_WEEK, counts: [next - first], rows: 5 };
+      if (design.span === "quarter") return singleBlock(next - first, LONGEST_QUARTER, aspect);
+
+      const months = monthLengths(yearOf(today));
       const days = months.reduce((sum, count) => sum + count, 0);
 
       if (design.group === "months")

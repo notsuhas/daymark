@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { CALENDARS, type TCalendar } from "../content";
+import { ACCOUNT, CALENDARS } from "../content";
+import { pageAt, type TPage } from "../home/opener";
 import { addressOf, draftFromAddress, type IDraft } from "./draft";
 import { THIS_PHONE } from "./phone/this-phone";
 
@@ -14,50 +15,73 @@ export type TChange = (change: TFields | ((current: IDraft) => TFields)) => void
 
 interface IEditor {
   draft: IDraft;
-  /** Whether the setup panel is open. The home page is the only address without a calendar. */
-  isOpen: boolean;
+  /** What the panel shows. It's closed without a page. */
+  page: TPage | undefined;
   change: TChange;
-  open: (calendar: TCalendar) => void;
+  /** A calendar starts a new design that keeps the look of the last one. */
+  open: (page: TPage) => void;
+  /** Opens a saved design, or a new one that starts from it when it has no slot. */
+  edit: (query: string, slot?: number) => void;
   close: () => void;
 }
 
-function isCalendarAddress(): boolean {
-  return window.location.pathname !== "/";
-}
+const pageHere = () => pageAt(window.location.pathname);
 
 /** The design being made. The address holds it too, so a refresh or the Back button keeps it. */
 export function useDraft(): IEditor {
   const [draft, setDraft] = useState(() => draftFromAddress(window.location, THIS_PHONE));
-  const [isOpen, setIsOpen] = useState(isCalendarAddress);
+  const [page, setPage] = useState(pageHere);
   /** An edit the address doesn't hold yet. */
   const unsaved = useRef<IDraft>(undefined);
+  const isDesigning = page !== undefined && page !== "mine";
 
   const change = useCallback<TChange>((next) => {
     setDraft((current) => ({ ...current, ...(typeof next === "function" ? next(current) : next) }));
   }, []);
 
-  const open = (cal: TCalendar) => {
-    const next = { ...draft, cal };
+  const show = (next: TPage, address: string) => {
+    window.history.pushState(null, "", address);
+    setPage(next);
+  };
 
-    window.history.pushState(null, "", addressOf(next, THIS_PHONE));
-    setDraft(next);
-    setIsOpen(true);
+  const open = (next: TPage) => {
+    if (next === "mine") {
+      show(next, "/mine");
+
+      return;
+    }
+
+    const started = { ...draft, cal: next, slot: "" };
+
+    show(next, addressOf(started, THIS_PHONE));
+    setDraft(started);
+  };
+
+  const edit = (query: string, slot?: number) => {
+    const fields = new URLSearchParams(query);
+
+    if (slot !== undefined) fields.set("slot", String(slot));
+
+    const saved = draftFromAddress({ pathname: `/${fields.get("cal")}`, search: `?${fields}` });
+
+    show(saved.cal, addressOf(saved, THIS_PHONE));
+    setDraft(saved);
   };
 
   const close = () => {
     window.history.pushState(null, "", "/");
-    setIsOpen(false);
+    setPage(undefined);
   };
 
   useEffect(() => {
     const restore = () => {
-      const isNowOpen = isCalendarAddress();
+      const next = pageHere();
 
-      setIsOpen(isNowOpen);
+      setPage(next);
 
-      if (!isNowOpen) return;
+      if (!next || next === "mine") return;
 
-      const isUnsaved = window.location.pathname === `/${unsaved.current?.cal}`;
+      const isUnsaved = next === unsaved.current?.cal;
 
       setDraft((isUnsaved && unsaved.current) || draftFromAddress(window.location, THIS_PHONE));
     };
@@ -68,11 +92,13 @@ export function useDraft(): IEditor {
   }, []);
 
   useEffect(() => {
-    document.title = isOpen ? CALENDARS[draft.cal].title : HOME_TITLE;
-  }, [draft.cal, isOpen]);
+    const titles = { mine: ACCOUNT.page, home: HOME_TITLE };
+
+    document.title = isDesigning ? CALENDARS[draft.cal].title : titles[page ?? "home"];
+  }, [draft.cal, isDesigning, page]);
 
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isDesigning) return;
 
     // Browsers limit how often the address may change, and dragging changes the draft constantly.
     unsaved.current = draft;
@@ -83,7 +109,7 @@ export function useDraft(): IEditor {
     }, SAVE_DELAY);
 
     return () => clearTimeout(timer);
-  }, [draft, isOpen]);
+  }, [draft, isDesigning]);
 
-  return { draft, isOpen, change, open, close };
+  return { draft, page, change, open, edit, close };
 }

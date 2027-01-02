@@ -1,5 +1,6 @@
 import { DEPLOYMENT } from "../../site.config";
-import { SITE } from "../content";
+import { ACCOUNT, SITE } from "../content";
+import { lookOf } from "../ui/button";
 import { GitHubIcon } from "../ui/icons";
 
 export function Header() {
@@ -13,10 +14,15 @@ export function Header() {
         </svg>
         {SITE.name}
       </a>
-      <a className="source-link" href={DEPLOYMENT.repo}>
-        <GitHubIcon />
-        {SITE.code}
-      </a>
+      <nav className="header-links">
+        <a className="source-link" href={DEPLOYMENT.repo} aria-label={SITE.code}>
+          <GitHubIcon />
+          <span>{SITE.code}</span>
+        </a>
+        <a className={lookOf({ variant: "secondary" })} href="/mine" data-page="mine">
+          {ACCOUNT.title}
+        </a>
+      </nav>
     </header>
   );
 }

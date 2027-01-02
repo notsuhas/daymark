@@ -3,24 +3,26 @@ import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
 
 import "./styles/ui/index.css";
+import "./styles/guide/fold.css";
 import "./styles/setup.css";
-import type { TCalendar } from "./content";
+import "./styles/account/account.css";
+import { useAccount } from "./account/use-account";
 import { useDraft } from "./design/use-draft";
 import { useToday } from "./design/use-today";
 import { showVisitor } from "./home/live";
-import { calendarOf } from "./home/opener";
+import { pageOf, type TPage } from "./home/opener";
 import { SetupPanel } from "./setup/setup-panel";
 
 /** Follows the buttons on the front page, which React doesn't draw. */
-function useOpeners(open: (calendar: TCalendar) => void) {
+function useOpeners(open: (page: TPage) => void) {
   useEffect(() => {
     const listen = (event: MouseEvent) => {
-      const calendar = calendarOf(event);
+      const page = pageOf(event);
 
-      if (!calendar) return;
+      if (!page) return;
 
       event.preventDefault();
-      open(calendar);
+      open(page);
     };
 
     document.addEventListener("click", listen);
@@ -30,7 +32,8 @@ function useOpeners(open: (calendar: TCalendar) => void) {
 }
 
 function App() {
-  const { draft, isOpen, change, open, close } = useDraft();
+  const { draft, page, change, open, edit, close } = useDraft();
+  const login = useAccount();
   const { born, tz } = draft;
   const today = useToday(tz);
 
@@ -38,7 +41,15 @@ function App() {
   useEffect(() => showVisitor(born, tz), [born, tz]);
 
   return (
-    <SetupPanel draft={draft} today={today} isOpen={isOpen} onChange={change} onClose={close} />
+    <SetupPanel
+      draft={draft}
+      today={today}
+      page={page}
+      login={login}
+      onChange={change}
+      onEdit={edit}
+      onClose={close}
+    />
   );
 }
 

@@ -13,7 +13,7 @@ export default defineConfig({
     workersDev: true,
     domains: hostname.endsWith(".workers.dev") ? [] : [hostname],
     assets: {
-      notFoundHandling: "single-page-application",
+      notFoundHandling: "404-page",
       runWorkerFirst: ["/api/*", "/wallpaper.png", "/p/*", "/w/*", "/assets/*.mp4"],
     },
     env: {

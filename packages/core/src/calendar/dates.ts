@@ -22,8 +22,29 @@ export function yearOf(day: TDay): number {
   return new Date(day * MS_PER_DAY).getUTCFullYear();
 }
 
-export function firstDayOfYear(year: number): TDay {
-  return Date.UTC(year, 0, 1) / MS_PER_DAY;
+/** The same month and day in another year. February 29 becomes March 1 in common years. */
+export function sameDayIn(day: TDay, year: number): TDay {
+  const date = new Date(day * MS_PER_DAY);
+
+  return Date.UTC(year, date.getUTCMonth(), date.getUTCDate()) / MS_PER_DAY;
+}
+
+export type TSpan = "year" | "quarter" | "month" | "week";
+
+/** The first day of the current week, month, quarter or year, and the first of the next one. */
+export function periodOf(span: TSpan, today: TDay): { first: TDay; next: TDay } {
+  if (span === "week") {
+    // 1970 began on a Thursday, and weeks begin on Monday.
+    const first = today - ((((today + 3) % 7) + 7) % 7);
+
+    return { first, next: first + 7 };
+  }
+
+  const length = { year: 12, quarter: 3, month: 1 }[span];
+  const month = Math.floor(new Date(today * MS_PER_DAY).getUTCMonth() / length) * length;
+  const startOf = (at: number) => Date.UTC(yearOf(today), at, 1) / MS_PER_DAY;
+
+  return { first: startOf(month), next: startOf(month + length) };
 }
 
 export function daysInMonth(year: number, month: number): number {

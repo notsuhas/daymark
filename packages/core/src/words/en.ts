@@ -8,7 +8,8 @@ export const EN: IWords = {
   daysLeft: (days) => `${number(days)}d left`,
   percent: (share) => `${Math.round(share * 100)}%`,
   percentOfLife: (share, years) => `${(share * 100).toFixed(1)}% to ${years}`,
-  lastDay: (year) => `Last day of ${year}`,
+  lastDay: (span, year) => `Last day of ${span === "year" ? year : `the ${span}`}`,
+  dateIn: (name, days) => (days === 0 ? name : `${name} in ${number(days)}d`),
   startsIn: (days) => `Starts in ${plural(days, "day")}`,
   wins: (count) => `${number(count)} ${count === 1 ? "win" : "wins"}`,
   losses: (count) => `${number(count)} ${count === 1 ? "loss" : "losses"}`,
@@ -30,6 +31,7 @@ export const EN: IWords = {
     portrait: "Wallpapers are taller than they are wide",
     order: "The deadline has to be after the start date",
     longGoal: (max) => `Goals can be up to ${max} days long`,
-    chapters: (max) => `Each of up to ${max} chapters needs a name, a start date and a color`,
+    note: (max) => `Your text can be up to ${max} characters, in Latin letters`,
+    milestones: (max) => `Each of up to ${max} chapters or dates needs a name, a date and a color`,
   },
 };

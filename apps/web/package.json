@@ -22,7 +22,8 @@
     "pako": "^3.0.3",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "stoic-quotes": "github:storopoli/stoic-quotes"
+    "stoic-quotes": "github:storopoli/stoic-quotes",
+    "uqr": "0.1.3"
   },
   "devDependencies": {
     "@cloudflare/vite-plugin": "^2.2.3",

@@ -1,3 +1,4 @@
+import type { TSpan } from "../calendar/dates";
 import { EN } from "./en";
 
 /** Everything the wallpaper itself can say, and why a link can't be used. */
@@ -6,7 +7,9 @@ export interface IWords {
   daysLeft: (days: number) => string;
   percent: (share: number) => string;
   percentOfLife: (share: number, years: number) => string;
-  lastDay: (year: number) => string;
+  lastDay: (span: TSpan, year: number) => string;
+  /** A date that stands out, and how many days it's away. */
+  dateIn: (name: string, days: number) => string;
   startsIn: (days: number) => string;
   wins: (count: number) => string;
   losses: (count: number) => string;
@@ -28,7 +31,8 @@ export interface IWords {
     portrait: string;
     order: string;
     longGoal: (max: number) => string;
-    chapters: (max: number) => string;
+    note: (max: number) => string;
+    milestones: (max: number) => string;
   };
 }
 

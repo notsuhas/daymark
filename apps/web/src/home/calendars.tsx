@@ -22,7 +22,7 @@ export function Calendars() {
               className={lookOf({ variant: "secondary", size: "l" })}
               form={OPENER}
               formAction={`/${cal}`}
-              data-calendar={cal}
+              data-page={cal}
               aria-label={`${SHOWCASE.open}: ${CALENDARS[cal].name}`}
             >
               {SHOWCASE.open}

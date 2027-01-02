@@ -21,6 +21,7 @@ const TEXT: Record<TLanguage, TTranslated<typeof en>> = { en };
 export const LANGUAGE: TLanguage = "en";
 
 export const {
+  ACCOUNT,
   CALENDARS,
   COLOR,
   DATE,
@@ -30,10 +31,14 @@ export const {
   GUIDES,
   HERO,
   HOW,
+  KEEP,
   LINK,
   LOCK,
   LOOK,
+  MEANING,
+  NOTES,
   PANEL,
+  PHONE_CODE,
   PHOTO,
   PREVIEW,
   QUESTIONS,
@@ -42,5 +47,6 @@ export const {
   SETUP,
   SHOWCASE,
   SITE,
+  WORDING,
   ZONE,
 } = TEXT[LANGUAGE];

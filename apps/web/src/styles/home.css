@@ -35,6 +35,12 @@
   opacity: 0.35;
 }
 
+.header-links {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
 .source-link {
   display: inline-flex;
   align-items: center;
@@ -44,6 +50,22 @@
   font-weight: 500;
   text-decoration: none;
   transition: color 160ms ease;
+}
+
+/* The icon says it on a phone. */
+@media (max-width: 39.99rem) {
+  .source-link {
+    justify-content: center;
+    min-width: 2.75rem;
+  }
+
+  .source-link > span {
+    display: none;
+  }
+
+  .header-links {
+    gap: 0.25rem;
+  }
 }
 
 @media (hover: hover) {

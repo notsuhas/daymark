@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 
 import { THEMES } from "../../../../packages/core/src/colors/themes";
-import { COLOR, LOCK, LOOK } from "../../src/content";
+import { COLOR, LOCK, LOOK, WORDING } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { pixelsUnlikePicture } from "../support/marks";
 import { Setup } from "../support/setup";
@@ -42,8 +42,8 @@ test("the count and the daily line change the link", async ({ page }) => {
 
   await setup.open("/year");
   await setup.expectLink({ label: "1", quote: "0" });
-  await page.getByRole("switch", { name: LOOK.label }).click();
-  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await page.getByRole("switch", { name: WORDING.label }).click();
+  await setup.choose(WORDING.quote, WORDING.quotes["1"]);
   await setup.expectLink({ label: "0", quote: "1" });
   await setup.expectPng(1206, 2622);
 });
@@ -55,14 +55,14 @@ test("a daily quote shows in the preview and on the wallpaper, unless there is n
 
   await setup.open("/year");
 
-  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.choose(WORDING.quote, WORDING.quotes["1"]);
   await setup.expectLink({ quote: "1" });
   await expect.poll(() => pixelsUnlikePicture(setup)).toBe(0);
 
   await setup.choose(LOCK.clock, LOCK.clocks.tall);
   await page.getByRole("slider", { name: LOCK.stretch }).press("End");
   await setup.choose(LOCK.widgets, LOCK.places.bottom);
-  await expect(setup.panel.getByText(LOOK.quoteHidden)).toBeVisible();
+  await expect(setup.panel.getByText(WORDING.quoteHidden)).toBeVisible();
   await expect.poll(() => pixelsUnlikePicture(setup)).toBe(0);
 });
 

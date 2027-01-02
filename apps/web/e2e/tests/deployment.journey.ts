@@ -26,3 +26,8 @@ test("Android can check that the app may open this site's links", async ({ reque
     },
   ]);
 });
+
+test("a file that doesn't exist is not found", async ({ request }) => {
+  expect((await request.get("/assets/gone.js")).status()).toBe(404);
+  expect((await request.get("/mine")).status()).toBe(200);
+});

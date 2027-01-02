@@ -1,7 +1,7 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import type { TRecord } from "../calendar/record";
-import type { IQuote } from "../text/quotes";
+import { ownWords, type IQuote } from "../text/quotes";
 import type { ITextLine } from "../text/text";
 import type { ILayout } from "./layout";
 import { progressOf } from "../calendar/progress";
@@ -22,10 +22,11 @@ export function labelsOf(
   design: TDesign,
   today: TDay,
   layout: ILayout,
-  quote: IQuote | undefined,
+  daily: IQuote | undefined,
   record?: TRecord,
 ): ILabel[] {
   const { headline, count, share } = progressOf(design, today, record);
+  const quote = design.quote === "own" ? ownWords(design.note) : daily;
   const labels: ILabel[] = [];
 
   const add = (line: ITextLine | undefined, ...[first, second]: (ISpan | undefined)[]) => {

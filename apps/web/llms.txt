@@ -1,6 +1,6 @@
 # Daymark
 
-> Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts. Inspired by The Life Calendar (https://thelifecalendar.com) and Tim Urban's Your Life in Weeks (https://waitbutwhy.com/2014/05/life-weeks.html).
+> Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. It needs no account. Someone can also save a wallpaper with a passkey, and then change it behind a link that stays the same. Inspired by The Life Calendar (https://thelifecalendar.com) and Tim Urban's Your Life in Weeks (https://waitbutwhy.com/2014/05/life-weeks.html).
 
 Site: %URL%
 Source code (AGPL-3.0): %REPO%
@@ -15,8 +15,11 @@ Required for every calendar:
 - `w`, `h`: screen size in pixels, portrait. `w` is 320 to 2200 and `h` is 568 to 3600.
 
 Required for `life`: `born` (YYYY-MM-DD). Optional: `years` (60 to 100, default 90).
-Optional for `year`: `group` (`whole`, `months` or `quarters`).
+Optional for `life`: `chapters`, up to 7 parts of a life with a name, a first day and a color, such as `School~2002-06-01~4c8dff;College~2014-08-01~b07cff`.
+Optional for `year`: `group` (`whole`, `months` or `quarters`) and `span` (`year`, `quarter`, `month` or `week`).
 Required for `goal`: `title` (up to 32 Latin characters), `from` and `to` (YYYY-MM-DD, up to 1500 days).
+
+Optional for `year` and `goal`: `dates`, days that come back every year, in the format of `chapters`.
 
 Optional for every calendar:
 
@@ -24,7 +27,8 @@ Optional for every calendar:
 - `ground`: background color as six hex digits without `#`
 - `lived`, `today`, `ahead`, `ink`: colors as six hex digits, or eight to include opacity. `ink` is the title and the percentage, the count and the author use `today`, and the quote uses `lived`
 - `label`: `0` hides the text
-- `quote`: `1` adds a short quote, a new one every day. A tall clock with widgets can leave no room for it.
+- `quote`: `1` adds a short quote, a new one every day. A tall clock with widgets can leave no room for it. `own` shows the text in `note` instead, up to 120 characters.
+- `sky`: `1` adds a faint picture made of dots around the calendar, a new one every night
 - `clock`: `small`, `regular` or `tall`, to match an iPhone lock screen
 - `stretch`: 0 to 100, how far down a `tall` clock reaches
 - `widgets`: `none`, `top` or `bottom`
@@ -38,6 +42,7 @@ A wrong value returns status 400 and JSON with `message` and `field`.
 
 ## Good to know
 
+- Wins, losses and distances (`track=wins`, `track=distance`) only work in a saved wallpaper. Its link looks like %URL%/w/<id>.png#<key>, and the key lets anyone change it. The requests are described in %REPO%/blob/main/docs/spec.md.
 - Links contain personal details such as a birth date. Don't publish someone's link.
 - Photo backgrounds can only be made on the site.
 - The Android app that sets the wallpaper each day: %REPO%/releases/latest

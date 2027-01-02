@@ -1,4 +1,4 @@
-import { CALENDARS, EDIT, FORM, HERO, LINK, LOOK, SHOWCASE } from "../../src/content";
+import { CALENDARS, EDIT, FORM, HERO, LINK, SHOWCASE, WORDING } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -7,7 +7,7 @@ test("a refresh keeps the design", async ({ page }) => {
 
   await setup.open("/goal");
   await setup.field(FORM.goal).fill("Ship it");
-  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.choose(WORDING.quote, WORDING.quotes["1"]);
   await setup.expectLink({ title: "Ship it", quote: "1" });
   await expect(page).toHaveURL(/\/goal\?.*quote=1/);
 
@@ -53,7 +53,7 @@ test("closing and opening another calendar keeps the look", async ({ page }) => 
   const setup = new Setup(page);
 
   await setup.open("/year");
-  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.choose(WORDING.quote, WORDING.quotes["1"]);
   await page.keyboard.press("Escape");
   await setup.expectClosed();
   await page.getByRole("button", { name: `${SHOWCASE.open}: ${CALENDARS.goal.name}` }).click();
@@ -69,7 +69,7 @@ test("the copy button puts the link on the clipboard", async ({ page, context })
   await setup.open("/year");
 
   const link = await setup.link.inputValue();
-  const copy = setup.panel.getByRole("button", { name: LINK.copy });
+  const copy = setup.panel.getByRole("button", { name: LINK.copy }).first();
   const copied = setup.panel.getByRole("button", { name: LINK.copied });
 
   await copy.click();

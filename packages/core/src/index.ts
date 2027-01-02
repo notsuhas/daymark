@@ -1,11 +1,12 @@
 export { drawBands, type IBand, type IDaily } from "./drawing/bands";
 export {
-  chapterName,
-  MAX_CHAPTER_NAME,
-  MAX_CHAPTERS,
-  parseChapters,
-  writeChapters,
-} from "./calendar/chapters";
+  milestoneName,
+  MAX_MILESTONE_NAME,
+  MAX_MILESTONES,
+  parseMilestones,
+  splitMilestones,
+  writeMilestones,
+} from "./calendar/milestones";
 export { NO_RECORD, readRecord, type IDayRecord, type TRecord } from "./calendar/record";
 export { inksOf } from "./drawing/inks";
 export { parseColor } from "./colors/colors";
@@ -27,7 +28,7 @@ export { kernelOf, type IKernel } from "./kernel/kernel";
 export { bakePhoto } from "./photo/bake";
 export { composePhoto, readPack, type IPhotoTools } from "./photo/pack";
 export { hasRoomForQuote, layoutOf } from "./drawing/layout";
-export { quoteOn, type IQuote } from "./text/quotes";
+export { MAX_OWN_TEXT, quoteOn, type IQuote } from "./text/quotes";
 export { LEVELS } from "./drawing/stencils";
 export { activeDesign, progressOf, turnOf, weekOfLife } from "./calendar/progress";
 export { THEMES, type ITheme } from "./colors/themes";

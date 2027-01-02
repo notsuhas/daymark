@@ -1,6 +1,6 @@
 import { devices } from "@playwright/test";
 
-import { FORM, LOCK, PANEL, ZONE } from "../../src/content";
+import { FORM, LOCK, ZONE } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -100,13 +100,6 @@ test.describe("on an iPhone 15 Pro Max", () => {
 
     await page.goto("/year");
 
-    const suggested = setup.panel.getByRole("button", { name: PANEL.continueWith("iPhone") });
-
-    await expect(setup.panel.locator("[aria-current=true]")).toContainText("iPhone");
-    // The address is saved a moment later, and must not answer the question by itself.
-    await page.waitForTimeout(500);
-    await page.reload();
-    await suggested.tap();
     await setup.expectReady();
     await expect(picked("iPhone 15 Pro Max")).toBeVisible();
     await expect(page.getByText(FORM.phoneFound)).toBeVisible();

@@ -41,7 +41,12 @@ export function movePhoto(
 }
 
 /** Shrinking and enlarging again blurs the photo in every browser, unlike canvas filters. */
-export function renderPhoto(photo: IPhoto, width: number, height: number): HTMLCanvasElement {
+export function renderPhoto(
+  photo: IPhoto,
+  width: number,
+  height: number,
+  ground: string,
+): HTMLCanvasElement {
   const canvas = canvasOf(width, height);
   const context = canvas.getContext("2d");
 
@@ -73,6 +78,9 @@ export function renderPhoto(photo: IPhoto, width: number, height: number): HTMLC
     current = larger;
   }
 
+  // Parts of a picture can be see-through, and a wallpaper can't.
+  context.fillStyle = `#${ground}`;
+  context.fillRect(0, 0, width, height);
   context.imageSmoothingQuality = "high";
   context.drawImage(current, 0, 0, width, height);
   context.fillStyle = `rgba(0, 0, 0, ${photo.dim / 100})`;

@@ -1,4 +1,4 @@
-import { parseChapters } from "../calendar/chapters";
+import { datesBetween, parseMilestones } from "../calendar/milestones";
 import { parseDay, type TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { weekOfLife, type IProgress } from "../calendar/progress";
@@ -28,12 +28,21 @@ export function stretchesOf(design: TDesign, progress: IProgress, record: TRecor
   if (design.cal === "life") {
     addChapters(design.born, design.chapters, lived, add);
   } else {
-    const inkOf = progress.first === undefined ? undefined : noteInk(design, progress, record);
+    const { first = 0, total } = progress;
+    const inkOf = noteInk(design, progress, record);
+    const dates = datesBetween(design.dates, first, first + total - 1);
+    const dateInk = (index: number) => {
+      const place = dates.get(first + index);
 
-    if (inkOf) for (let i = 0; i < lived; i++) add(i + 1, inkOf(i) ?? INK.quiet);
-    else add(lived, INK.lived);
+      return place === undefined ? undefined : INK.milestone + place;
+    };
 
-    if (current !== undefined) add(current + 1, inkOf?.(current) ?? INK.today, true);
+    for (let i = 0; i < total; i++) {
+      const isToday = i === current;
+      const plain = i < lived ? INK.quiet : INK.ahead;
+
+      add(i + 1, inkOf?.(i) ?? dateInk(i) ?? (isToday ? INK.today : plain), isToday);
+    }
   }
 
   if (current !== undefined) add(current + 1, INK.today, true);
@@ -52,9 +61,9 @@ function addChapters(
   const birth = parseDay(born) ?? 0;
   let ink: number = INK.lived;
 
-  for (const [i, { from }] of (parseChapters(text) ?? []).entries()) {
+  for (const [i, { from }] of (parseMilestones(text) ?? []).entries()) {
     add(Math.min(from > birth ? weekOfLife(birth, from) : 0, lived), ink);
-    ink = INK.chapter + i;
+    ink = INK.milestone + i;
   }
 
   add(lived, ink);

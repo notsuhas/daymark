@@ -1,5 +1,5 @@
 import { GUIDES, SETUP } from "../content";
-import { DownloadApp } from "../setup/app-links";
+import { DownloadApp } from "../setup/link/app-links";
 import { Films } from "../setup/film/films";
 import { GuideParts } from "../setup/guide-parts";
 import { Accordion } from "../ui/accordion";

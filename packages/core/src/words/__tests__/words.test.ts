@@ -19,7 +19,8 @@ describe.each(LANGUAGES)("the words in %s", (language) => {
         words.daysLeft(count),
         words.percent(count / 1234),
         words.percentOfLife(count / 1234, 90),
-        words.lastDay(2027),
+        ...(["year", "quarter", "month", "week"] as const).map((span) => words.lastDay(span, 2027)),
+        words.dateIn("Mum", count),
         words.startsIn(count),
       ]),
     ].join("");

@@ -12,6 +12,9 @@ const CALENDARS = [
   "cal=year&quote=1",
   "cal=year&group=months&quote=1",
   "cal=year&group=quarters&quote=1",
+  "cal=year&span=quarter",
+  "cal=year&span=month&quote=1",
+  "cal=year&span=week",
   "cal=goal&title=Ship&from=2026-01-01&to=2030-01-01&quote=1",
   "cal=goal&title=Ship&from=2026-12-30&to=2026-12-31",
 ];

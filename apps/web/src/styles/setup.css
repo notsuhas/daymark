@@ -170,6 +170,45 @@ legend {
   font-weight: 500;
 }
 
+/* On a phone the preview stays in view, small, while the choices scroll under it. */
+@media (max-width: 51.99rem) and (min-height: 36rem) {
+  .part-design {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .part-design .preview {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    order: -1;
+    margin: 0 calc(clamp(1.25rem, 6vw, 4.5rem) * -1) 1.5rem;
+    padding-block: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    background: var(--bg);
+  }
+
+  .part-design > h3 {
+    order: -2;
+  }
+
+  .preview .phone {
+    width: calc(38svh * 0.47);
+  }
+
+  .preview > .hint,
+  .preview-title > span {
+    display: none;
+  }
+
+  .preview-title {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.75rem;
+    width: auto;
+  }
+}
+
 @media (min-width: 52rem) {
   .part-design .part-body {
     margin-inline-start: 2.9rem;

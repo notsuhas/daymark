@@ -28,7 +28,7 @@ export class Setup {
   async open(address: string, platform: TPlatform = "iphone") {
     await this.page.goto(address);
 
-    if (!address.includes("?")) await this.pickPlatform(platform);
+    if (!address.includes("?") && !(await this.knowsPhone())) await this.pickPlatform(platform);
 
     await this.expectReady();
   }
@@ -36,7 +36,20 @@ export class Setup {
   /** The panel hears the keyboard once focus is in it, a few frames after it shows. */
   async expectReady() {
     await expect(this.grid).toBeVisible();
+    await this.unfold();
     await expect(this.page.locator("[role=dialog]:focus, [role=dialog] :focus")).toHaveCount(1);
+  }
+
+  /** On a phone, the page can tell which kind it is. */
+  private knowsPhone(): Promise<boolean> {
+    return this.page.evaluate(() => /iPhone|Android/.test(navigator.userAgent));
+  }
+
+  /** Opens every part of the form, so each choice can be reached. */
+  async unfold() {
+    await this.panel
+      .locator(".folds > details:not([open]) > summary")
+      .evaluateAll((rows) => rows.forEach((row) => row instanceof HTMLElement && row.click()));
   }
 
   async pickPlatform(platform: TPlatform) {

@@ -25,6 +25,7 @@ interface IEntry {
 }
 
 const MAX_TEXT = 200;
+export const MAX_OWN_TEXT = 120;
 const MAX_AUTHOR = 40;
 
 /**
@@ -53,6 +54,13 @@ export function quoteOn(list: unknown, today: TDay): IQuote | undefined {
   return undefined;
 }
 
+/** What people write themselves. It has no author, and is undefined when it can't be drawn. */
+export function ownWords(text: string): IQuote | undefined {
+  const lines = linesOf(text);
+
+  return lines && { lines, author: "" };
+}
+
 function isEntry(value: unknown): value is IEntry {
   return (
     typeof value === "object" &&
@@ -67,19 +75,25 @@ function isEntry(value: unknown): value is IEntry {
 function quoteOf(entry: IEntry): IQuote | undefined {
   if (entry.text.length > MAX_TEXT || entry.author.length > MAX_AUTHOR) return undefined;
 
-  const text = entry.text
+  const author = entry.author.trim().toUpperCase();
+  const lines = author && widthOf(author, GLYPHS) >= 0 ? linesOf(entry.text) : undefined;
+
+  return lines && { lines, author };
+}
+
+/** Splits text into even lines, unless it's too long or has letters that the font doesn't. */
+function linesOf(raw: string): string[] | undefined {
+  const text = raw
     .trim()
     .replaceAll(/(^|\s)"/g, "$1“")
     .replaceAll('"', "”")
     .replaceAll("'", "’");
-  const author = entry.author.trim().toUpperCase();
-  const isDrawable = author && widthOf(author, GLYPHS) >= 0 && widthOf(text, SERIF) > 0;
 
-  if (!isDrawable) return undefined;
+  if (!(widthOf(text, SERIF) > 0)) return undefined;
 
   const lines = balance(wordsOf(text));
 
-  return lines.length > QUOTE.lines ? undefined : { lines: lines.map((line) => line.text), author };
+  return lines.length > QUOTE.lines ? undefined : lines.map((line) => line.text);
 }
 
 /** NaN when the font doesn't have every letter. */

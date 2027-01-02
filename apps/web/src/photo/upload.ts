@@ -36,7 +36,7 @@ export async function deleteWallpaper(path: string): Promise<boolean> {
 }
 
 function bake(photo: IPhoto, design: TDesign): Promise<Blob> {
-  const canvas = renderPhoto(photo, design.w, design.h);
+  const canvas = renderPhoto(photo, design.w, design.h, design.ground);
   const pixels = canvas.getContext("2d")?.getImageData(0, 0, design.w, design.h).data;
 
   if (!pixels) return Promise.reject(new Error("This browser can't read the photo"));

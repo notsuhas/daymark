@@ -7,71 +7,65 @@ import { themeOf } from "../../design/theme";
 import type { TChange } from "../../design/use-draft";
 import { colorsFrom } from "../../photo/photo-colors";
 import type { IPhoto } from "../../photo/photo";
-import { Toggle } from "../../ui/fields/toggle";
-import { ColorFields } from "./color-fields";
+import { ColorField } from "../../ui/fields/color-field";
+
+const ROLES = ["ground", "lived", "today", "ahead", "ink"] as const;
 
 interface ILookFields {
   draft: IDraft;
   photo: IPhoto | undefined;
-  /** The lock screen can leave too little room for a quote. */
-  isQuoteShown: boolean;
   onChange: TChange;
 }
 
 export function LookFields(props: ILookFields) {
-  const { draft, photo, isQuoteShown, onChange } = props;
+  const { draft, photo, onChange } = props;
   const theme = themeOf(draft);
   const [isEditing, setIsEditing] = useState(!theme);
 
   return (
-    <>
-      <fieldset className="themes">
-        <legend>{LOOK.theme}</legend>
-        <div className="theme-options">
-          {THEMES.map(({ id, ground, lived, today, ahead, ink }) => (
-            <ThemeButton
-              key={id}
-              name={LOOK.themes[id]}
-              colors={[ground, lived, today, ahead]}
-              isChosen={!isEditing && theme?.id === id}
-              onClick={() => {
-                setIsEditing(false);
-                onChange({ ground, lived, today, ahead, ink });
-              }}
-            />
-          ))}
-          {photo && (
-            <ThemeButton
-              name={LOOK.fromPhoto}
-              colors={[draft.ground, ...Object.values(colorsFrom(photo))]}
-              onClick={() => onChange(colorsFrom(photo))}
-            />
-          )}
+    <fieldset className="themes">
+      <legend>{LOOK.theme}</legend>
+      <div className="theme-options">
+        {THEMES.map(({ id, ground, lived, today, ahead, ink }) => (
           <ThemeButton
-            name={LOOK.own}
-            colors={[draft.ground, draft.lived, draft.today, draft.ahead]}
-            isChosen={isEditing}
-            onClick={() => setIsEditing(true)}
+            key={id}
+            name={LOOK.themes[id]}
+            colors={[ground, lived, today, ahead]}
+            isChosen={!isEditing && theme?.id === id}
+            onClick={() => {
+              setIsEditing(false);
+              onChange({ ground, lived, today, ahead, ink });
+            }}
           />
-        </div>
-        {isEditing && <ColorFields draft={draft} onChange={onChange} />}
-      </fieldset>
-
-      <div className="toggles">
-        <Toggle
-          label={LOOK.label}
-          hint={LOOK.labelHint}
-          isOn={draft.label === "1"}
-          onChange={(isOn) => onChange({ label: isOn ? "1" : "0" })}
-        />
-        <Toggle
-          label={LOOK.quote}
-          hint={isQuoteShown ? LOOK.quoteHint : LOOK.quoteHidden}
-          isOn={draft.quote === "1"}
-          onChange={(isOn) => onChange({ quote: isOn ? "1" : "0" })}
+        ))}
+        {photo && (
+          <ThemeButton
+            name={LOOK.fromPhoto}
+            colors={[draft.ground, ...Object.values(colorsFrom(photo))]}
+            onClick={() => onChange(colorsFrom(photo))}
+          />
+        )}
+        <ThemeButton
+          name={LOOK.own}
+          colors={[draft.ground, draft.lived, draft.today, draft.ahead]}
+          isChosen={isEditing}
+          onClick={() => setIsEditing(true)}
         />
       </div>
-    </>
+      {isEditing && (
+        <div className="colors">
+          {ROLES.map((role) => (
+            <ColorField
+              key={role}
+              label={LOOK.colors[role]}
+              hasOpacity={role !== "ground"}
+              value={draft[role]}
+              onChange={(value) => onChange({ [role]: value })}
+            />
+          ))}
+        </div>
+      )}
+    </fieldset>
   );
 }
 

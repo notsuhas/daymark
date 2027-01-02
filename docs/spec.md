@@ -15,17 +15,20 @@ Wins, losses, distances and taking turns need the login, because they need a pla
 
 ## Calendars
 
-| Kind   | One mark is | Needs                       | Finished state                                         |
-| ------ | ----------- | --------------------------- | ------------------------------------------------------ |
-| `life` | a week      | birth date, 60 to 100 years | full grid                                              |
-| `year` | a day       | nothing                     | starts again on January 1                              |
-| `goal` | a day       | title, start date, deadline | full grid, congratulations the next day, then the year |
+| Kind   | One mark is | Needs                       | Finished state                                          |
+| ------ | ----------- | --------------------------- | ------------------------------------------------------- |
+| `life` | a week      | birth date, 60 to 100 years | full grid                                               |
+| `year` | a day       | nothing                     | starts again with the next year, quarter, month or week |
+| `goal` | a day       | title, start date, deadline | full grid, congratulations the next day, then the year  |
 
 ## What the dots can say
 
 - `track=wins` colors the days of a year or a goal by their note: `win` or `loss`. A year leaves a day without a note quiet. A goal is a promise for every day, so from its first note on, a day without one counts as missed.
 - `track=distance` ranks the days against each other in four steps of brightness, so one very long day doesn't dim the rest. The caption adds them up in `unit` (`km`, `mi`).
 - `chapters` colors a life: `School~2002-06-01~4c8dff;College~2014-08-01~b07cff`, with up to 7 of them.
+- `dates` marks days that come back every year, such as birthdays, in the same format as `chapters`. A year and a goal show them in their color. From two weeks before, the caption names the next one.
+- `span` makes a year calendar show one `quarter`, `month` or `week` instead. Weeks start on Monday.
+- `quote=own` shows your own words from `note` (up to 120 characters) where the quote of the day would be.
 - `sky=1` fills the space above and below the calendar with a faint picture made of dots. It is different every night and the same on every phone of its size. One in six nights shows the moon in its real phase. Nothing there has to be read, because the clock and the buttons cover parts of it. Photo wallpapers don't have it.
 
 ## Links
@@ -51,7 +54,10 @@ The link for the phone is `https://<site>/w/<id>.png#<key>`. The key is 32 hex c
 
 ## Setting one up
 
-- On a phone, the setup page still asks for the phone, but has already chosen it by its screen size. The model can't be told from a browser, so models that share a size are treated as one.
+- On a phone, the setup page recognizes the phone by its screen size and skips that question. "Change phone" at the end asks it. The model can't be told from a browser, so models that share a size are treated as one.
+- `/life`, `/year` and `/goal` design a calendar. `/mine` opens the saved wallpaper: its days, its designs and its link.
+- A QR code moves a design from a computer to a phone. The one on `/mine` holds the key, so it logs the phone in.
+- The browser keeps the key after a login, and the addresses of photo wallpapers made there, so they can be deleted later.
 - Pasting a link on the front page opens its design for changes. This happens in the browser. The link of a photo wallpaper can't be edited, because the original photo was never uploaded.
 
 ## Daily quotes

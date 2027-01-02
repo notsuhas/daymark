@@ -16,7 +16,7 @@ function freePort(): Promise<string> {
 
 // Every worker loads this file again and has to find the port the first load picked.
 const port = (process.env["DAYMARK_E2E_PORT"] ??= await freePort());
-const baseURL = `http://127.0.0.1:${port}`;
+const baseURL = `http://localhost:${port}`;
 
 export default defineConfig({
   testDir: "e2e/tests",
@@ -37,7 +37,7 @@ export default defineConfig({
   },
   // The dev server reloads the page when it finds a new dependency, which breaks whatever is running.
   webServer: {
-    command: `bun run build && bunx vp preview --host 127.0.0.1 --port ${port} --strictPort`,
+    command: `bun run build && bunx vp preview --host localhost --port ${port} --strictPort`,
     url: baseURL,
     timeout: 60_000,
   },

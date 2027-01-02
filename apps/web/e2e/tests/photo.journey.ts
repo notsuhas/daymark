@@ -1,7 +1,7 @@
 /// <reference lib="dom" />
 import type { Page } from "@playwright/test";
 
-import { LINK, LOOK, PHOTO, PREVIEW } from "../../src/content";
+import { LINK, PHOTO, PREVIEW, WORDING } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
@@ -54,10 +54,10 @@ test("a photo becomes a wallpaper that can be deleted", async ({ page }) => {
 
   const link = await setup.link.inputValue();
 
-  await page.getByRole("switch", { name: LOOK.quote }).click();
+  await setup.choose(WORDING.quote, WORDING.quotes["1"]);
   await expect(page.getByText(LINK.stale)).toBeVisible();
 
-  await page.getByRole("button", { name: LINK.remove }).click();
+  await page.getByRole("button", { name: LINK.removeOne(1) }).click();
   await expect(page.getByText(LINK.removed)).toBeVisible();
   expect((await page.request.get(link)).status()).toBe(404);
 

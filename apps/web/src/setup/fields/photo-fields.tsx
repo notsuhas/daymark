@@ -1,16 +1,21 @@
 import { useRef, useState } from "react";
 
 import { PHOTO } from "../../content";
+import type { IDraft } from "../../design/draft";
+import type { TChange } from "../../design/use-draft";
 import { openPhoto, type IPhoto } from "../../photo/photo";
 import { Slider } from "../../ui/fields/slider";
+import { Toggle } from "../../ui/fields/toggle";
 
 interface IPhotoFields {
+  draft: IDraft;
   photo: IPhoto | undefined;
-  onChange: (photo: IPhoto | undefined) => void;
+  onChange: TChange;
+  onPhotoChange: (photo: IPhoto | undefined) => void;
 }
 
 export function PhotoFields(props: IPhotoFields) {
-  const { photo, onChange } = props;
+  const { draft, photo, onChange, onPhotoChange } = props;
   const input = useRef<HTMLInputElement>(null);
   const [isUnreadable, setIsUnreadable] = useState(false);
 
@@ -18,7 +23,7 @@ export function PhotoFields(props: IPhotoFields) {
     if (!file) return;
 
     try {
-      onChange(await openPhoto(file));
+      onPhotoChange(await openPhoto(file));
       setIsUnreadable(false);
     } catch {
       setIsUnreadable(true);
@@ -28,7 +33,7 @@ export function PhotoFields(props: IPhotoFields) {
   return (
     <>
       <fieldset className="background">
-        <legend>{PHOTO.title}</legend>
+        <legend className="ui-hidden">{PHOTO.title}</legend>
         <input
           ref={input}
           type="file"
@@ -45,7 +50,10 @@ export function PhotoFields(props: IPhotoFields) {
             type="button"
             className="tile"
             aria-pressed={!photo}
-            onClick={() => onChange(undefined)}
+            onClick={() => {
+              setIsUnreadable(false);
+              onPhotoChange(undefined);
+            }}
           >
             {PHOTO.plain}
           </button>
@@ -64,15 +72,24 @@ export function PhotoFields(props: IPhotoFields) {
           </p>
         )}
       </fieldset>
+      {!photo && (
+        <Toggle
+          label={PHOTO.sky}
+          hint={PHOTO.skyHint}
+          isOn={draft.sky === "1"}
+          onChange={(isOn) => onChange({ sky: isOn ? "1" : "0" })}
+        />
+      )}
       {photo && (
         <>
+          <p className="hint">{PHOTO.limits}</p>
           <Slider
             label={PHOTO.zoom}
             min={100}
             max={400}
             value={Math.round(photo.zoom * 100)}
             format={(value) => `${value}%`}
-            onChange={(zoom) => onChange({ ...photo, zoom: zoom / 100 })}
+            onChange={(zoom) => onPhotoChange({ ...photo, zoom: zoom / 100 })}
           />
           <Slider
             label={PHOTO.dim}
@@ -80,14 +97,14 @@ export function PhotoFields(props: IPhotoFields) {
             max={90}
             value={photo.dim}
             format={(value) => `${value}%`}
-            onChange={(dim) => onChange({ ...photo, dim })}
+            onChange={(dim) => onPhotoChange({ ...photo, dim })}
           />
           <Slider
             label={PHOTO.blur}
             min={0}
             max={30}
             value={photo.blur}
-            onChange={(blur) => onChange({ ...photo, blur })}
+            onChange={(blur) => onPhotoChange({ ...photo, blur })}
           />
         </>
       )}

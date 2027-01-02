@@ -3,7 +3,7 @@ import { expect, test } from "bun:test";
 import { inksOf, INK } from "../../drawing/inks";
 import { stretchesOf } from "../../drawing/stretches";
 import { day, design } from "../../testing/support";
-import { parseChapters, writeChapters } from "../chapters";
+import { parseMilestones, writeMilestones } from "../milestones";
 import { progressOf } from "../progress";
 import { readRecord } from "../record";
 
@@ -68,8 +68,27 @@ test("without notes, the usual caption stays", () => {
   });
 });
 
+test("a date stands out every year and is announced two weeks ahead", () => {
+  const query = "cal=year&dates=Anna~1998-01-20~3ddc97;New year~2000-01-02~4c8dff";
+  const shareOn = (today: string) => progressOf(design(query), day(today)).share;
+  const wanted = design(query);
+  const stretches = stretchesOf(wanted, progressOf(wanted, day("2027-01-10")), new Map());
+  const inkOn = (place: number) => stretches.find(({ until }) => until > place)?.ink;
+
+  expect([inkOn(0), inkOn(1), inkOn(19), inkOn(20)]).toEqual([
+    INK.quiet,
+    INK.milestone + 1,
+    INK.milestone,
+    INK.ahead,
+  ]);
+  expect(shareOn("2027-01-05")).toBe("1%");
+  expect(shareOn("2027-01-06")).toBe("Anna in 14d");
+  expect(shareOn("2027-01-20")).toBe("Anna");
+  expect(shareOn("2026-12-31")).toBe("New year in 2d");
+});
+
 test("chapters color a life from the week they start in", () => {
-  const chapters = writeChapters([
+  const chapters = writeMilestones([
     { name: "Work", from: "2002-01-01", color: "3ddc97" },
     { name: "School~;", from: "2001-01-01", color: "4c8dff" },
   ]);
@@ -77,9 +96,9 @@ test("chapters color a life from the week they start in", () => {
   const colors = colorsOn(query, "2003-01-01");
 
   expect(colors.slice(0, 52)).toEqual(Array.from({ length: 52 }, () => INK.lived));
-  expect(colors[52]).toBe(INK.chapter);
-  expect(colors[104]).toBe(INK.chapter + 1);
-  expect(inksOf(design(query)).slice(INK.chapter)).toEqual(["4c8dff", "3ddc97"]);
+  expect(colors[52]).toBe(INK.milestone);
+  expect(colors[104]).toBe(INK.milestone + 1);
+  expect(inksOf(design(query)).slice(INK.milestone)).toEqual(["4c8dff", "3ddc97"]);
   expect(progressOf(design(query), day("2001-06-01")).count).toBe("School");
 });
 
@@ -89,4 +108,4 @@ test.each([
   "~2001-01-01~4c8dff",
   "A~2001-01-01~red",
   "A~2001-01-01~4c8dff;",
-])("%j isn't a list of chapters", (text) => expect(parseChapters(text)).toBeUndefined());
+])("%j isn't a list of chapters", (text) => expect(parseMilestones(text)).toBeUndefined());

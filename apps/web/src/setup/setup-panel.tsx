@@ -1,113 +1,70 @@
 import type { TDay } from "@daymark/core";
 import { useState } from "react";
 
-import { CALENDARS, GUIDES, PANEL, SETUP, type TPlatform } from "../content";
-import { OPENER } from "../home/opener";
-import { designOf, type IDraft } from "../design/draft";
-import { phoneFields, platformOf } from "../design/phone/phones";
+import { MinePage } from "../account/mine-page";
+import type { ILogin } from "../account/use-account";
+import { ACCOUNT, CALENDARS } from "../content";
+import type { IDraft } from "../design/draft";
 import { THIS_PHONE } from "../design/phone/this-phone";
 import type { TChange } from "../design/use-draft";
-import type { IPhoto } from "../photo/photo";
-import { Button } from "../ui/button";
-import { Choice } from "../ui/fields/choice";
+import { OPENER, type TPage } from "../home/opener";
 import { Panel } from "../ui/panel";
-import { DownloadApp } from "./app-links";
-import { DesignStep } from "./design-step";
-import { Films } from "./film/films";
-import { GuideParts } from "./guide-parts";
-import { LinkBox } from "./link-box";
-import { PhoneStep } from "./phone-step";
-
-const FIRST_PHONE: Record<TPlatform, string> = {
-  iphone: "iphone-18-pro",
-  android: "samsung-galaxy-s26",
-};
+import { SetupPage, type ISession } from "./setup-page";
 
 interface ISetupPanel {
   draft: IDraft;
   today: TDay;
-  isOpen: boolean;
+  page: TPage | undefined;
+  login: ILogin;
   onChange: TChange;
+  onEdit: (query: string, slot?: number) => void;
   onClose: () => void;
 }
 
-/** Everything from picking a phone to pasting the link, over the home page. */
+/** The sheet over the front page. It holds either a calendar being made or the saved wallpaper. */
 export function SetupPanel(props: ISetupPanel) {
-  const { draft, today, isOpen, onChange, onClose } = props;
-  // An address with details in it was already set up for a phone.
-  const [hasPhone, setHasPhone] = useState(() => window.location.search !== "");
-  const [photo, setPhoto] = useState<IPhoto>();
-  const platform = platformOf(draft.phone);
-  const [androidMethod, setAndroidMethod] = useState<"app" | "macrodroid">("app");
-  const method = platform === "iphone" ? "shortcuts" : androidMethod;
-  const guide = GUIDES[method];
+  const { draft, today, page, login, onChange, onEdit, onClose } = props;
+  const [last, setLast] = useState(page);
+  // A phone is recognized, and an address with details in it was already set up for one.
+  const [session, setSession] = useState<ISession>(() => ({
+    hasPhone: THIS_PHONE !== undefined || window.location.search !== "",
+    photo: undefined,
+  }));
 
-  const pickPlatform = (next: TPlatform) => {
-    if (next !== platform) {
-      const isThis = platformOf(THIS_PHONE?.phone ?? "") === next;
+  // What was open stays in the sheet while it slides away.
+  if (page && page !== last) setLast(page);
 
-      onChange((isThis && THIS_PHONE) || phoneFields(FIRST_PHONE[next]));
-    }
-
-    setHasPhone(true);
-  };
+  const shown = page ?? last ?? draft.cal;
 
   return (
     <Panel
-      isOpen={isOpen}
-      label={CALENDARS[draft.cal].name}
-      returnTo={`${OPENER}[data-calendar="${draft.cal}"]`}
+      isOpen={page !== undefined}
+      label={shown === "mine" ? ACCOUNT.title : CALENDARS[draft.cal].name}
+      returnTo={`${OPENER}[data-page="${shown}"]`}
       onOpenChange={(isNowOpen) => {
         if (!isNowOpen) onClose();
       }}
     >
-      {hasPhone ? (
-        <div className="setup">
-          <header className="setup-title">
-            <p>{CALENDARS[draft.cal].name}</p>
-            <h2>{PANEL.title}</h2>
-            <p>{PANEL.lead(guide.app)}</p>
-          </header>
-          <DesignStep
-            draft={draft}
-            today={today}
-            photo={photo}
-            onChange={onChange}
-            onPhotoChange={setPhoto}
-          />
-          {platform === "android" && (
-            <Choice
-              label={SETUP.method}
-              value={androidMethod}
-              options={(["app", "macrodroid"] as const).map((value) => ({
-                value,
-                label: SETUP.methods[value],
-              }))}
-              onChange={setAndroidMethod}
-            />
-          )}
-          <div className="setup-guide">
-            <Films method={method} place="panel" />
-            <GuideParts
-              parts={guide.parts}
-              firstNumber={2}
-              slots={{
-                download: <DownloadApp />,
-                link: <LinkBox result={designOf(draft)} photo={photo} hasApp={method === "app"} />,
-              }}
-            />
-          </div>
-          <footer className="setup-end">
-            <Button variant="ghost" size="l" onClick={() => setHasPhone(false)}>
-              {PANEL.changePhone}
-            </Button>
-            <Button variant="primary" size="l" onClick={onClose}>
-              {PANEL.done}
-            </Button>
-          </footer>
-        </div>
+      {shown === "mine" ? (
+        <MinePage
+          login={login}
+          today={today}
+          onEdit={(query, slot) => {
+            // A saved design has its phone, and no photo.
+            setSession({ hasPhone: true, photo: undefined });
+            onEdit(query, slot);
+          }}
+        />
       ) : (
-        <PhoneStep selected={THIS_PHONE && platform} onPick={pickPlatform} />
+        <SetupPage
+          draft={draft}
+          today={today}
+          login={login}
+          session={session}
+          onChange={onChange}
+          onSession={setSession}
+          onClose={onClose}
+        />
       )}
     </Panel>
   );
