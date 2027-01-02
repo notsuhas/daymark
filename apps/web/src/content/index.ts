@@ -26,6 +26,7 @@ export const {
   COLOR,
   DATE,
   EDIT,
+  FEATURES,
   FILM,
   FORM,
   GUIDES,
@@ -47,6 +48,8 @@ export const {
   SETUP,
   SHOWCASE,
   SITE,
+  WEEKS,
+  WISDOM,
   WORDING,
   ZONE,
 } = TEXT[LANGUAGE];

@@ -3,10 +3,12 @@ import { formatDay, parseDay, type TDesign } from "@daymark/core";
 import { TIME_ZONE, todayIn } from "../design/today";
 import { dateOf, digitSize, timeOf } from "../phone/clock/time";
 import { paintWallpaper } from "../preview/paint";
+import { sampleRecord } from "../preview/sample-record";
 
 // vite.config.ts bundles what this file imports apart from the rest, to keep the front page small.
 
 const CHECK_EVERY = 60_000;
+const DATES = /\d{4}-\d\d-\d\d/g;
 
 /** What the panel knows about the visitor. */
 const visitor = { born: "", timeZone: TIME_ZONE };
@@ -16,29 +18,32 @@ const nearby = new Set<HTMLCanvasElement>();
 
 /** The sample was made for a fixed day, so its dates move along with today. */
 function designOf({ dataset }: HTMLCanvasElement, today: number): TDesign {
-  const design: TDesign = JSON.parse(dataset["design"] ?? "");
   const shift = today - Number(dataset["day"]);
   const move = (date: string) => formatDay((parseDay(date) ?? 0) + shift);
+  const design: TDesign = JSON.parse((dataset["design"] ?? "").replace(DATES, move));
 
-  switch (design.cal) {
-    case "life":
-      return { ...design, born: visitor.born || move(design.born) };
-    case "goal":
-      return { ...design, from: move(design.from), to: move(design.to) };
-    case "year":
-      return design;
-  }
+  // The chapters of the sample belong to a made-up life.
+  return design.cal === "life" && visitor.born && !design.chapters
+    ? { ...design, born: visitor.born }
+    : design;
 }
 
 function draw() {
   const today = todayIn(visitor.timeZone);
   const look = `${today} ${visitor.born}`;
+  const record = sampleRecord(today);
 
   for (const canvas of nearby) {
     if (drawn.get(canvas) === look) continue;
 
     drawn.set(canvas, look);
-    paintWallpaper(canvas, designOf(canvas, today), today, undefined);
+    paintWallpaper(
+      canvas,
+      designOf(canvas, today),
+      today + Number(canvas.dataset["ahead"] ?? 0),
+      undefined,
+      { record },
+    );
   }
 }
 

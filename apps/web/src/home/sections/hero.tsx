@@ -1,7 +1,7 @@
-import { HERO } from "../content";
-import { WallpaperPhone } from "../phone/wallpaper-phone";
-import { lookOf } from "../ui/button";
-import { SAMPLE_DAY, SAMPLES } from "./prerender/samples";
+import { HERO } from "../../content";
+import { WallpaperPhone } from "../../phone/wallpaper-phone";
+import { lookOf } from "../../ui/button";
+import { SAMPLE_DAY, SAMPLES } from "../prerender/samples";
 
 export function Hero() {
   return (

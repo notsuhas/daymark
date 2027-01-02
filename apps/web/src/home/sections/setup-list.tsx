@@ -1,8 +1,8 @@
-import { GUIDES, SETUP } from "../content";
-import { DownloadApp } from "../setup/link/app-links";
-import { Films } from "../setup/film/films";
-import { GuideParts } from "../setup/guide-parts";
-import { Accordion } from "../ui/accordion";
+import { GUIDES, SETUP } from "../../content";
+import { DownloadApp } from "../../setup/link/app-links";
+import { Films } from "../../setup/film/films";
+import { GuideParts } from "../../setup/guide-parts";
+import { Accordion } from "../../ui/accordion";
 
 /** The phone steps, for anyone who wants to see what's involved before designing something. */
 export function SetupList() {

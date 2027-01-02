@@ -1,0 +1,162 @@
+/* What a wallpaper can show, and the quote after it. */
+.features {
+  margin-top: 8rem;
+  scroll-margin-top: 5.5rem;
+}
+
+.features > header p {
+  max-width: 36em;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: var(--text-l);
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+
+.feature {
+  display: grid;
+  overflow: hidden;
+  grid-column: span 2;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: space-between;
+  gap: 1.25rem;
+  padding: 1.75rem;
+  border-radius: var(--radius-l);
+  background: var(--surface);
+}
+
+.feature-wins,
+.feature-distance,
+.feature-link,
+.feature-free {
+  grid-column: span 3;
+}
+
+.feature h3 {
+  font-size: 1.375rem;
+  letter-spacing: -0.02em;
+}
+
+.feature p {
+  margin-top: 0.5rem;
+  color: var(--muted);
+  font-size: var(--text-m);
+}
+
+/* Cut to the dots and the text around them. */
+.feature > canvas {
+  justify-self: center;
+  width: 100%;
+  max-width: 24rem;
+  aspect-ratio: 6 / 7;
+  object-fit: cover;
+  object-position: 50% 66%;
+}
+
+/* A life is taller than the others. */
+.feature-chapters > canvas {
+  aspect-ratio: 3 / 4;
+  object-position: 50% 62%;
+}
+
+.feature .ui-button {
+  justify-self: start;
+}
+
+.feature-nights {
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2.4fr);
+  align-items: center;
+  gap: 2.5rem;
+}
+
+.nights {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.nights canvas {
+  width: 100%;
+  border-radius: 0.9rem;
+  background: #1a1a1a;
+  box-shadow: 0 0 0 1px var(--line);
+}
+
+.feature-words .feature-words {
+  color: var(--text);
+  font-size: 1.625rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.feature-words .feature-words span {
+  display: block;
+  margin-top: 0.75rem;
+  color: var(--accent);
+  font-size: var(--text-m);
+  letter-spacing: 0;
+}
+
+.wisdom {
+  display: grid;
+  justify-items: center;
+  gap: 3rem;
+  margin-block: 11rem;
+  text-align: center;
+}
+
+.wisdom blockquote {
+  margin: 0;
+}
+
+.wisdom p {
+  max-width: 17em;
+  font-size: clamp(2rem, 5.6vw, 4.25rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.06;
+  text-wrap: balance;
+}
+
+.wisdom footer {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 2rem;
+  color: var(--muted);
+}
+
+@media (max-width: 55.99rem) {
+  .features {
+    margin-top: 5rem;
+  }
+
+  .feature,
+  .feature-nights {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .feature-nights {
+    gap: 1.5rem;
+  }
+
+  /* Three nights are big enough to see on a phone. */
+  .nights {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .nights canvas:nth-child(n + 4) {
+    display: none;
+  }
+
+  .wisdom {
+    margin-block: 7rem;
+  }
+}

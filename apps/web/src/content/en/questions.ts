@@ -26,11 +26,19 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Is my photo private?",
-    body: "Your original photo never leaves your browser. The finished wallpaper is uploaded so your phone can download it, and you can delete it with the button shown after you make the link. Anyone with the link can see it.",
+    body: "Your original photo never leaves your browser. The finished wallpaper is uploaded so your phone can download it. Anyone with its link can see it and delete it, so keep the link private. You can delete it yourself in the browser that made it.",
   },
   {
     title: "What do you store?",
-    body: "Without a photo, nothing. Your design and your birthday are part of the link itself, so keep that link private.",
+    body: "Nothing, unless you add a photo or save your wallpaper. Your design and your birthday are part of the link itself, so keep that link private. A saved wallpaper keeps its designs, your notes and the public half of your passkey until you delete it. There's no email or password.",
+  },
+  {
+    title: "Do I need to log in?",
+    body: "No. Without a login you get a link that holds the whole design. Save it with a passkey if you want to change the wallpaper later without touching your phone, have several designs take turns, or note wins, losses and distances.",
+  },
+  {
+    title: "What if I lose my passkey?",
+    body: "Passkeys usually sync through iCloud, Google or your password manager. If yours is gone, copy the link from your phone and paste it under Already have a wallpaper? on this page. It opens the saved wallpaper too.",
   },
   {
     title: "Can I see the code?",
@@ -38,11 +46,11 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "What happens after the year or my deadline ends?",
-    body: "A year calendar starts again on January 1. A goal calendar congratulates you for a day, then turns into a year calendar.",
+    body: "A year calendar starts again on January 1, and a quarter, month or week starts again the same way. A goal calendar congratulates you for a day, then turns into a year calendar.",
   },
   {
     title: "How do I change the design?",
-    body: "Copy your link from Shortcuts or MacroDroid, or tap Copy link in the Daymark app. Paste it under Already have a wallpaper? on this page and change what you like. Then paste the new link over the old one, or tap Change wallpaper in the app.",
+    body: "If you saved it with a passkey, open Your wallpaper at the top of this page and edit it there. Otherwise copy your link from Shortcuts or MacroDroid, or tap Copy link in the Daymark app. Paste it under Already have a wallpaper? and change what you like. Then paste the new link over the old one, or tap Change wallpaper in the app.",
   },
   {
     title: "How do I stop it?",
@@ -50,6 +58,6 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Is it free?",
-    body: "Yes, and so are Shortcuts and the Daymark app. If you prefer MacroDroid, its free version has ads.",
+    body: "Yes, all of it, and so are Shortcuts and the Daymark app. There's nothing to unlock. If you prefer MacroDroid, its free version has ads.",
   },
 ];

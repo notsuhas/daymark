@@ -12,7 +12,7 @@ const setUpYear = (page: Page) =>
 
 const pictureOf = (page: Page, label: string) =>
   page
-    .getByRole("img", { name: label })
+    .getByRole("img", { name: label, exact: true })
     .evaluate((canvas) => (canvas instanceof HTMLCanvasElement ? canvas.toDataURL() : ""));
 
 test.describe("without JavaScript", () => {

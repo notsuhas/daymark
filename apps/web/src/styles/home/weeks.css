@@ -1,0 +1,174 @@
+/* A life as 4,680 dots. Without motion tied to scrolling, 30 years of it are filled in. */
+@property --age {
+  syntax: "<integer>";
+  inherits: true;
+  initial-value: 30;
+}
+
+.weeks {
+  /* Made taller by motion.css, and the stage then stays in view for all of it. */
+  --weeks-length: auto;
+
+  height: var(--weeks-length);
+  margin-block: 2rem 8rem;
+}
+
+.weeks-stage {
+  position: sticky;
+  top: 3.75rem;
+  display: grid;
+  align-content: center;
+  gap: clamp(1rem, 3svh, 2rem);
+  min-height: calc(100svh - 3.75rem);
+  padding-block: 1.5rem;
+}
+
+.weeks h2,
+.features > header h2 {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  letter-spacing: -0.04em;
+  line-height: 1.02;
+}
+
+/* A year is one column, and a week one dot in it. */
+.weeks-field {
+  --years: 90;
+  --weeks: 52;
+  --dot: radial-gradient(circle closest-side, #000 72%, transparent 82%);
+  --unlived: inset(0 100% 0 0);
+  --side: 90deg;
+
+  position: relative;
+  justify-self: center;
+  width: min(100%, calc((100svh - 17rem) * 90 / 52));
+  aspect-ratio: var(--years) / var(--weeks);
+  background: var(--raised-hover);
+  mask: var(--dot) 0 0 / calc(100% / var(--years)) calc(100% / var(--weeks));
+}
+
+/* Each part of a life has its own color, like the chapters of a wallpaper. */
+.weeks-lived {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    var(--side),
+    #ffc24b calc(100% * 5 / 90),
+    #4c8dff 0 calc(100% * 18 / 90),
+    var(--text) 0 calc(100% * 65 / 90),
+    #3ddc97 0
+  );
+  clip-path: inset(0 calc(100% * 60 / 90) 0 0);
+}
+
+.weeks-facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: baseline;
+  gap: 0.5rem 2.5rem;
+  color: var(--muted);
+  font-size: var(--text-l);
+}
+
+.weeks-count {
+  counter-reset: age var(--age) week calc(var(--age) * 52);
+  font-variant-numeric: tabular-nums;
+}
+
+.weeks-age {
+  display: inline-block;
+  min-width: 4.6em;
+  color: var(--text);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+.weeks-age::after {
+  content: counter(age);
+}
+
+.weeks-week b {
+  display: inline-block;
+  min-width: 2.4em;
+  font-weight: inherit;
+  text-align: end;
+}
+
+.weeks-week b::before {
+  content: counter(week);
+}
+
+.weeks-facts ul {
+  text-align: end;
+}
+
+/* When each part of the life fills in, as a share of the scrolling. */
+.weeks-facts li {
+  --since: 0%;
+  --until: 6%;
+}
+
+.weeks-facts li:nth-child(2) {
+  --since: 5%;
+  --until: 19%;
+}
+
+.weeks-facts li:nth-child(3) {
+  --since: 18%;
+  --until: 67%;
+}
+
+.weeks-facts li:nth-child(4) {
+  --since: 66%;
+  --until: 100%;
+}
+
+/* On a tall screen the life fills in from the top, and a year is one row. */
+@media (max-aspect-ratio: 1) {
+  .weeks-field {
+    --unlived: inset(0 0 100%);
+    --side: 180deg;
+
+    width: min(100%, calc((100svh - 19rem) * 52 / 90));
+    aspect-ratio: var(--weeks) / var(--years);
+    mask-size: calc(100% / var(--weeks)) calc(100% / var(--years));
+  }
+
+  .weeks-lived {
+    clip-path: inset(0 0 calc(100% * 60 / 90));
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .weeks {
+    margin-block: 0 5rem;
+  }
+
+  .weeks-stage {
+    text-align: center;
+  }
+
+  .weeks-facts {
+    grid-template-columns: minmax(0, 1fr);
+    font-size: 1rem;
+  }
+
+  .weeks-facts ul {
+    text-align: center;
+  }
+}
+
+/* A sideways phone is too short for the field and its text, so nothing stays in place. */
+@media (max-height: 31.99rem) {
+  .weeks {
+    height: auto;
+  }
+
+  .weeks-stage {
+    position: static;
+  }
+
+  .weeks-field {
+    width: 100%;
+  }
+}

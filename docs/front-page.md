@@ -10,3 +10,13 @@ The front page is finished HTML with its styles inside, so it shows as soon as t
 Nothing in `apps/web/src/home` can use state, effects or the current date. Text that depends on the visitor belongs in `live.ts`.
 
 WebAssembly can't run in the browser here, because the policy in `apps/web/public/_headers` doesn't allow it.
+
+## Sections
+
+`apps/web/src/home/sections` has one file for each part of the page, and `apps/web/src/styles/home` has their styles.
+
+- `weeks.tsx` is a life of 4,680 dots that fills in while the page scrolls. The dots are one CSS mask, and the numbers are CSS counters, so it needs no script. Without motion tied to scrolling, it shows 30 years.
+- `features.tsx` shows what else the dots can say. Each drawing is a real wallpaper from `prerender/samples.ts`, with made-up notes from `preview/sample-record.ts`.
+- `wisdom.tsx` is a quote that lights up word by word. It has to come from a translation in the public domain.
+
+All motion is in `motion.css`. It only changes opacity, transforms, clip paths and the counters, and none of it runs for people who turn motion off.

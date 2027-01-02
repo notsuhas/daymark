@@ -42,6 +42,55 @@
       --rise: 9rem;
     }
 
+    /* A life fills in, one year for every step. The rules of weeks.css decide which way. */
+    .weeks {
+      --weeks-length: 340svh;
+
+      view-timeline: --weeks;
+    }
+
+    .weeks-lived {
+      animation: live steps(90, jump-start) both;
+      animation-timeline: --weeks;
+      animation-range: contain 0% contain 92%;
+    }
+
+    .weeks-count {
+      animation: grow-old steps(90, jump-start) both;
+      animation-timeline: --weeks;
+      animation-range: contain 0% contain 92%;
+    }
+
+    /* Only the fact about the years that are filling in shows. */
+    .weeks-facts ul {
+      display: grid;
+    }
+
+    .weeks-facts li {
+      grid-area: 1 / 1;
+      animation: mention linear both;
+      animation-timeline: --weeks;
+      animation-range: contain var(--since) contain var(--until);
+    }
+
+    .weeks-facts li:first-child {
+      animation-name: mention-first;
+    }
+
+    .weeks-facts li:last-child {
+      animation-name: mention-last;
+    }
+
+    .wisdom blockquote {
+      view-timeline: --wisdom;
+    }
+
+    .wisdom p span {
+      animation: light linear both;
+      animation-timeline: --wisdom;
+      animation-range: cover calc(18% + var(--at) * 32%) cover calc(24% + var(--at) * 32%);
+    }
+
     /* One line after another, like the steps they belong to. */
     .how ol {
       view-timeline: --steps;
@@ -102,6 +151,64 @@
 @keyframes rise {
   from {
     transform: translateY(var(--rise));
+  }
+}
+
+@keyframes live {
+  from {
+    clip-path: var(--unlived);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes grow-old {
+  from {
+    --age: 0;
+  }
+
+  to {
+    --age: 90;
+  }
+}
+
+@keyframes mention {
+  0%,
+  100% {
+    opacity: 0;
+  }
+
+  12%,
+  88% {
+    opacity: 1;
+  }
+}
+
+@keyframes mention-first {
+  88% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes mention-last {
+  0% {
+    opacity: 0;
+  }
+
+  12% {
+    opacity: 1;
+  }
+}
+
+@keyframes light {
+  from {
+    opacity: 0.16;
   }
 }
 

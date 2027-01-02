@@ -2,7 +2,7 @@ import type { TCalendar } from "../types";
 
 export const SITE = {
   name: "Daymark",
-  footer: "Free and open source, with no account and no ads.",
+  footer: "Free and open source, with no ads and nothing to pay for.",
   code: "Source code",
   /** A link is written as [words](https://address). */
   credit:
@@ -11,11 +11,11 @@ export const SITE = {
 
 export const HERO = {
   title: "Your life in weeks, on your lock screen.",
-  lead: "A wallpaper that marks off the weeks of your life, the days of the year or the days until a goal. It keeps itself up to date.",
+  lead: "A wallpaper that marks off the weeks of your life, the days of the year or the days until a goal. It changes by itself every midnight.",
   action: "Make your wallpaper",
   edit: "Edit yours",
   note: "Free for iPhone and Android",
-  phone: "A phone with a year calendar on its lock screen",
+  phone: "A phone with a life calendar on its lock screen",
 } as const;
 
 export const CALENDARS: Record<TCalendar, { name: string; detail: string; title: string }> = {

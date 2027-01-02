@@ -1,4 +1,4 @@
-import { HOW } from "../content";
+import { HOW } from "../../content";
 
 export function HowItWorks() {
   return (

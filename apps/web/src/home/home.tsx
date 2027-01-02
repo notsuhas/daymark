@@ -2,13 +2,15 @@ import { DEPLOYMENT } from "../../site.config";
 import { PANEL, QUESTIONS, QUESTIONS_TITLE, SITE } from "../content";
 import { Accordion } from "../ui/accordion";
 import { LinkedText } from "../ui/linked-text";
-import { Calendars } from "./calendars";
 import { EditSection } from "./edit/edit-section";
 import { Header } from "./header";
-import { Hero } from "./hero";
-import { HowItWorks } from "./how-it-works";
-
-import { SetupList } from "./setup-list";
+import { Calendars } from "./sections/calendars";
+import { Features } from "./sections/features";
+import { Hero } from "./sections/hero";
+import { HowItWorks } from "./sections/how-it-works";
+import { SetupList } from "./sections/setup-list";
+import { Weeks } from "./sections/weeks";
+import { Wisdom } from "./sections/wisdom";
 
 const ANSWERS = QUESTIONS.map(({ title, body }) => ({ title, body: <LinkedText text={body} /> }));
 
@@ -19,9 +21,12 @@ export function Home() {
       <Header />
       <main>
         <Hero />
+        <Weeks />
         <Calendars />
-        <EditSection />
+        <Features />
+        <Wisdom />
         <HowItWorks />
+        <EditSection />
         <SetupList />
         <section className="split" id="questions">
           <h2>{QUESTIONS_TITLE}</h2>

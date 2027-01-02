@@ -6,5 +6,7 @@
 @import "./guide/guide.css";
 @import "./guide/film.css";
 @import "./phone.css";
-@import "./home.css";
-@import "./motion.css";
+@import "./home/home.css";
+@import "./home/weeks.css";
+@import "./home/features.css";
+@import "./home/motion.css";

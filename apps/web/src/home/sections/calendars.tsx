@@ -1,7 +1,7 @@
-import { CALENDARS, SHOWCASE } from "../content";
-import { WallpaperPhone } from "../phone/wallpaper-phone";
-import { lookOf } from "../ui/button";
-import { SAMPLE_DAY, SAMPLES } from "./prerender/samples";
+import { CALENDARS, SHOWCASE } from "../../content";
+import { WallpaperPhone } from "../../phone/wallpaper-phone";
+import { lookOf } from "../../ui/button";
+import { SAMPLE_DAY, SAMPLES } from "../prerender/samples";
 
 const OPENER = "open-calendar";
 
