@@ -1,14 +1,14 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
-import { fillGaps, sceneOf } from "../drawing/bands";
+import { fillGaps, sceneOf, type IDaily } from "../drawing/bands";
 import type { ILabel } from "../drawing/labels";
-import { PALETTE_OFFSET, type ISegment } from "../drawing/marks";
-import type { IQuote } from "../text/quotes";
+import { INK } from "../drawing/inks";
+import type { ISegment } from "../drawing/marks";
+import { LEVELS } from "../drawing/stencils";
 import { placeText } from "../text/text";
 
 /** The same numbers as in `kernel/draw.blood`. */
-const BAND = { blank: 0, strip: 1, repeat: 2, text: 3 };
-const STATE = { lived: 0, today: 1, ahead: 2 };
+const BAND = { blank: 0, strip: 1, repeat: 2, text: 3, sky: 4 };
 const encoder = new TextEncoder();
 
 /** Describes a wallpaper to the kernel as a list of numbers, plus the outlines of its letters. */
@@ -21,27 +21,35 @@ export class SceneWriter {
     private readonly outlines: Uint8Array<ArrayBuffer>,
   ) {}
 
-  write(design: TDesign, today: TDay, quote: IQuote | undefined) {
-    const { labels, strips, pitch } = sceneOf(design, today, quote);
+  write(design: TDesign, today: TDay, daily: IDaily) {
+    const { labels, strips, pitch, sky } = sceneOf(design, today, daily);
     const texts = labels.map((label) => ({ y: label.line.y, height: label.line.height, label }));
-    const marks = strips.map((strip) => ({ ...strip, height: pitch }));
-    const bands = fillGaps([...texts, ...marks], design.h);
+    const marks = strips.map((strip) => ({ y: strip.y, height: pitch, strip }));
+    const dots = sky?.pitch ?? 0;
+    const nights = (sky?.rows ?? []).map(({ y, segments }) => ({
+      y,
+      height: dots,
+      night: segments,
+    }));
+    const bands = fillGaps([...texts, ...marks, ...nights], design.h);
     const drawn = new Map<string, number>();
 
     this.clear();
-    this.put(design.w, design.h, pitch, bands.length);
+    this.put(design.w, design.h, pitch, bands.length, dots);
 
     for (const [index, band] of bands.entries()) {
       if ("label" in band) {
         this.put(BAND.text);
         this.text(band.label, design.w);
-      } else if ("segments" in band) {
-        const first = drawn.get(band.key);
+      } else if ("strip" in band) {
+        const first = drawn.get(band.strip.key);
 
-        if (first === undefined) this.strip(band.segments);
+        if (first === undefined) this.strip(BAND.strip, band.strip.segments);
         else this.put(BAND.repeat, first);
 
-        drawn.set(band.key, first ?? index);
+        drawn.set(band.strip.key, first ?? index);
+      } else if ("night" in band) {
+        this.strip(BAND.sky, band.night);
       } else {
         this.put(BAND.blank, band.height);
       }
@@ -65,10 +73,11 @@ export class SceneWriter {
     for (const value of values) this.scene[this.length++] = value;
   }
 
-  private strip(segments: readonly ISegment[]) {
-    this.put(BAND.strip, segments.length);
+  private strip(kind: number, segments: readonly ISegment[]) {
+    this.put(kind, segments.length);
 
-    for (const { x, count, state } of segments) this.put(x, count, STATE[state]);
+    for (const { x, count, ink, isToday } of segments)
+      this.put(x, count, ink * LEVELS, isToday ? 1 : 0);
   }
 
   private text({ line, spans: [first, second] }: ILabel, width: number) {
@@ -76,7 +85,7 @@ export class SceneWriter {
     const { glyphs, baseline, size, left, right, split } = placeText(texts, width, line);
 
     this.put(line.height, baseline, size, left, right);
-    this.put(PALETTE_OFFSET[first.color], split, PALETTE_OFFSET[(second ?? first).color]);
+    this.put(INK[first.color] * LEVELS, split, INK[(second ?? first).color] * LEVELS);
     this.put(glyphs.length);
 
     for (const { x, outline } of glyphs) {

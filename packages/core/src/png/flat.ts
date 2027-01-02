@@ -1,18 +1,17 @@
-import { drawBands } from "../drawing/bands";
+import { drawBands, type IDaily } from "../drawing/bands";
+import { inksOf } from "../drawing/inks";
 import { parseColor } from "../colors/colors";
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
-import type { IQuote } from "../text/quotes";
 import { LEVELS } from "../drawing/stencils";
 import { assemblePng, sliceOf, type ISlice, type TDeflate } from "./assemble";
 
 const BLANK_ROWS = 32;
 
-/** Ground first, then the steps from the ground to each color, in PALETTE_OFFSET order. */
+/** Ground first, then the steps from the ground to each color, in INK order. */
 export function paletteOf(design: TDesign): Uint8Array {
   const { rgb: ground } = parseColor(design.ground);
-  const colors = [design.lived, design.today, design.ahead, design.ink];
-  const steps = colors
+  const steps = inksOf(design)
     .map(parseColor)
     .flatMap(({ rgb, alpha }) =>
       Array.from({ length: LEVELS }, (_, level) =>
@@ -39,7 +38,7 @@ export function renderFlat(
   design: TDesign,
   today: TDay,
   deflate: TDeflate,
-  quote?: IQuote,
+  daily?: IDaily,
 ): Uint8Array[] {
   const rowBytes = design.w + 1;
   const drawn = new Map<Uint8Array, ISlice>();
@@ -54,7 +53,7 @@ export function renderFlat(
     return slice;
   };
 
-  for (const { pixels, height } of drawBands(design, today, quote)) {
+  for (const { pixels, height } of drawBands(design, today, daily)) {
     if (pixels) {
       const slice = drawn.get(pixels) ?? sliceOf(toRows(pixels, design.w, height), deflate);
 

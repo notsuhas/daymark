@@ -25,7 +25,7 @@ function packOf(wanted: TDesign) {
 
 /** The largest color difference to the flat wallpaper, for a photo as black as the ground. */
 function differenceTo(wanted: TDesign, pack: ReturnType<typeof packOf>, date: string): number {
-  const flat = decodePng(renderFlat(wanted, day(date), deflate, LONG_QUOTE));
+  const flat = decodePng(renderFlat(wanted, day(date), deflate, { quote: LONG_QUOTE }));
   const photo = decodePng(composePhoto(pack, day(date), tools, LONG_QUOTE));
   const rgb = unfilterRows(photo.raw, wanted.w, wanted.h);
   const palette = paletteOf(wanted);

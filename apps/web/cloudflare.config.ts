@@ -14,12 +14,13 @@ export default defineConfig({
     domains: hostname.endsWith(".workers.dev") ? [] : [hostname],
     assets: {
       notFoundHandling: "single-page-application",
-      runWorkerFirst: ["/api/*", "/wallpaper.png", "/p/*", "/assets/*.mp4"],
+      runWorkerFirst: ["/api/*", "/wallpaper.png", "/p/*", "/w/*", "/assets/*.mp4"],
     },
     env: {
       FILES: bindings.assets(),
       QUOTES: bindings.text(DEPLOYMENT.quotes),
-      PHOTOS: bindings.r2({ name: DEPLOYMENT.photos }),
+      STORAGE: bindings.r2({ name: DEPLOYMENT.storage }),
+      LOGINS: bindings.rateLimit({ namespace: "4102", simple: { limit: 20, period: 60 } }),
       UPLOADS: bindings.rateLimit({ namespace: "4101", simple: { limit: 5, period: 60 } }),
     },
     // Links hold birth dates, so requests are never logged or traced. Only errors are.

@@ -1,11 +1,11 @@
 /** How many items fit in each buffer. The kernel checks these limits. */
 const BUFFERS = {
-  scene: { type: Float64Array, length: 4096 },
+  scene: { type: Float64Array, length: 32_768 },
   outlines: { type: Uint8Array, length: 1 << 17 },
-  palette: { type: Uint8Array, length: 256 },
+  palette: { type: Uint8Array, length: 768 },
   look: { type: Float64Array, length: 11 },
   cells: { type: Float32Array, length: 2210 * 400 },
-  levels: { type: Uint8Array, length: 164_600 },
+  levels: { type: Uint8Array, length: 244_600 },
   edges: { type: Uint32Array, length: 800 },
   bands: { type: BigUint64Array, length: 10_240 },
   out: { type: Uint8Array, length: 1 << 20 },

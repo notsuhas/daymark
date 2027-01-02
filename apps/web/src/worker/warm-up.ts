@@ -26,7 +26,7 @@ export function warmUp() {
   for (const design of [GOAL, YEAR, LIFE].map(sampleOf)) {
     const today = todayFor(design);
 
-    kernel.drawFlat(design, today, quoteOn(BACKUP, today));
+    kernel.drawFlat(design, today, { quote: quoteOn(BACKUP, today) });
   }
 
   // A life with some weeks lived runs nearly all of the photo code.

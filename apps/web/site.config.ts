@@ -12,6 +12,6 @@ export const DEPLOYMENT = {
   /** Where the daily quotes come from: JSON with a list of `text` and `author`. */
   quotes: "https://cdn.jsdelivr.net/gh/storopoli/stoic-quotes@main/data/quotes.json",
   worker: "daymark",
-  /** The R2 bucket for photo wallpapers. The first deploy creates it. */
-  photos: "daymark-photos",
+  /** The R2 bucket for saved wallpapers and photos. The first deploy creates it. */
+  storage: "daymark-photos",
 };

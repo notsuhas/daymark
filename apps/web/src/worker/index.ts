@@ -2,6 +2,7 @@ import { designFromQuery } from "@daymark/core";
 
 import { kernel } from "./codec";
 import { filmPart } from "./film";
+import { createLive, liveWallpaper, logIn, ownLive } from "./live/live";
 import { photoWallpaper, savePhoto, type IBindings } from "./photos";
 import { dailyQuote, quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
@@ -18,6 +19,11 @@ function route(request: Request, env: IBindings): Response | Promise<Response> {
   if (url.pathname === "/wallpaper.png" && isRead) return flatWallpaper(url, request, env);
   if (url.pathname === "/api/quote" && isRead) return dailyQuote(url, env.QUOTES);
   if (url.pathname === "/api/photos" && request.method === "POST") return savePhoto(request, env);
+  if (url.pathname === "/api/wallpapers" && request.method === "POST")
+    return createLive(request, env);
+  if (url.pathname === "/api/login") return logIn(request, env);
+  if (/^\/api\/wallpaper(?=$|\/)/.test(url.pathname)) return ownLive(url, request, env);
+  if (url.pathname.startsWith("/w/") && isRead) return liveWallpaper(request, env);
   if (url.pathname.startsWith("/p/") && (isRead || request.method === "DELETE")) {
     return photoWallpaper(request, env);
   }
@@ -39,7 +45,9 @@ async function flatWallpaper(url: URL, request: Request, env: IBindings): Promis
   const today = todayFor(parsed.design, request);
 
   return wallpaper([
-    kernel.drawFlat(parsed.design, today, await quoteFor(parsed.design, today, env.QUOTES)),
+    kernel.drawFlat(parsed.design, today, {
+      quote: await quoteFor(parsed.design, today, env.QUOTES),
+    }),
   ]);
 }
 

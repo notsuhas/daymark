@@ -1,64 +1,53 @@
-import type { IProgress } from "../calendar/progress";
 import type { IStrip } from "./layout";
 import { LEVELS, type IStencil, type IStencils } from "./stencils";
-
-type TMarkState = "lived" | "today" | "ahead";
-/** The palette holds the ground, then LEVELS steps for each of these. */
-export const PALETTE_OFFSET = {
-  lived: 0,
-  today: LEVELS,
-  ahead: LEVELS * 2,
-  ink: LEVELS * 3,
-} as const;
+import type { IStretch } from "./stretches";
 
 /** Neighboring marks that look the same. */
 export interface ISegment {
   x: number;
   count: number;
-  state: TMarkState;
+  /** A place in the palette, from INK. */
+  ink: number;
+  /** Today's mark is larger. */
+  isToday: boolean;
 }
 
-/** Splits a strip where marks change from lived to today to ahead. */
-export function segmentsOf(strip: IStrip, progress: IProgress, pitch: number): ISegment[] {
+/** Splits a strip where its marks change their look. */
+export function segmentsOf(
+  strip: IStrip,
+  stretches: readonly IStretch[],
+  pitch: number,
+): ISegment[] {
   const segments: ISegment[] = [];
-  const { lived, current } = progress;
 
   for (const { x, index, count } of strip.runs) {
-    const add = (state: TMarkState, from: number, to: number) => {
-      const first = Math.max(from, index);
-      const last = Math.min(to, index + count);
+    let at = index;
 
-      if (last > first)
-        segments.push({ x: x + (first - index) * pitch, count: last - first, state });
-    };
-    const ahead = current === undefined ? lived : current + 1;
+    for (const { until, ink, isToday } of stretches) {
+      if (until <= at) continue;
+      if (at >= index + count) break;
 
-    add("lived", 0, lived);
-    if (current !== undefined) add("today", current, ahead);
-    add("ahead", ahead, Number.POSITIVE_INFINITY);
+      const end = Math.min(until, index + count);
+
+      segments.push({ x: x + (at - index) * pitch, count: end - at, ink, isToday });
+      at = end;
+    }
   }
 
   return segments;
-}
-
-function stencilFor(state: TMarkState, stencils: IStencils): IStencil {
-  return state === "today" ? stencils.today : stencils.normal;
 }
 
 /** One strip of palette indexes, one byte per pixel. */
 export function paintStrip(
   width: number,
   segments: readonly ISegment[],
-  stencils: IStencils,
+  { pitch, normal, today }: IStencils,
 ): Uint8Array {
-  const { pitch } = stencils;
   const pixels = new Uint8Array(width * pitch);
 
-  for (const { x, count, state } of segments) {
-    const offset = PALETTE_OFFSET[state];
-    const shape = stencilFor(state, stencils).levels.map((level) =>
-      level > 0 ? offset + level : 0,
-    );
+  for (const { x, count, ink, isToday } of segments) {
+    const stencil: IStencil = isToday ? today : normal;
+    const shape = stencil.levels.map((level) => (level > 0 ? ink * LEVELS + level : 0));
 
     for (let y = 0; y < pitch; y++) {
       const row = shape.subarray(y * pitch, (y + 1) * pitch);

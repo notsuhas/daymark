@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { MAX_CHAPTERS, parseChapters } from "./chapters";
 import { isTimeZone, parseDay } from "./dates";
 import { GLYPHS } from "../text/glyphs.gen";
 import { THEMES } from "../colors/themes";
@@ -60,6 +61,13 @@ const look = {
   /** How far a tall clock is pulled down, from 0 (regular) to 100 (as far as it goes). */
   stretch: z.coerce.number().min(0).max(100).default(100),
   widgets: z.enum(["none", "top", "bottom"]).default("none"),
+  /** What the marks of a year or a goal say about each day. */
+  track: z.enum(["none", "wins", "distance"]).default("none"),
+  unit: z.enum(["km", "mi"]).default("km"),
+  win: color.default("3ddc97"),
+  loss: color.default("e5484d"),
+  /** Fills the space around the calendar with a faint picture, new every night. */
+  sky: z.enum(["0", "1"]).default("0"),
 };
 
 const designSchema = z
@@ -68,6 +76,10 @@ const designSchema = z
       cal: z.literal("life"),
       born: date,
       years: z.coerce.number().int().min(60).max(100).default(90),
+      chapters: z
+        .string()
+        .refine((value) => parseChapters(value) !== undefined, because("chapters"))
+        .default(""),
       ...look,
     }),
     z.object({
@@ -131,10 +143,11 @@ function languageOf(input: unknown): TLanguage {
 }
 
 function explain(problem: string | undefined, language: TLanguage): string {
-  const { longTitle, longGoal, ...problems } = WORDS[language].problems;
+  const { longTitle, longGoal, chapters, ...problems } = WORDS[language].problems;
 
   if (problem === because("longTitle")) return longTitle(MAX_TITLE_LENGTH);
   if (problem === because("longGoal")) return longGoal(MAX_GOAL_DAYS);
+  if (problem === because("chapters")) return chapters(MAX_CHAPTERS);
 
   return new Map(Object.entries(problems)).get(problem ?? "") ?? problems.link;
 }
@@ -147,7 +160,7 @@ export function designToQuery(design: TDesign): URLSearchParams {
   const query = new URLSearchParams();
 
   for (const [key, value] of Object.entries(design)) {
-    if (value !== undefined) query.set(key, String(value));
+    if (value !== undefined && value !== "") query.set(key, String(value));
   }
 
   return query;

@@ -1,5 +1,8 @@
 import { firstDayOfYear, parseDay, yearOf, type TDay } from "./dates";
+import { parseChapters } from "./chapters";
 import type { TDesign } from "./design";
+import { NO_RECORD } from "./record";
+import { noteCaption } from "./notes";
 import { WORDS, type IWords } from "../words/words";
 
 const DAYS_PER_WEEK = 7;
@@ -11,11 +14,18 @@ export interface IProgress {
   lived: number;
   /** Index of today's mark, or undefined before the start and after the end. */
   current: number | undefined;
+  /** The day of the first mark, when each one is a day. */
+  first?: TDay;
   headline?: string;
   /** What is left, in the color of today's mark. */
   count?: string;
   /** How far along it is. */
   share?: string;
+}
+
+/** Several designs take turns, one each day. */
+export function turnOf(designs: readonly TDesign[], today: TDay): TDesign | undefined {
+  return designs[today % designs.length];
 }
 
 /** The day after a deadline still celebrates it. After that the wallpaper follows the year. */
@@ -49,7 +59,7 @@ export function weekOfLife(born: TDay, today: TDay): number {
   return age * WEEKS_PER_ROW + Math.min(week, WEEKS_PER_ROW - 1);
 }
 
-export function progressOf(design: TDesign, today: TDay): IProgress {
+export function progressOf(design: TDesign, today: TDay, record = NO_RECORD): IProgress {
   const words = WORDS[design.lang];
 
   switch (design.cal) {
@@ -60,7 +70,11 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
 
       return progress.current === undefined
         ? { ...progress, count: words.weeks(progress.lived) }
-        : { ...progress, share: words.percentOfLife((week + 1) / total, design.years) };
+        : {
+            ...progress,
+            ...chapterNow(design.chapters, today),
+            share: words.percentOfLife((week + 1) / total, design.years),
+          };
     }
 
     case "year": {
@@ -71,8 +85,10 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
 
       return {
         ...progress,
+        first,
         count: left === 0 ? words.lastDay(year) : words.daysLeft(left),
         share: words.percent((progress.lived + 1) / progress.total),
+        ...noteCaption(design, { first, today }, record),
       };
     }
 
@@ -81,9 +97,22 @@ export function progressOf(design: TDesign, today: TDay): IProgress {
       const to = parseDay(design.to) ?? today;
       const progress = span(to - from + 1, today - from);
 
-      return { ...progress, headline: design.title, ...goalCaption(words, from, to, today) };
+      return {
+        ...progress,
+        first: from,
+        headline: design.title,
+        ...goalCaption(words, from, to, today),
+        ...(today > from && today < to ? noteCaption(design, { first: from, today }, record) : {}),
+      };
     }
   }
+}
+
+/** The chapter of a life that today is in. */
+function chapterNow(text: string, today: TDay): { count?: string } {
+  const chapter = parseChapters(text)?.findLast(({ from }) => from <= today);
+
+  return chapter ? { count: chapter.name } : {};
 }
 
 function goalCaption(words: IWords, from: TDay, to: TDay, today: TDay) {

@@ -6,7 +6,12 @@ The idea comes from [The Life Calendar](https://thelifecalendar.com), and that o
 
 ## Who owns a wallpaper
 
-There are no accounts. A design is fully described by the query string of its link, so any number of people and goals can use one deployment. A photo wallpaper is the exception. Its pixels are baked in the browser, stored in Cloudflare R2 and reached through an unguessable link.
+There are two ways to have one, and both are free.
+
+- **Without login.** The query string of the link describes the whole design, so nothing is stored and any number of people and goals can use one deployment. A new design means a new link. A photo wallpaper is the exception: its pixels are baked in the browser, stored in Cloudflare R2 and reached through an unguessable link.
+- **With login.** A passkey opens one saved wallpaper. Its link never changes, while its designs and notes do. There is no name, email or password.
+
+Wins, losses, distances and taking turns need the login, because they need a place to be kept.
 
 ## Calendars
 
@@ -16,11 +21,33 @@ There are no accounts. A design is fully described by the query string of its li
 | `year` | a day       | nothing                     | starts again on January 1                              |
 | `goal` | a day       | title, start date, deadline | full grid, congratulations the next day, then the year |
 
+## What the dots can say
+
+- `track=wins` colors the days of a year or a goal by their note: `win` or `loss`. A year leaves a day without a note quiet. A goal is a promise for every day, so from its first note on, a day without one counts as missed.
+- `track=distance` ranks the days against each other in four steps of brightness, so one very long day doesn't dim the rest. The caption adds them up in `unit` (`km`, `mi`).
+- `chapters` colors a life: `School~2002-06-01~4c8dff;College~2014-08-01~b07cff`, with up to 7 of them.
+- `sky=1` fills the space above and below the calendar with a faint picture made of dots. It is different every night and the same on every phone of its size. One in six nights shows the moon in its real phase. Nothing there has to be read, because the clock and the buttons cover parts of it. Photo wallpapers don't have it.
+
 ## Links
 
 - `GET /wallpaper.png?cal=life&born=1996-03-14&w=1320&h=2868&tz=Asia/Kolkata` draws today's wallpaper. Optional: `years`, `group` (`whole`, `months`, `quarters`), `title`, `from`, `to`, `ground`, `lived`, `today`, `ahead`, `ink` (hex without `#`, with optional opacity digits), `label` (`0` hides the text), `quote` (`1` adds the quote of the day), `clock` (`small`, `regular`, `tall`), `stretch` (0 to 100, how far a tall clock is pulled down) and `widgets` (`none`, `top`, `bottom`) for the space an iPhone lock screen leaves free, `dx`, `dy` and `size` (percentages that move and scale the grid), and `lang` (`en`) for the language of the text.
+- `GET /w/<id>.png` draws a saved wallpaper for today. With several designs, they take turns every midnight.
 - `POST /api/photos` stores a baked photo wallpaper and returns its link.
 - `GET /p/<id>.png` draws it for today. `DELETE /p/<id>.png` removes it.
+
+## Saved wallpapers
+
+The link for the phone is `https://<site>/w/<id>.png#<key>`. The key is 32 hex characters. Browsers and phones never send what follows the `#`, so the key must go in the header `Authorization: Bearer <key>` and never in an address. The id is a hash of the key, so nobody can work out the key from the picture's address.
+
+| Request                   | What it does                                                                                                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/login`          | Returns a `challenge` for a passkey. It works for five minutes.                                                                                                                                 |
+| `POST /api/login`         | Takes the passkey's answer and returns the `key`.                                                                                                                                               |
+| `POST /api/wallpapers`    | Takes `designs` (1 to 7 query strings) and a new `passkey`. Returns the `key` and the `path`.                                                                                                   |
+| `GET /api/wallpaper`      | Needs the key. Returns `path`, `designs` and `days`.                                                                                                                                            |
+| `PUT /api/wallpaper`      | Needs the key. Replaces `designs` and keeps the notes.                                                                                                                                          |
+| `PUT /api/wallpaper/days` | Needs the key. Notes one day: `{"day":"2027-01-02","result":"win","distance":6.2}`. Distances are kilometers. `null` clears a value, and one that isn't named stays. Without `day` it is today. |
+| `DELETE /api/wallpaper`   | Needs the key. Deletes the wallpaper, its notes and its login.                                                                                                                                  |
 
 ## Setting one up
 

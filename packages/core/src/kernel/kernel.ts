@@ -1,11 +1,11 @@
 import type { TDay } from "../calendar/dates";
 import type { TDesign } from "../calendar/design";
 import { parseColor } from "../colors/colors";
+import type { IDaily } from "../drawing/bands";
 import type { ILabel } from "../drawing/labels";
 import { CHUNK, type ISlice } from "../png/assemble";
 import { paletteOf } from "../png/flat";
 import { storeRows } from "../png/stored";
-import type { IQuote } from "../text/quotes";
 import { startKernel } from "./memory";
 import { SceneWriter } from "./scene";
 
@@ -21,7 +21,7 @@ export interface IStripRows {
 
 export interface IKernel {
   /** A finished PNG of the same picture as `renderFlat`. */
-  drawFlat: (design: TDesign, today: TDay, quote?: IQuote) => Uint8Array<ArrayBuffer>;
+  drawFlat: (design: TDesign, today: TDay, daily?: IDaily) => Uint8Array<ArrayBuffer>;
   /** Draws a line of text on a band that is stored without compression or a filter. */
   drawText: (design: TDesign, label: ILabel, bare: ISlice) => ISlice;
   /** Draws today's mark on a row of marks, with its cell starting at `x`. */
@@ -78,10 +78,10 @@ function connect(module: WebAssembly.Module, crc: (bytes: Uint8Array) => number)
   };
 
   return {
-    drawFlat(design, today, quote) {
+    drawFlat(design, today, daily = {}) {
       const steps = paletteOf(design);
 
-      scene.write(design, today, quote);
+      scene.write(design, today, daily);
       palette.set(steps);
 
       const length = call(

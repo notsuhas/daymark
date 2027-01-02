@@ -4,23 +4,35 @@ import { crc, photoTools } from "./codec";
 import { quoteFor } from "./quotes";
 import { problem, todayFor, wallpaper } from "./responses";
 
+interface IStored {
+  etag: string;
+  arrayBuffer(): Promise<ArrayBuffer>;
+  text(): Promise<string>;
+}
+
 export interface IBindings {
   /** The files of the site. */
   FILES: { fetch(request: Request): Promise<Response> };
   /** The address of the list of quotes. */
   QUOTES: string;
-  PHOTOS: {
-    get(id: string): Promise<{ arrayBuffer(): Promise<ArrayBuffer> } | null>;
-    put(id: string, packed: ArrayBuffer): Promise<unknown>;
-    delete(id: string): Promise<void>;
+  STORAGE: {
+    get(place: string): Promise<IStored | null>;
+    /** Gives null and saves nothing when the condition isn't met. */
+    put(
+      place: string,
+      content: ArrayBuffer | string,
+      options?: { onlyIf: { etagMatches: string } | { etagDoesNotMatch: string } },
+    ): Promise<unknown>;
+    delete(place: string): Promise<void>;
   };
+  LOGINS: { limit(options: { key: string }): Promise<{ success: boolean }> };
   UPLOADS: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
 const MAX_PACK_BYTES = 24 * 1024 * 1024;
 const PHOTO_PATH = /^\/p\/([0-9a-f]{32})\.png$/;
 
-function newId(): string {
+export function newId(): string {
   return crypto.randomUUID().replaceAll("-", "");
 }
 
@@ -45,7 +57,7 @@ export async function savePhoto(request: Request, env: IBindings): Promise<Respo
 
   const id = newId();
 
-  await env.PHOTOS.put(id, packed);
+  await env.STORAGE.put(id, packed);
 
   return Response.json(
     { path: `/p/${id}.png` },
@@ -59,12 +71,12 @@ export async function photoWallpaper(request: Request, env: IBindings): Promise<
   if (!id) return problem(404, "There is no wallpaper at this link.");
 
   if (request.method === "DELETE") {
-    await env.PHOTOS.delete(id);
+    await env.STORAGE.delete(id);
 
     return new Response(null, { status: 204 });
   }
 
-  const stored = await env.PHOTOS.get(id);
+  const stored = await env.STORAGE.get(id);
   const pack = stored && readPack(await stored.arrayBuffer());
 
   if (!pack) return problem(404, "This wallpaper was deleted.");

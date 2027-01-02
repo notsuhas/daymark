@@ -10,6 +10,12 @@ export const EN: IWords = {
   percentOfLife: (share, years) => `${(share * 100).toFixed(1)}% to ${years}`,
   lastDay: (year) => `Last day of ${year}`,
   startsIn: (days) => `Starts in ${plural(days, "day")}`,
+  wins: (count) => `${number(count)} ${count === 1 ? "win" : "wins"}`,
+  losses: (count) => `${number(count)} ${count === 1 ? "loss" : "losses"}`,
+  kept: (days, of) => `kept ${number(days)} of ${number(of)}`,
+  distance: (length, unit) =>
+    `${length.toLocaleString("en-US", { maximumFractionDigits: length < 100 ? 1 : 0 })} ${unit}`,
+  yesterday: (distance) => `${distance} yesterday`,
   goalToday: "Today is the day",
   goalReached: "You made it",
   problems: {
@@ -24,5 +30,6 @@ export const EN: IWords = {
     portrait: "Wallpapers are taller than they are wide",
     order: "The deadline has to be after the start date",
     longGoal: (max) => `Goals can be up to ${max} days long`,
+    chapters: (max) => `Each of up to ${max} chapters needs a name, a start date and a color`,
   },
 };

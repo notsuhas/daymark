@@ -18,6 +18,11 @@ pub fn draw(
     assert pitch <= MAX_PITCH
     stencil(false, pitch, mut edges, mut levels[0..STENCIL_BYTES])
     stencil(true, pitch, mut edges, mut levels[STENCIL_BYTES..STENCIL_BYTES * 2])
+    let sky_pitch = scene[4].to_u64()
+    assert sky_pitch <= MAX_PITCH
+    if sky_pitch > 0 {
+        stencil(false, sky_pitch, mut edges, mut levels[STENCIL_BYTES * 2..STENCIL_BYTES * 3])
+    }
 
     put_all(mut out, 0, b"\x89PNG\r\n\x1a\n")
     put_u32_be(mut out, 16, width)
@@ -31,7 +36,7 @@ pub fn draw(
 
     let a: u64 = 1
     let b: u64 = 0
-    let next: u64 = 4
+    let next: u64 = 5
     for band: u64 in 0..scene[3].to_u64() {
         let start = at
         let kind = scene[next].to_u64()
@@ -57,17 +62,19 @@ pub fn draw(
                 next += 2
             } else {
                 open_block(mut w, mut out)
-                if kind == 1 {
+                if kind == 1 || kind == 4 {
                     let count = scene[next + 1].to_u64()
+                    let from = if kind == 4 { STENCIL_BYTES * 2 } else { 0 }
                     sums = strip(
                         mut w,
                         mut out,
-                        scene[next + 2..next + 2 + count * 3],
-                        levels,
+                        scene[next + 2..next + 2 + count * 4],
+                        levels[from..from + STENCIL_BYTES],
+                        levels[STENCIL_BYTES..STENCIL_BYTES * 2],
                         width,
-                        pitch,
+                        if kind == 4 { sky_pitch } else { pitch },
                     )
-                    next += 2 + count * 3
+                    next += 2 + count * 4
                 } else {
                     let count = scene[next + 9].to_u64()
                     let end = next + 10 + count * 3
@@ -78,7 +85,7 @@ pub fn draw(
                         outlines,
                         width,
                         mut cells,
-                        mut levels[STENCIL_BYTES * 2..],
+                        mut levels[STENCIL_BYTES * 3..],
                     )
                     next = end
                 }

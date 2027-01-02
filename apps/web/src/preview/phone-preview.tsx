@@ -32,7 +32,7 @@ export function PhonePreview(props: IPhonePreview) {
   const background = useMemo(() => photo && renderPhoto(photo, w, h), [photo, w, h]);
 
   useEffect(() => {
-    if (canvas.current) paintWallpaper(canvas.current, design, today, background, quote);
+    if (canvas.current) paintWallpaper(canvas.current, design, today, background, { quote });
   }, [design, today, background, quote]);
 
   return (

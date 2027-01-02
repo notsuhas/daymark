@@ -15,26 +15,34 @@ priv fn strip(
     mut w: Writer,
     mut out: [u8],
     segments: [f64],
-    levels: [u8],
+    normal: [u8],
+    today: [u8],
     width: u64,
     pitch: u64,
 ) -> Sums {
     let stride = width + 1
-    let normal = levels[0..STENCIL_BYTES]
-    let today = levels[STENCIL_BYTES..STENCIL_BYTES * 2]
     let has_today = false
-    for i: u64 in 0..segments.len() / 3 { if segments[i * 3 + 2] == 1.0 { has_today = true } }
+    for i: u64 in 0..segments.len() / 4 { if segments[i * 4 + 3] == 1.0 { has_today = true } }
     let sums = NONE
     let row = NONE
     let same: u64 = 0
+    let kept: [Sums; 200] = [NONE; 200]
     for y: u64 in 0..pitch {
         if y > 0 && repeats(normal, pitch, y) && (!has_today || repeats(today, pitch, y)) {
             same += 1
         } else {
             copy(mut w, mut out, stride, same * stride)
             same = 0
-            row = strip_row(mut w, mut out, segments, normal, today, width, pitch, y)
+            // The lower half of a dot mirrors the upper one, as long as that is within reach.
+            let twin = std.num.min(y, pitch - 1 - y)
+            if twin < y && (y - twin) * stride <= MAX_DISTANCE {
+                copy(mut w, mut out, (y - twin) * stride, stride)
+                row = kept[twin]
+            } else {
+                row = strip_row(mut w, mut out, segments, normal, today, width, pitch, y)
+            }
         }
+        if y < kept.len() { kept[y] = row }
         sums = join(sums, row)
     }
     copy(mut w, mut out, stride, same * stride)
@@ -56,22 +64,22 @@ priv fn strip_row(
     let blank: u64 = 1
     let at: u64 = 0
     let from = std.num.min(y, pitch - 1 - y) * pitch
-    for i: u64 in 0..segments.len() / 3 {
-        let x = segments[i * 3].to_u64()
-        let count = segments[i * 3 + 1].to_u64()
-        let state = segments[i * 3 + 2].to_u64()
+    for i: u64 in 0..segments.len() / 4 {
+        let x = segments[i * 4].to_u64()
+        let count = segments[i * 4 + 1].to_u64()
+        let offset = segments[i * 4 + 2].to_u64()
         blank += x - at
         run(mut w, mut out, 0, blank)
         sums = join(sums, flat(0, blank))
         blank = 0
-        let shape = if state == 1 { today } else { normal }
-        let mark = mark_row(mut w, mut out, shape[from..from + pitch], state * LEVELS)
+        let shape = if segments[i * 4 + 3] == 1.0 { today } else { normal }
+        let mark = mark_row(mut w, mut out, shape[from..from + pitch], offset)
         let rest = (count - 1) * pitch
         // Marks 2 pixels wide can leave a rest that is too short to copy.
         if rest == 0 || rest >= MIN_MATCH {
             copy(mut w, mut out, pitch, rest)
         } else {
-            mark_row(mut w, mut out, shape[from..from + pitch], state * LEVELS)
+            mark_row(mut w, mut out, shape[from..from + pitch], offset)
         }
         for _i: u64 in 0..count { sums = join(sums, mark) }
         at = x + count * pitch

@@ -2,64 +2,15 @@ import "../worker-configuration.d.ts";
 import { bakePhoto } from "@daymark/core";
 import { afterEach, expect, spyOn, test } from "bun:test";
 
-import { decodePng, deflate, design } from "../../../../../packages/core/src/testing/support";
+import { deflate, design } from "../../../../../packages/core/src/testing/support";
 import worker from "../index";
 import { inflate } from "../codec";
-import type { IBindings } from "../photos";
+import { expectPng, fixture, ORIGIN } from "./support/fixture";
 
-const ORIGIN = "https://daymark.test";
 const LINK = "/wallpaper.png?cal=life&born=2000-02-29&w=400&h=868&tz=Asia/Kolkata";
 const PHOTO = Buffer.concat(
   bakePhoto(new Uint8ClampedArray(400 * 868 * 4), design("cal=year&group=months"), deflate),
 );
-
-function fixture(allowed = true) {
-  const photos = new Map<string, ArrayBuffer>();
-  const env: IBindings = {
-    FILES: { fetch: async () => new Response() },
-    QUOTES: "https://quotes.test/list.json",
-    PHOTOS: {
-      async get(id) {
-        const packed = photos.get(id);
-
-        return packed ? { arrayBuffer: async () => packed } : null;
-      },
-      async put(id, packed) {
-        photos.set(id, packed);
-      },
-      async delete(id) {
-        photos.delete(id);
-      },
-    },
-    UPLOADS: {
-      async limit({ key }) {
-        return { success: allowed && key === "192.0.2.1" };
-      },
-    },
-  };
-  const fetch = (path: string, options?: RequestInit) =>
-    worker.fetch(new Request(ORIGIN + path, options), env);
-  const upload = (body: Uint8Array, length = body.length) =>
-    fetch("/api/photos", {
-      method: "POST",
-      body: new Uint8Array(body),
-      headers: { "content-length": String(length), "cf-connecting-ip": "192.0.2.1" },
-    });
-
-  return { env, fetch, photos, upload };
-}
-
-async function expectPng(response: Response, channels: number) {
-  expect(response.status).toBe(200);
-  expect(response.headers.get("cache-control")).toBe("no-store");
-  expect(response.headers.get("x-content-type-options")).toBe("nosniff");
-  expect(response.headers.get("content-type")).toBe("image/png");
-
-  const png = decodePng([new Uint8Array(await response.arrayBuffer())]);
-
-  expect(png).toMatchObject({ width: 400, height: 868 });
-  expect(png.raw).toHaveLength((400 * channels + 1) * 868);
-}
 
 test("valid links return a fresh PNG and HEAD sends only headers", async () => {
   const { fetch } = fixture();
@@ -93,7 +44,7 @@ test("a failure says nothing about the link that caused it", async () => {
   const { env } = fixture();
   const id = "a".repeat(32);
 
-  env.PHOTOS.get = async (key) => {
+  env.STORAGE.get = async (key) => {
     throw new Error(`Can't read ${key}`);
   };
 

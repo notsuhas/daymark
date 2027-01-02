@@ -8,6 +8,12 @@ export interface IWords {
   percentOfLife: (share: number, years: number) => string;
   lastDay: (year: number) => string;
   startsIn: (days: number) => string;
+  wins: (count: number) => string;
+  losses: (count: number) => string;
+  /** How many days of a promise were kept. */
+  kept: (days: number, of: number) => string;
+  distance: (length: number, unit: "km" | "mi") => string;
+  yesterday: (distance: string) => string;
   goalToday: string;
   goalReached: string;
   problems: {
@@ -22,6 +28,7 @@ export interface IWords {
     portrait: string;
     order: string;
     longGoal: (max: number) => string;
+    chapters: (max: number) => string;
   };
 }
 
