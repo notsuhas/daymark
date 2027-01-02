@@ -39,7 +39,7 @@ test("the front page has the film too, and only loads it once it's opened", asyn
     if (response.url().endsWith(".mp4")) parts.push(response.status());
   });
   await page.goto("/");
-  await page.getByText(SETUP.names.shortcuts).click();
+  await page.getByText(SETUP.names.iphone).click();
 
   const card = page.getByRole("button", { name: FILM.titles["iphone-27"] });
 

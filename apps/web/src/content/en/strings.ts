@@ -50,8 +50,7 @@ export const EDIT = {
   field: "Link of your wallpaper",
   placeholder: "Paste your link",
   action: "Edit",
-  unknown:
-    "This isn't a Daymark link. Copy the whole link from Shortcuts, MacroDroid or the Daymark app.",
+  unknown: "This isn't a Daymark link. Copy the whole link from Shortcuts or the Daymark app.",
   photo:
     "Wallpapers with a photo can't be edited, because your original photo never left your device. Make a new one and add the photo again.",
 } as const;
@@ -123,12 +122,9 @@ export const LINK = {
 export const SETUP = {
   title: "Setup guide",
   names: {
-    shortcuts: "Set it up on iPhone",
-    app: "Set it up on Android",
-    macrodroid: "Set it up on Android with MacroDroid",
+    iphone: "Set it up on iPhone",
+    android: "Set it up on Android",
   },
-  method: "Update it with",
-  methods: { app: "Daymark app", macrodroid: "MacroDroid" },
   download: "Download for Android",
   source: "See its code",
   trouble: "If something goes wrong",

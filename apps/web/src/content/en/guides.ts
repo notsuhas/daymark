@@ -1,7 +1,7 @@
-import type { IGuide, TMethod } from "../types";
+import type { IGuide, TPlatform } from "../types";
 
-export const GUIDES: Record<TMethod, IGuide> = {
-  shortcuts: {
+export const GUIDES: Record<TPlatform, IGuide> = {
+  iphone: {
     app: "Shortcuts",
     parts: [
       {
@@ -52,7 +52,7 @@ export const GUIDES: Record<TMethod, IGuide> = {
       },
     ],
   },
-  app: {
+  android: {
     app: "the Daymark app",
     parts: [
       {
@@ -95,59 +95,9 @@ export const GUIDES: Record<TMethod, IGuide> = {
         title: "The day is off by one",
         body: "Your link keeps the time zone it was made with, so make a new one if you've moved.",
       },
-    ],
-  },
-  macrodroid: {
-    app: "MacroDroid",
-    parts: [
       {
-        title: "Add a daily macro",
-        steps: [
-          { text: "Install **MacroDroid** from Google Play and tap **Add Macro**." },
-          {
-            text: "Add the **Day/Time** trigger. Set the time to **12:00 AM** and select all seven days.",
-          },
-          { text: "Turn on **Use Alarm** so it runs on time." },
-        ],
-        note: "In the MacroDroid settings, allow **Ignore Battery Optimisations**. Otherwise Android may close it overnight.",
-      },
-      {
-        title: "Set the wallpaper",
-        steps: [
-          {
-            text: "Add the **HTTP Request** action. Choose **GET** and paste in your link.",
-            slot: "link",
-          },
-          {
-            text: "Turn on **Block next action until complete**. Then choose **Save HTTP response to file** and name the file **daymark.png**.",
-          },
-          {
-            text: "Add **Set Wallpaper**. Choose **Image**, **Lock Screen**, then **Dynamic filename**, and pick the same folder and file.",
-          },
-        ],
-        warning: {
-          title: "Don't choose Static filename",
-          text: "It keeps showing the first picture instead of the new one each day.",
-        },
-        note: "Open the menu and tap **Test actions** to try it now. Then tap the tick and save the macro.",
-      },
-    ],
-    troubleshooting: [
-      {
-        title: "It asks for confirmation every day",
-        body: "Check that Set Wallpaper uses Image, not Live Wallpaper. Then open Troubleshooting from the MacroDroid side menu and allow anything it lists.",
-      },
-      {
-        title: "The wallpaper is cropped",
-        body: "Make a new link with your exact phone model and paste it over the old one. If your phone isn't listed, enter its screen size in pixels.",
-      },
-      {
-        title: "Nothing happened overnight",
-        body: "Turn on Ignore Battery Optimisations in the MacroDroid settings, and Use Alarm in the trigger. Some phones, including Xiaomi, also need Autostart turned on. The System Log shows which step stopped.",
-      },
-      {
-        title: "The day is off by one",
-        body: "Make sure the trigger runs at 12:00 AM or later and that Block next action until complete is on. Your link also keeps the time zone it was made with, so make a new one if you've moved.",
+        title: "I'd rather use another app",
+        body: "Any automation app works if it can download a picture from a link and set it as the wallpaper. Give it your link and run it just after midnight.",
       },
     ],
   },

@@ -1,8 +1,8 @@
 import { designToQuery, readRecord, type TDay } from "@daymark/core";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
 import type { ILogin } from "../account/use-account";
-import { CALENDARS, GUIDES, LINK, PANEL, SETUP, SITE, type TPlatform } from "../content";
+import { CALENDARS, GUIDES, LINK, PANEL, SITE, type TPlatform } from "../content";
 import { addressOf, designOf, withPhoto, type IDraft } from "../design/draft";
 import { phoneFields, platformOf } from "../design/phone/phones";
 import { THIS_PHONE } from "../design/phone/this-phone";
@@ -10,7 +10,6 @@ import type { TChange } from "../design/use-draft";
 import type { IPhoto } from "../photo/photo";
 import { Button } from "../ui/button";
 import { CopyButton } from "../ui/copy-button";
-import { Choice } from "../ui/fields/choice";
 import { ReportLink } from "../ui/linked-text";
 import { DesignStep } from "./design-step";
 import { Films } from "./film/films";
@@ -54,13 +53,11 @@ function addressElsewhere(draft: IDraft): string {
 export function SetupPage(props: ISetupPage) {
   const { session, today, login, onChange, onSession, onClose } = props;
   const { hasPhone, photo } = session;
-  const [androidMethod, setAndroidMethod] = useState<"app" | "macrodroid">("app");
   const draft = useMemo(() => (photo ? withPhoto(props.draft) : props.draft), [photo, props.draft]);
   const result = useMemo(() => designOf(draft), [draft]);
   const uploads = useUpload(result.ok ? result.design : undefined, photo);
   const platform = platformOf(draft.phone);
-  const method = platform === "iphone" ? "shortcuts" : androidMethod;
-  const guide = GUIDES[method];
+  const guide = GUIDES[platform];
   const days = login.account?.days;
   const record = useMemo(
     () => (days && Object.keys(days).length > 0 ? readRecord(days) : undefined),
@@ -119,7 +116,7 @@ export function SetupPage(props: ISetupPage) {
             hasPhoto={photo !== undefined}
             link={link}
             address={addressElsewhere(draft)}
-            hasApp={method === "app"}
+            hasApp={platform === "android"}
             uploads={uploads}
             login={login}
             slot={draft.slot === "" ? undefined : Number(draft.slot)}
@@ -127,19 +124,8 @@ export function SetupPage(props: ISetupPage) {
           />
         </div>
       </section>
-      {platform === "android" && (
-        <Choice
-          label={SETUP.method}
-          value={androidMethod}
-          options={(["app", "macrodroid"] as const).map((value) => ({
-            value,
-            label: SETUP.methods[value],
-          }))}
-          onChange={setAndroidMethod}
-        />
-      )}
       <div className="setup-guide">
-        <Films method={method} place="panel" />
+        <Films platform={platform} place="panel" />
         <GuideParts
           parts={guide.parts}
           firstNumber={3}

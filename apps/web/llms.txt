@@ -46,4 +46,4 @@ A wrong value returns status 400 and JSON with `message` and `field`.
 - Links contain personal details such as a birth date. Don't publish someone's link.
 - Photo backgrounds can only be made on the site.
 - The Android app that sets the wallpaper each day: %REPO%/releases/latest
-- Setup steps for iPhone (Shortcuts) and Android (the Daymark app or MacroDroid) are at %URL%/#setup
+- Setup steps for iPhone (Shortcuts) and Android (the Daymark app) are at %URL%/#setup

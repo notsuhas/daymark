@@ -2,8 +2,6 @@ import type { TDesign } from "@daymark/core";
 
 export type TCalendar = TDesign["cal"];
 export type TPlatform = "iphone" | "android";
-/** What sets the wallpaper each day. */
-export type TMethod = "shortcuts" | "app" | "macrodroid";
 /** What a step can show under its text. */
 export type TGuideSlot = "link" | "download";
 

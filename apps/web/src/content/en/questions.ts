@@ -50,14 +50,14 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "How do I change the design?",
-    body: "If you saved it with a passkey, open Your wallpaper at the top of this page and edit it there. Otherwise copy your link from Shortcuts or MacroDroid, or tap Copy link in the Daymark app. Paste it under Already have a wallpaper? and change what you like. Then paste the new link over the old one, or tap Change wallpaper in the app.",
+    body: "If you saved it with a passkey, open Your wallpaper at the top of this page and edit it there. Otherwise copy your link from Shortcuts or the Daymark app, or tap Copy link in the Daymark app. Paste it under Already have a wallpaper? and change what you like. Then paste the new link over the old one, or tap Change wallpaper in the app.",
   },
   {
     title: "How do I stop it?",
-    body: "Delete the automation in Shortcuts or the macro in MacroDroid, or tap Turn off in the Daymark app. Then choose another wallpaper.",
+    body: "Delete the automation in Shortcuts, or tap Turn off in the Daymark app. Then choose another wallpaper.",
   },
   {
     title: "Is it free?",
-    body: "Yes, all of it, and so are Shortcuts and the Daymark app. There's nothing to unlock. If you prefer MacroDroid, its free version has ads.",
+    body: "Yes, all of it, and so are Shortcuts and the Daymark app. There's nothing to unlock.",
   },
 ];

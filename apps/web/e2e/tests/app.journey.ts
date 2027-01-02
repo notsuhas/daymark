@@ -1,13 +1,13 @@
 import { devices } from "@playwright/test";
 
 import { DEPLOYMENT } from "../../site.config";
-import { LINK, PANEL, SETUP } from "../../src/content";
+import { LINK, SETUP } from "../../src/content";
 import { expect, test } from "../support/journey";
 import { Setup } from "../support/setup";
 
 const DOWNLOAD = `${DEPLOYMENT.repo}/releases/latest/download/daymark.apk`;
 
-test("Android offers the Daymark app first and MacroDroid as another way", async ({ page }) => {
+test("Android offers the Daymark app", async ({ page }) => {
   const setup = new Setup(page);
   const download = setup.panel.getByRole("link", { name: SETUP.download });
 
@@ -15,10 +15,6 @@ test("Android offers the Daymark app first and MacroDroid as another way", async
   await expect(download).toHaveAttribute("href", DOWNLOAD);
   // A computer can't open the app, so it only offers to copy the link.
   await expect(setup.panel.getByRole("link", { name: LINK.openInApp })).toHaveCount(0);
-
-  await setup.choose(SETUP.method, SETUP.methods.macrodroid);
-  await expect(setup.panel.getByText(PANEL.lead(SETUP.methods.macrodroid))).toBeVisible();
-  await expect(download).toHaveCount(0);
   await setup.expectPng(1080, 2340);
 });
 

@@ -1,4 +1,4 @@
-import { FILM, type TMethod } from "../../content";
+import { FILM, type TPlatform } from "../../content";
 import { CloseIcon, PlayIcon } from "../../ui/icons";
 import android from "./android/film.mp4";
 import androidPoster from "./android/poster.jpg";
@@ -17,27 +17,22 @@ const FILMS = {
   android: { film: android, poster: androidPoster, words: androidWords },
 } as const;
 
-const FILMS_OF: Readonly<Record<TMethod, readonly (keyof typeof FILMS)[]>> = {
-  shortcuts: ["iphone-27", "iphone-26"],
-  app: ["android"],
-  macrodroid: [],
+const FILMS_OF: Readonly<Record<TPlatform, readonly (keyof typeof FILMS)[]>> = {
+  iphone: ["iphone-27", "iphone-26"],
+  android: ["android"],
 };
 
 interface IFilms {
-  method: TMethod;
+  platform: TPlatform;
   /** Keeps the players of the front page and the panel apart. */
   place: "guide" | "panel";
 }
 
 /** The recordings of a setup. The browser opens them, and `watch.ts` starts them. */
-export function Films({ method, place }: IFilms) {
-  const names = FILMS_OF[method];
-
-  if (names.length === 0) return null;
-
+export function Films({ platform, place }: IFilms) {
   return (
     <div className="films">
-      {names.map((name) => (
+      {FILMS_OF[platform].map((name) => (
         <Film key={name} name={name} id={`${place}-${name}`} />
       ))}
     </div>

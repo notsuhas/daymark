@@ -7,15 +7,15 @@ import { ReportLink } from "../../ui/linked-text";
 
 /** The phone steps, for anyone who wants to see what's involved before designing something. */
 export function SetupList() {
-  const items = (["shortcuts", "app", "macrodroid"] as const).map((method) => ({
-    title: SETUP.names[method],
+  const items = (["iphone", "android"] as const).map((platform) => ({
+    title: SETUP.names[platform],
     body: (
       <div className="setup-list-guide">
-        <Films method={method} place="guide" />
-        <GuideParts parts={GUIDES[method].parts} slots={{ download: <DownloadApp /> }} />
+        <Films platform={platform} place="guide" />
+        <GuideParts parts={GUIDES[platform].parts} slots={{ download: <DownloadApp /> }} />
         <h3>{SETUP.trouble}</h3>
         <dl>
-          {GUIDES[method].troubleshooting.map(({ title, body }) => (
+          {GUIDES[platform].troubleshooting.map(({ title, body }) => (
             <div key={title}>
               <dt>{title}</dt>
               <dd>{body}</dd>
