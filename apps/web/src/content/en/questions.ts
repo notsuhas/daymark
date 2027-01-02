@@ -1,3 +1,4 @@
+/** A link is written as [words](https://address). */
 export const QUESTIONS: readonly { title: string; body: string }[] = [
   {
     title: "What is a life calendar?",
@@ -5,7 +6,7 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "Whose idea was it?",
-    body: "The version most people know is Your Life in Weeks, a 2014 post by Tim Urban on the blog Wait But Why.",
+    body: "The idea comes from [The Life Calendar](https://thelifecalendar.com), which puts your life in weeks on your lock screen and fills in the next dot by itself. It builds on [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html), a 2014 post by Tim Urban on the blog Wait But Why. Daymark started from their idea and adds more ways to make it your own. It's a separate project, with its own code.",
   },
   {
     title: "How does the wallpaper change by itself?",

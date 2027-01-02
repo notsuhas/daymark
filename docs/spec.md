@@ -2,7 +2,7 @@
 
 Daymark turns a life, a year or a goal into a lock screen wallpaper that gains one mark every day or week. A phone automation downloads the same link each morning and sets the result as the wallpaper.
 
-It covers the same job as thelifecalendar.com. The name, look, code and copy are Daymark's own. Never paste text, artwork or code from that site.
+The idea comes from [The Life Calendar](https://thelifecalendar.com), and that one from Tim Urban's [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html). The footer, the questions and the README credit both, so keep that when you change them. Daymark isn't a fork: its code and copy are its own. Never paste text, artwork or code from that site.
 
 ## Who owns a wallpaper
 

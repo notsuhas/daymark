@@ -4,6 +4,9 @@ export const SITE = {
   name: "Daymark",
   footer: "Free and open source, with no account and no ads.",
   code: "Source code",
+  /** A link is written as [words](https://address). */
+  credit:
+    "Inspired by [The Life Calendar](https://thelifecalendar.com) and Tim Urban's [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html).",
 } as const;
 
 export const HERO = {

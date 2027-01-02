@@ -1,6 +1,6 @@
 # Daymark
 
-> Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts.
+> Free lock screen wallpapers that count the weeks of a life, the days of a year or the days until a goal. A phone automation downloads the same link every day and gets that day's picture. There are no accounts. Inspired by The Life Calendar (https://thelifecalendar.com) and Tim Urban's Your Life in Weeks (https://waitbutwhy.com/2014/05/life-weeks.html).
 
 Site: %URL%
 Source code (AGPL-3.0): %REPO%
