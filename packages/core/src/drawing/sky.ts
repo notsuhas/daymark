@@ -10,17 +10,22 @@ const FADE = 5;
 const NEW_MOON = 10_962.76;
 const LUNAR_MONTH = 29.530588853;
 
-/** Where a dot is, in dots from the top left corner, and random numbers that change every day. */
+/** The height of the wallpaper in dots, and random numbers that change every day. */
+interface INight {
+  rows: number;
+  day: TDay;
+  random: (n: number) => number;
+}
+
+/** Where a dot is, in dots from the top left corner. */
 interface ISpot {
   x: number;
   y: number;
-  rows: number;
   isAbove: boolean;
-  random: (n: number) => number;
-  day: TDay;
 }
 
-type TScene = (spot: ISpot) => number;
+/** Works out what stays the same all night once, because there are thousands of spots. */
+type TScene = (night: INight) => (spot: ISpot) => number;
 
 export interface ISky {
   pitch: number;
@@ -34,15 +39,15 @@ export function skyOf(design: TDesign, day: TDay, free: { top: number; bottom: n
   const left = Math.floor((design.w - columns * pitch) / 2);
   const rows: ISky["rows"] = [];
   const scene = SCENES[((day % SCENES.length) + SCENES.length) % SCENES.length] ?? moon;
-  const random = (n: number) => noise(n, day);
+  const light = scene({ rows: design.h / pitch, day, random: (n) => noise(n, day) });
 
   const addRow = (top: number, distance: number, isAbove: boolean) => {
     const fade = Math.min(1, (distance + 1) / FADE);
     const segments: ISegment[] = [];
 
     for (let x = 0; x < columns; x++) {
-      const spot = { x, y: top / pitch, rows: design.h / pitch, isAbove, random, day };
-      const level = Math.min(Math.round(scene(spot) * fade * LEVELS), LEVELS);
+      const spot = { x, y: top / pitch, isAbove };
+      const level = Math.min(Math.round(light(spot) * fade * LEVELS), LEVELS);
 
       if (level <= 0) continue;
 
@@ -74,11 +79,13 @@ function noise(n: number, day: TDay): number {
   return ((hash ^ (hash >>> 15)) >>> 0) / 2 ** 32;
 }
 
-const stars: TScene = ({ x, y, random }) => {
-  const luck = random(Math.floor(y) * 1000 + x);
+const stars: TScene =
+  ({ random }) =>
+  ({ x, y }) => {
+    const luck = random(Math.floor(y) * 1000 + x);
 
-  return luck > 0.93 ? 0.34 + ((luck - 0.93) / 0.07) * 0.66 : 0;
-};
+    return luck > 0.93 ? 0.34 + ((luck - 0.93) / 0.07) * 0.66 : 0;
+  };
 
 /** The share of the month since the last new moon. */
 export function moonPhase(day: TDay): number {
@@ -88,73 +95,109 @@ export function moonPhase(day: TDay): number {
 }
 
 /** Tonight's real moon over the sea, as seen from the northern half of the world. */
-const moon: TScene = (spot) => {
-  const { x, y, rows, isAbove, random, day } = spot;
+const moon: TScene = (night) => {
+  const { rows, random, day } = night;
+  const sky = stars(night);
   const center = random(1) > 0.5 ? 0.8 * COLUMNS : 0.2 * COLUMNS;
-
-  if (!isAbove) {
-    const wave = Math.sin(x * 0.42 + Math.floor(y) * 2.1 + random(2) * 6);
-    const glow = Math.max(0, 1 - Math.abs(x - center) / 9);
-
-    return wave > 0.35 ? 0.34 + glow * 0.6 : 0;
-  }
-
-  const radius = 6.2;
-  const across = (x + 0.5 - center) / radius;
-  const down = (y + 0.5 - rows * 0.085) / radius;
-
-  if (across * across + down * down > 1) return stars(spot);
-
+  const swell = random(2) * 6;
   const phase = moonPhase(day);
-  const edge = Math.cos(phase * 2 * Math.PI) * Math.sqrt(1 - down * down);
+  const edge = Math.cos(phase * 2 * Math.PI);
+  const radius = 6.2;
 
-  return (phase < 0.5 ? across > edge : across < -edge) ? 1 : 0.34;
+  return (spot) => {
+    const { x, y, isAbove } = spot;
+
+    if (!isAbove) {
+      const wave = Math.sin(x * 0.42 + Math.floor(y) * 2.1 + swell);
+      const glow = Math.max(0, 1 - Math.abs(x - center) / 9);
+
+      return wave > 0.35 ? 0.34 + glow * 0.6 : 0;
+    }
+
+    const across = (x + 0.5 - center) / radius;
+    const down = (y + 0.5 - rows * 0.085) / radius;
+
+    if (across * across + down * down > 1) return sky(spot);
+
+    const shadow = edge * Math.sqrt(1 - down * down);
+
+    return (phase < 0.5 ? across > shadow : across < -shadow) ? 1 : 0.34;
+  };
 };
 
-const waves: TScene = ({ x, y, random }) => {
-  const bend = Math.sin(y * 0.21 + random(1) * 6) * 2.4;
-  const wave = Math.sin(x * (0.14 + random(2) * 0.1) + bend + y * 0.3);
+const waves: TScene = ({ random }) => {
+  const start = random(1) * 6;
+  const width = 0.14 + random(2) * 0.1;
 
-  return Math.max(0, wave) ** 1.5;
+  return ({ x, y }) => {
+    const bend = Math.sin(y * 0.21 + start) * 2.4;
+
+    return Math.max(0, Math.sin(x * width + bend + y * 0.3)) ** 1.5;
+  };
 };
 
-const hills: TScene = (spot) => {
-  const { x, y, rows, isAbove, random } = spot;
+const hills: TScene = (night) => {
+  const { rows, random } = night;
+  const sky = stars(night);
+  const layers = [3, 2, 1].map((layer) => ({
+    light: layer / 3,
+    height: rows * (0.02 + (4 - layer) * 0.028),
+    width: 0.08 + random(layer) * 0.08,
+    start: random(layer + 10) * 6,
+    bump: random(layer + 20) * 6,
+  }));
 
-  if (isAbove) return stars(spot);
+  return (spot) => {
+    const { x, y, isAbove } = spot;
 
-  for (const layer of [3, 2, 1]) {
-    const height = rows * (0.02 + (4 - layer) * 0.028);
-    const ridge =
-      Math.sin(x * (0.08 + random(layer) * 0.08) + random(layer + 10) * 6) * 2.2 +
-      Math.sin(x * 0.27 + random(layer + 20) * 6) * 0.8;
+    if (isAbove) return sky(spot);
 
-    if (rows - y < height + ridge) return layer / 3;
-  }
+    for (const { light, height, width, start, bump } of layers) {
+      const ridge = Math.sin(x * width + start) * 2.2 + Math.sin(x * 0.27 + bump) * 0.8;
 
-  return 0;
+      if (rows - y < height + ridge) return light;
+    }
+
+    return 0;
+  };
 };
 
-const ripples: TScene = ({ x, y, rows, random }) => {
-  const away = Math.hypot(x - COLUMNS * random(1), y - rows * (0.05 + random(2) * 0.1));
+const ripples: TScene = ({ rows, random }) => {
+  const left = COLUMNS * random(1);
+  const top = rows * (0.05 + random(2) * 0.1);
 
-  return Math.max(0, Math.sin(away * 0.62)) * Math.max(0.25, 1 - away / rows);
+  return ({ x, y }) => {
+    const away = Math.hypot(x - left, y - top);
+
+    return Math.max(0, Math.sin(away * 0.62)) * Math.max(0.25, 1 - away / rows);
+  };
 };
 
-const rain: TScene = ({ x, y, random }) => {
-  const lane = Math.floor(x + y * 0.3);
-  const fall = (y + random(lane) * 40) % (14 + random(lane + 500) * 10);
+const rain: TScene =
+  ({ random }) =>
+  ({ x, y }) => {
+    const lane = Math.floor(x + y * 0.3);
 
-  return fall < 5 && random(lane + 900) > 0.35 ? (fall + 1) / 6 : 0;
-};
+    if (random(lane + 900) <= 0.35) return 0;
 
-const aurora: TScene = (spot) => {
-  const { x, y, rows, isAbove, random } = spot;
-  const curtain = Math.sin(x * 0.19 + random(1) * 6) + Math.sin(x * 0.071 + random(2) * 6);
-  const base = rows * 0.17 + curtain * 3.5;
-  const light = isAbove ? 1 - Math.abs(y - base + 7) / (8 + curtain * 2) : 0;
+    const fall = (y + random(lane) * 40) % (14 + random(lane + 500) * 10);
 
-  return light > 0.15 ? light * (0.55 + 0.45 * Math.sin(x * 1.3 + random(3) * 6)) : stars(spot);
+    return fall < 5 ? (fall + 1) / 6 : 0;
+  };
+
+const aurora: TScene = (night) => {
+  const { rows, random } = night;
+  const sky = stars(night);
+  const [long, longer, fold] = [random(1) * 6, random(2) * 6, random(3) * 6];
+
+  return (spot) => {
+    const { x, y, isAbove } = spot;
+    const curtain = Math.sin(x * 0.19 + long) + Math.sin(x * 0.071 + longer);
+    const base = rows * 0.17 + curtain * 3.5;
+    const light = isAbove ? 1 - Math.abs(y - base + 7) / (8 + curtain * 2) : 0;
+
+    return light > 0.15 ? light * (0.55 + 0.45 * Math.sin(x * 1.3 + fold)) : sky(spot);
+  };
 };
 
 const SCENES: readonly TScene[] = [moon, waves, hills, ripples, aurora, rain];

@@ -49,6 +49,10 @@ priv fn strip(
     sums
 }
 
+/// A mark that is already on the row, for the next ones like it to copy.
+@derive(Copy)
+priv struct Drawn { at: u64, offset: u64, today: f64, sums: Sums }
+
 priv fn strip_row(
     mut w: Writer,
     mut out: [u8],
@@ -64,6 +68,8 @@ priv fn strip_row(
     let blank: u64 = 1
     let at: u64 = 0
     let from = std.num.min(y, pitch - 1 - y) * pitch
+    let drawn: [Drawn; 4] = [Drawn { at: 0, offset: 0, today: 0.0, sums: NONE }; 4]
+    let known: u64 = 0
     for i: u64 in 0..segments.len() / 4 {
         let x = segments[i * 4].to_u64()
         let count = segments[i * 4 + 1].to_u64()
@@ -72,8 +78,23 @@ priv fn strip_row(
         run(mut w, mut out, 0, blank)
         sums = join(sums, flat(0, blank))
         blank = 0
-        let shape = if segments[i * 4 + 3] == 1.0 { today } else { normal }
-        let mark = mark_row(mut w, mut out, shape[from..from + pitch], offset)
+        let is_today = segments[i * 4 + 3]
+        let shape = if is_today == 1.0 { today } else { normal }
+        let like: u64 = 0
+        while like < known && (drawn[like].offset != offset || drawn[like].today != is_today) {
+            like += 1
+        }
+        let mark = NONE
+        if like < known && pitch >= MIN_MATCH && x - drawn[like].at <= MAX_DISTANCE {
+            copy(mut w, mut out, x - drawn[like].at, pitch)
+            mark = drawn[like].sums
+        } else {
+            mark = mark_row(mut w, mut out, shape[from..from + pitch], offset)
+            if known < drawn.len() {
+                drawn[known] = Drawn { at: x, offset, today: is_today, sums: mark }
+                known += 1
+            }
+        }
         let rest = (count - 1) * pitch
         // Marks 2 pixels wide can leave a rest that is too short to copy.
         if rest == 0 || rest >= MIN_MATCH {

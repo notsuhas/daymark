@@ -14,7 +14,7 @@ import { todayFor } from "./responses";
 
 const SIZE = "quote=1&w=320&h=568&tz=Asia/Kolkata";
 const LIFE = `cal=life&born=1960-03-14&${SIZE}`;
-const YEAR = `cal=year&${SIZE}`;
+const YEAR = `cal=year&sky=1&${SIZE}`;
 const GOAL = `cal=goal&title=Goal&from=2026-01-01&to=2026-02-01&${SIZE}`;
 
 /**
