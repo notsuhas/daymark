@@ -10,6 +10,7 @@ enum class Problem {
     BAD_PICTURE,
     NOT_ALLOWED,
     NOT_SET,
+    STORAGE,
     ;
 
     /** Trying again soon can't help with these. They need a person. */

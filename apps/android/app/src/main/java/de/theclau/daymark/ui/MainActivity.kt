@@ -12,6 +12,7 @@ import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
 import de.theclau.daymark.download.Connection
 import de.theclau.daymark.download.Problem
+import de.theclau.daymark.ui.day.DayRows
 import de.theclau.daymark.ui.phone.PhoneView
 import de.theclau.daymark.update.Subscription
 import de.theclau.daymark.update.Updates
@@ -34,6 +35,7 @@ class MainActivity : Activity() {
         super.onStart()
         updates.onChange = ::render
         updates.wake()
+        updates.refreshNotes()
     }
 
     override fun onStop() {
@@ -84,7 +86,7 @@ class MainActivity : Activity() {
     }
 
     private fun renderStatus(subscription: Subscription) {
-        val problem = updates.askedProblem ?: subscription.problem
+        val problem = updates.askedProblem ?: subscription.problem ?: subscription.notes.problem
 
         val target = updates.settings().target
         val phone = findViewById<PhoneView>(R.id.status_picture)
@@ -109,6 +111,7 @@ class MainActivity : Activity() {
             visibility = if (problem == null || updates.isUpdating) View.GONE else View.VISIBLE
             problem?.let { setText(it.message()) }
         }
+        DayRows(this, updates).show(subscription)
         findViewById<View>(R.id.status_stopped).visibility =
             if (subscription.wasStopped) View.VISIBLE else View.GONE
         findViewById<Button>(R.id.status_update).apply {

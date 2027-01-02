@@ -6,10 +6,15 @@ import de.theclau.daymark.download.Downloader
 import de.theclau.daymark.download.PngCheck
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.notes.NoteSync
+import de.theclau.daymark.notes.Notes
 import de.theclau.daymark.schedule.Moment
 import de.theclau.daymark.wallpaper.Screens
 import de.theclau.daymark.wallpaper.Target
 import java.io.File
+import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.time.Duration
 import java.time.ZoneId
 import java.util.UUID
@@ -21,30 +26,40 @@ class Updater(
     private val screens: Screens,
     private val downloader: Downloader,
     private val connection: Connection,
+    private val notes: NoteSync,
     private val scratch: File,
 ) {
     fun download(
         link: WallpaperLink,
         limit: Duration,
     ): Download {
-        val file = File.createTempFile("wallpaper", ".png", scratch)
+        val file =
+            try {
+                File.createTempFile("wallpaper", ".png", scratch)
+            } catch (_: IOException) {
+                return Download.Failed(Problem.STORAGE)
+            }
         val result = downloader.download(link, ZoneId.systemDefault(), file, limit)
 
         if (result is Download.Done) return result
 
         file.delete()
 
-        if (result == Download.Failed(Problem.UNREACHABLE) && !connection.isOnline()) {
-            return Download.Failed(Problem.OFFLINE)
-        }
-
-        return result
+        return Download.Failed(explained((result as Download.Failed).problem))
     }
+
+    private fun explained(problem: Problem): Problem =
+        if (problem == Problem.UNREACHABLE && !connection.isOnline()) Problem.OFFLINE else problem
 
     fun fits(picture: Download.Done): Boolean = screens.fits(picture.size)
 
-    /** Null means it worked. */
+    /** Takes over the picture's file. Null means it worked. */
     fun turnOn(
+        link: WallpaperLink,
+        picture: Download.Done,
+    ): Problem? = storing { start(link, picture) }.also { picture.file.delete() }
+
+    private fun start(
         link: WallpaperLink,
         picture: Download.Done,
     ): Problem? {
@@ -53,22 +68,28 @@ class Updater(
 
         if (problem != null) return problem
 
-        val moment = planner.now()
-
-        store.write(
-            Subscription(
-                id = UUID.randomUUID().toString(),
-                link = link,
-                picture = shown(picture, link, target, moment),
-                updatedAt = moment.at,
-                attemptAt = moment.at,
-                wokeAt = moment.at,
-            ),
-        )
         keep(picture.file)
+
+        val moment = planner.now()
+        val before = store.read()?.takeIf { link.key != null && it.link.key == link.key }
+        val zone = before?.zone(moment) ?: link.zone ?: moment.phoneZone
+        val isSaved =
+            store.write(
+                Subscription(
+                    id = UUID.randomUUID().toString(),
+                    link = link,
+                    picture = shown(picture, zone, target),
+                    updatedAt = moment.at,
+                    attemptAt = moment.at,
+                    wokeAt = moment.at,
+                    notes = before?.notes ?: Notes(),
+                    designZone = before?.designZone,
+                ),
+            )
+
         planner.plan()
 
-        return null
+        return if (isSaved) null else Problem.STORAGE
     }
 
     /** Null means it worked or there was nothing to do. */
@@ -77,9 +98,14 @@ class Updater(
         limit: Duration,
     ): Problem? {
         val moment = planner.now()
+        // Notes go first, so the picture can show them.
+        val unsent = store.read()?.let { notes.sync(it, moment) }?.let(::explained)
         val before = store.read()
+        val isNeeded =
+            isAsked || unsent != null ||
+                before?.run { isDue(moment) || notes.isPending } == true
 
-        if (before == null || (!isAsked && !before.isDue(moment))) {
+        if (before == null || !isNeeded) {
             planner.plan()
 
             return null
@@ -97,18 +123,16 @@ class Updater(
 
         if (result is Download.Done) result.file.delete()
 
-        // Today's picture is still up, so a failed extra update changes nothing.
-        if (current != null && problem != null && current.isDue(moment)) {
-            store.replace(current.failed(problem, moment))
-        }
-
+        store.change(before.id) { it.tried(problem, unsent, before.notes.changes, moment) }
         planner.plan()
 
-        return problem
+        return problem ?: unsent
     }
 
     /** Puts today's picture on the screens that were just chosen. Null means it worked. */
-    fun showAgain(): Problem? {
+    fun showAgain(): Problem? = storing(::showSaved)
+
+    private fun showSaved(): Problem? {
         val current = store.read() ?: return null
         val target = planner.settings().target
         val size =
@@ -120,9 +144,9 @@ class Updater(
 
         if (problem != null) return problem
 
-        store.replace(
-            current.copy(picture = current.picture.copy(mark = screens.mark(target))),
-        )
+        store.change(current.id) {
+            it.copy(picture = it.picture.copy(mark = screens.mark(target)))
+        }
 
         return null
     }
@@ -131,35 +155,44 @@ class Updater(
         current: Subscription,
         picture: Download.Done,
         moment: Moment,
-    ): Problem? {
-        val target = planner.settings().target
-        val isShowing =
-            picture.hash == current.picture.hash &&
-                screens.mark(target) == current.picture.mark
-        val problem = if (isShowing) null else screens.show(picture.file, picture.size, target)
+    ): Problem? =
+        storing {
+            val target = planner.settings().target
+            val isShowing =
+                picture.hash == current.picture.hash &&
+                    screens.mark(target) == current.picture.mark
+            val problem = if (isShowing) null else screens.show(picture.file, picture.size, target)
 
-        if (problem != null) return problem
+            if (problem == null) {
+                keep(picture.file)
+                store.change(current.id) {
+                    it.updated(shown(picture, it.zone(moment), target), moment)
+                }
+            }
 
-        keep(picture.file)
-        store.replace(current.updated(shown(picture, current.link, target, moment), moment))
-
-        return null
-    }
+            problem
+        }
 
     private fun shown(
         picture: Download.Done,
-        link: WallpaperLink,
+        zone: ZoneId,
         target: Target,
-        moment: Moment,
     ): ShownPicture =
         ShownPicture(
-            day = picture.madeAt.atZone(link.zone ?: moment.phoneZone).toLocalDate(),
+            day = picture.madeAt.atZone(zone).toLocalDate(),
             hash = picture.hash,
             mark = screens.mark(target),
         )
 
+    /** Moving needs no extra space, and the old picture stays whole until the new one is there. */
     private fun keep(file: File) {
-        file.copyTo(store.pictureFile, overwrite = true)
-        file.delete()
+        Files.move(file.toPath(), store.pictureFile.toPath(), REPLACE_EXISTING)
     }
+
+    private inline fun storing(work: () -> Problem?): Problem? =
+        try {
+            work()
+        } catch (_: IOException) {
+            Problem.STORAGE
+        }
 }

@@ -10,7 +10,7 @@ import android.widget.Toast
 import de.theclau.daymark.R
 import de.theclau.daymark.link.WallpaperLink
 
-/** Copies the link, so its design can be changed on the site. */
+/** Copies the link without its key, so its design can be changed on the site. */
 fun Activity.copyLink(link: WallpaperLink) {
     val clip = ClipData.newPlainText(getString(R.string.app_name), link.url)
     val confirmsCopies = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU

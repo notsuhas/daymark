@@ -14,6 +14,7 @@ fun Problem.message(): Int =
         Problem.BAD_PICTURE -> R.string.problem_bad_picture
         Problem.NOT_ALLOWED -> R.string.problem_not_allowed
         Problem.NOT_SET -> R.string.problem_not_set
+        Problem.STORAGE -> R.string.problem_storage
     }
 
 /** Every maker names the setting that stops background work differently. */

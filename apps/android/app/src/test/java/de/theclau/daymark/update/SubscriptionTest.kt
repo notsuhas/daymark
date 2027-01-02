@@ -2,6 +2,7 @@ package de.theclau.daymark.update
 
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.notes.DayResult
 import de.theclau.daymark.schedule.Moment
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -105,5 +106,27 @@ class SubscriptionTest {
 
         assertFalse(subscription().awake(restarted).wasStopped)
         assertFalse(wokeAtMidnight.awake(moment(morning)).wasStopped)
+    }
+
+    @Test
+    fun `waits longer each time a note can't be sent or drawn`() {
+        val noted =
+            subscription().run {
+                copy(notes = notes.toggled(LocalDate.parse("2026-12-31"), DayResult.WIN))
+            }
+        val sent = noted.copy(notes = noted.notes.copy(waiting = emptyMap()))
+
+        listOf(noted to Problem.SERVER, sent to null).forEach { (before, unsent) ->
+            val once = before.tried(Problem.SERVER, unsent, drawn = 1, moment(noon))
+            val twice = once.tried(Problem.SERVER, unsent, drawn = 1, moment(noon))
+
+            assertEquals(noon + Duration.ofMinutes(2), once.notes.nextRun(noon))
+            assertEquals(noon + Duration.ofMinutes(10), twice.notes.nextRun(noon))
+            assertEquals("The daily update isn't late", 0, twice.failures)
+        }
+
+        val drawn = sent.tried(problem = null, unsent = null, drawn = 1, moment(noon))
+
+        assertFalse(drawn.notes.isPending)
     }
 }

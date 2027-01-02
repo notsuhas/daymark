@@ -79,6 +79,39 @@
       android:layout_marginTop="20dp"
       android:text="@string/settings_wifi" />
 
+    <LinearLayout
+      android:id="@+id/settings_distance_part"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:orientation="vertical"
+      android:visibility="gone">
+
+      <Switch
+        android:id="@+id/settings_distance"
+        style="@style/Toggle"
+        android:text="@string/settings_distance" />
+
+      <TextView
+        style="@style/Text.Label"
+        android:text="@string/settings_distance_text" />
+
+      <TextView
+        android:id="@+id/settings_distance_note"
+        style="@style/Text.Value"
+        android:layout_marginTop="8dp"
+        android:accessibilityLiveRegion="polite"
+        android:visibility="gone" />
+
+      <Button
+        android:id="@+id/settings_distance_allow"
+        style="@style/Button"
+        android:layout_gravity="end"
+        android:layout_marginEnd="-20dp"
+        android:text="@string/settings_distance_allow"
+        android:textColor="@color/text"
+        android:visibility="gone" />
+    </LinearLayout>
+
     <TextView
       style="@style/Text.Label"
       android:layout_marginTop="28dp"

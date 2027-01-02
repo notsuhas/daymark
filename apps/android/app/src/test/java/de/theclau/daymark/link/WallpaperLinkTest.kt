@@ -42,6 +42,22 @@ class WallpaperLinkTest {
     }
 
     @Test
+    fun `keeps the key of a saved wallpaper out of its address`() {
+        val key = "0123456789abcdef".repeat(2)
+        val address = "https://home.example:8443/w/${"f".repeat(32)}.png?tz=Asia%2FKolkata"
+        val link = requireNotNull(WallpaperLink.find("Mine: $address#$key."))
+
+        assertEquals(key, link.key)
+        assertEquals(address, link.url)
+        assertEquals(address, link.requestUrl(kolkata))
+        assertEquals("$address#$key", link.withKey)
+        assertFalse("$link".contains(key))
+        assertNull("Half a key", WallpaperLink.parse("$address#${key.dropLast(1)}"))
+        assertNull("No key", WallpaperLink.parse(address)?.key)
+        assertNull("Not saved", WallpaperLink.parse("https://home.example/a.png#$key")?.key)
+    }
+
+    @Test
     fun `finds a link inside shared text`() {
         val link = WallpaperLink.find("Mine:\nhttps://daymark.example/wallpaper.png?cal=year.")
 

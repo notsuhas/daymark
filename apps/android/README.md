@@ -14,24 +14,32 @@ Download the APK from the [releases](https://github.com/notsuhas/daymark/release
 
 The wallpaper changes just after midnight in your link's time zone, or at a time you choose in Settings. While your phone sleeps, Android can delay it by up to an hour. If your phone is off or offline at midnight, it updates when it's back.
 
+With a wallpaper you saved with a login, the app also has **Win** and **Loss** for today and yesterday, and a small home screen widget for today. Tap one again to clear it. A note made offline is sent when you're connected again.
+
+On Android 14 and newer, **Send my distance** in Settings adds how far you moved each day, from Health Connect. It's off until you turn it on.
+
 Settings also has the home screen, Wi-Fi only updates and the server that opens when you make a wallpaper. Links from any https server work, as long as they return a PNG.
 
 After a restart, updates continue once you unlock the phone. If you **Force stop** the app in Android's settings, open it once to start updates again.
 
 ## Permissions
 
-| Permission               | Why                                      |
-| ------------------------ | ---------------------------------------- |
-| `INTERNET`               | Download the wallpaper                   |
-| `ACCESS_NETWORK_STATE`   | Wait for a connection instead of failing |
-| `SET_WALLPAPER`          | Set the wallpaper                        |
-| `RECEIVE_BOOT_COMPLETED` | Keep updating after a restart            |
+| Permission                       | Why                                         |
+| -------------------------------- | ------------------------------------------- |
+| `INTERNET`                       | Download the wallpaper and send notes       |
+| `ACCESS_NETWORK_STATE`           | Wait for a connection instead of failing    |
+| `SET_WALLPAPER`                  | Set the wallpaper                           |
+| `RECEIVE_BOOT_COMPLETED`         | Keep updating after a restart               |
+| `READ_DISTANCE`                  | Read your daily distance, if you turn it on |
+| `READ_HEALTH_DATA_IN_BACKGROUND` | Read it at night, before the update         |
 
-Android grants these without asking. The app can't see your photos, files, location or contacts.
+Android grants the first four without asking. It asks for the last two when you turn on distance, and you can allow only the first of them. The app can't see your photos, files, location or contacts.
 
 ## Your data
 
 Your link describes your wallpaper, so it can hold your birth date. The app keeps it in private storage on your phone. It isn't logged, isn't included in backups and is only sent to the server in it. **Turn off** deletes it.
+
+The link of a saved wallpaper also holds its private key. The app sends the key only to the server in the link, in a header. **Copy link** leaves it out. Notes and distances go to that server too, and nowhere else.
 
 The app only connects to the server in your link. Saving another server in Settings also asks that server for a sample wallpaper. If a Daymark link has no time zone, the app adds your phone's time zone to the request so the day is right.
 

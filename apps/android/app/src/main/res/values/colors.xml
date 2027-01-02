@@ -10,6 +10,8 @@
   <color name="accent">#F56B3F</color>
   <color name="danger">#FF6B81</color>
   <!-- The default wallpaper's colors. -->
+  <color name="win">#3DDC97</color>
+  <color name="loss">#E5484D</color>
   <color name="sample_lived">#FFFFFF</color>
   <color name="sample_ahead">#404040</color>
   <color name="icon_background">#1A1A1A</color>

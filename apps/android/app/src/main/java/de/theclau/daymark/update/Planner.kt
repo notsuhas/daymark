@@ -18,13 +18,21 @@ class Planner(
 
     /** Android let the app run, for whatever reason. */
     fun wake() {
-        store.read()?.let { store.replace(it.awake(now())) }
+        store.read()?.let { store.change(it.id) { saved -> saved.awake(now()) } }
         plan()
     }
 
     fun plan() {
         val subscription = store.read() ?: return schedule.cancel()
+        val now = now()
+        val notes = subscription.notes
+        val next = listOfNotNull(subscription.nextRun(now), notes.nextRun(now.at)).min()
 
-        schedule.set(subscription.nextRun(now()), Instant.now(), settings().isWifiOnly)
+        schedule.set(
+            at = next,
+            now = Instant.now(),
+            // Someone is waiting to see their note, and it's tiny.
+            isWifiOnly = settings().isWifiOnly && notes.waiting.isEmpty(),
+        )
     }
 }

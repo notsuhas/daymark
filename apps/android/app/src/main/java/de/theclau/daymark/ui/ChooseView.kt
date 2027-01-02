@@ -52,7 +52,7 @@ class ChooseView(
         activity.startActivity(
             Intent(activity, PreviewActivity::class.java)
                 .setAction(Intent.ACTION_SEND)
-                .putExtra(Intent.EXTRA_TEXT, link.url),
+                .putExtra(Intent.EXTRA_TEXT, link.withKey),
         )
     }
 

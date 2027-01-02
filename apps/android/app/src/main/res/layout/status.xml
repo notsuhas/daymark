@@ -57,6 +57,61 @@
     </LinearLayout>
 
     <LinearLayout
+      android:id="@+id/status_days"
+      android:layout_width="match_parent"
+      android:layout_height="wrap_content"
+      android:layout_marginTop="16dp"
+      android:orientation="vertical"
+      android:visibility="gone">
+
+      <LinearLayout style="@style/Rows">
+
+        <LinearLayout style="@style/Row.Day">
+
+          <TextView
+            style="@style/Row.Name"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/day_today" />
+
+          <CheckBox
+            android:id="@+id/today_win"
+            style="@style/Result.Win" />
+
+          <CheckBox
+            android:id="@+id/today_loss"
+            style="@style/Result.Loss"
+            android:layout_marginEnd="-14dp" />
+        </LinearLayout>
+
+        <LinearLayout style="@style/Row.Day">
+
+          <TextView
+            style="@style/Row.Name"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:text="@string/day_yesterday" />
+
+          <CheckBox
+            android:id="@+id/yesterday_win"
+            style="@style/Result.Win" />
+
+          <CheckBox
+            android:id="@+id/yesterday_loss"
+            style="@style/Result.Loss"
+            android:layout_marginEnd="-14dp" />
+        </LinearLayout>
+      </LinearLayout>
+
+      <TextView
+        android:id="@+id/status_clear"
+        style="@style/Text.Label"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="8dp"
+        android:text="@string/day_clear" />
+    </LinearLayout>
+
+    <LinearLayout
       style="@style/Rows"
       android:layout_marginTop="16dp">
 

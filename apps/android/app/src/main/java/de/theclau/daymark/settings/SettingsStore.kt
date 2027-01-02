@@ -18,6 +18,7 @@ class SettingsStore(
             target = Target.valueOf(saved.getString("target", null) ?: Target.LOCK.name),
             updateAt = saved.getString("updateAt", null)?.let(LocalTime::parse),
             isWifiOnly = saved.getBoolean("isWifiOnly", false),
+            isDistanceOn = saved.getBoolean("isDistanceOn", false),
             server = saved.getString("server", null)?.let(Server::parse) ?: defaultServer,
         )
 
@@ -29,6 +30,7 @@ class SettingsStore(
             .putString("target", settings.target.name)
             .putString("updateAt", settings.updateAt?.toString())
             .putBoolean("isWifiOnly", settings.isWifiOnly)
+            .putBoolean("isDistanceOn", settings.isDistanceOn)
             // Saved only when it was changed, so a new default reaches everyone else.
             .putString(
                 "server",

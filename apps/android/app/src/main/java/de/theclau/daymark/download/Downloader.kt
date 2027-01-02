@@ -1,5 +1,6 @@
 package de.theclau.daymark.download
 
+import de.theclau.daymark.download.LimitedCopy.Companion.storing
 import de.theclau.daymark.link.WallpaperLink
 import java.io.File
 import java.io.IOException
@@ -31,7 +32,9 @@ class Downloader(
                 val connection = open(address.requestUrl(phoneZone))
 
                 try {
-                    prepare(connection)
+                    connection.prepare(userAgent)
+                    connection.setRequestProperty("Accept", "image/png")
+                    connection.setRequestProperty("Accept-Encoding", "identity")
 
                     if (connection.responseCode !in REDIRECTS) {
                         return receive(connection, into, deadline)
@@ -43,6 +46,8 @@ class Downloader(
                     connection.disconnect()
                 }
             }
+        } catch (_: StorageException) {
+            return Download.Failed(Problem.STORAGE)
         } catch (_: IOException) {
             return Download.Failed(Problem.UNREACHABLE)
         } catch (_: SecurityException) {
@@ -51,17 +56,6 @@ class Downloader(
         }
 
         return Download.Failed(Problem.SERVER)
-    }
-
-    private fun prepare(connection: HttpURLConnection) {
-        connection.instanceFollowRedirects = false
-        connection.useCaches = false
-        connection.connectTimeout = TIMEOUT_MS
-        connection.readTimeout = TIMEOUT_MS
-        connection.setRequestProperty("Accept", "image/png")
-        connection.setRequestProperty("Accept-Encoding", "identity")
-        // The default one names the phone's model and Android build.
-        connection.setRequestProperty("User-Agent", userAgent)
     }
 
     private fun redirect(
@@ -92,9 +86,9 @@ class Downloader(
         val copy = LimitedCopy(MAX_BYTES) { clock.instant() > deadline }
         val hash =
             connection.inputStream.use { input ->
-                into.outputStream().use { copy.copy(input, it) }
+                storing(into::outputStream).use { copy.copy(input, it) }
             }
-        val size = into.inputStream().buffered().use(PngCheck::read)
+        val size = storing(into::inputStream).buffered().use(PngCheck::read)
 
         if (hash == null || size == null) return Download.Failed(Problem.BAD_PICTURE)
 
@@ -117,11 +111,7 @@ class Downloader(
         const val MAX_BYTES = 32L * 1024 * 1024
 
         private const val MAX_REQUESTS = 3
-        private const val TIMEOUT_MS = 10_000
         private const val HTTP_URI_TOO_LONG = 414
         private val REDIRECTS = setOf(301, 302, 303, 307, 308)
-
-        private fun openConnection(url: String): HttpURLConnection =
-            URI(url).toURL().openConnection() as HttpURLConnection
     }
 }

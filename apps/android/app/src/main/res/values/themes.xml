@@ -167,6 +167,36 @@
     <item name="android:gravity">end</item>
   </style>
 
+  <style name="Row.Day" parent="Row">
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:paddingTop">2dp</item>
+    <item name="android:paddingBottom">2dp</item>
+  </style>
+
+  <!-- A dot that fills up, like a day on the wallpaper. -->
+  <style name="Result" parent="Text">
+    <item name="android:layout_width">wrap_content</item>
+    <item name="android:minHeight">48dp</item>
+    <item name="android:background">@drawable/button_text</item>
+    <item name="android:button">@null</item>
+    <item name="android:drawablePadding">10dp</item>
+    <item name="android:fontFamily">@font/semibold</item>
+    <item name="android:gravity">center_vertical</item>
+    <item name="android:paddingStart">14dp</item>
+    <item name="android:paddingEnd">14dp</item>
+    <item name="android:textColor">@color/choice</item>
+  </style>
+
+  <style name="Result.Win">
+    <item name="android:drawableStart">@drawable/result_win</item>
+    <item name="android:text">@string/day_win</item>
+  </style>
+
+  <style name="Result.Loss">
+    <item name="android:drawableStart">@drawable/result_loss</item>
+    <item name="android:text">@string/day_loss</item>
+  </style>
+
   <style name="Field" parent="Text.Value">
     <item name="android:minHeight">48dp</item>
     <item name="android:background">@drawable/field</item>

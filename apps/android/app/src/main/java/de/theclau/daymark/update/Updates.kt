@@ -6,11 +6,14 @@ import de.theclau.daymark.download.Download
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.Server
 import de.theclau.daymark.link.WallpaperLink
+import de.theclau.daymark.notes.DayResult
 import de.theclau.daymark.schedule.Moment
 import de.theclau.daymark.settings.Settings
 import de.theclau.daymark.settings.SettingsStore
 import java.io.File
+import java.io.IOException
 import java.time.Duration
+import java.time.LocalDate
 import java.util.concurrent.Executors
 
 /** The app's one entry point for work. Call it on the main thread. Results come back there. */
@@ -19,6 +22,7 @@ class Updates(
     private val settings: SettingsStore,
     private val planner: Planner,
     private val updater: Updater,
+    private val showWidget: () -> Unit,
 ) {
     private val worker = Executors.newSingleThreadExecutor()
     private val main = Handler(Looper.getMainLooper())
@@ -48,23 +52,54 @@ class Updates(
         link: WallpaperLink,
         done: (Download) -> Unit,
     ) {
-        run({ updater.download(link, ASKED_LIMIT) }, done)
+        run({ updater.download(link, ASKED_LIMIT) }, Download::Failed, done)
     }
 
+    /** Takes over the picture's file, so nobody else may use or delete it from here on. */
     fun turnOn(
         link: WallpaperLink,
         picture: Download.Done,
         done: (Problem?) -> Unit,
     ) {
         askedProblem = null
-        run({ updater.turnOn(link, picture) }, done)
+        run({ updater.turnOn(link, picture) }, { it }) {
+            done(it)
+            changed()
+        }
     }
 
     fun turnOff() {
         askedProblem = null
         store.clear()
         planner.plan()
-        onChange?.invoke()
+        changed()
+    }
+
+    /**
+     * Notes a day, or clears it when it already says the same. The job sends it, also when the app
+     * is closed or offline.
+     */
+    fun toggle(
+        day: LocalDate,
+        result: DayResult,
+    ) {
+        val current = store.read()?.takeIf { it.link.key != null } ?: return
+
+        store.change(current.id) { it.copy(notes = it.notes.toggled(day, result)) }
+        planner.plan()
+        changed()
+    }
+
+    /** Sends notes while someone is looking, without waiting for the job. */
+    fun sendNotes() {
+        ask { updater.update(isAsked = false, ASKED_LIMIT) }
+    }
+
+    /** Notes may have been made elsewhere, and some phones read distance only while it's open. */
+    fun refreshNotes() {
+        if (store.read()?.link?.key == null) return
+
+        run({ updater.update(isAsked = false, ASKED_LIMIT) }, { it }) { changed() }
     }
 
     fun updateNow() {
@@ -78,7 +113,7 @@ class Updates(
 
     fun wake() {
         planner.wake()
-        onChange?.invoke()
+        changed()
     }
 
     fun change(next: Settings) {
@@ -98,7 +133,7 @@ class Updates(
     ) {
         val sample = server.sample() ?: return done(Problem.LINK_REFUSED)
 
-        run({ updater.download(sample, ASKED_LIMIT) }) { result ->
+        run({ updater.download(sample, ASKED_LIMIT) }, Download::Failed) { result ->
             when (result) {
                 is Download.Failed -> {
                     done(result.problem)
@@ -132,19 +167,34 @@ class Updates(
     ) {
         running++
         onChange?.invoke()
-        run(work) {
+        run(work, { it }) {
             running--
             done(it)
-            onChange?.invoke()
+            changed()
         }
+    }
+
+    private fun changed() {
+        onChange?.invoke()
+        showWidget()
     }
 
     private fun <T> run(
         work: () -> T,
+        failed: (Problem) -> T,
         done: (T) -> Unit,
     ) {
         worker.execute {
-            val result = work()
+            // A surprise from Android ends as a shown problem. It isn't logged, because its text
+            // can contain the link.
+            val result =
+                try {
+                    work()
+                } catch (_: IOException) {
+                    failed(Problem.STORAGE)
+                } catch (_: RuntimeException) {
+                    failed(Problem.NOT_SET)
+                }
 
             main.post { done(result) }
         }

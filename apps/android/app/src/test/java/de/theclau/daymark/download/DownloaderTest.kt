@@ -10,6 +10,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.io.File
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -40,7 +41,10 @@ class DownloaderTest {
     @After
     fun stop() = server.stop(0)
 
-    private fun download(limit: Duration = Duration.ofSeconds(20)): Download {
+    private fun download(
+        limit: Duration = Duration.ofSeconds(20),
+        into: File = folder.newFile(),
+    ): Download {
         val local = "http://127.0.0.1:${server.address.port}"
         val downloader =
             Downloader("test") {
@@ -48,7 +52,7 @@ class DownloaderTest {
             }
         val link = requireNotNull(WallpaperLink.parse("$site/wallpaper.png?cal=year&tz=UTC"))
 
-        return downloader.download(link, ZoneId.of("UTC"), folder.newFile(), limit)
+        return downloader.download(link, ZoneId.of("UTC"), into, limit)
     }
 
     private fun HttpExchange.send(
@@ -162,6 +166,13 @@ class DownloaderTest {
         }
 
         assertEquals(Download.Failed(Problem.UNREACHABLE), download(Duration.ofMillis(300)))
+    }
+
+    @Test
+    fun `doesn't blame the connection when the phone can't save the picture`() {
+        answer = { it.send(200, pngOf(1080, 2340)) }
+
+        assertEquals(Download.Failed(Problem.STORAGE), download(into = folder.newFolder()))
     }
 
     @Test

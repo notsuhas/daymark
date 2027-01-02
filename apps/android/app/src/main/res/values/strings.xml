@@ -52,6 +52,18 @@
   <string name="off_confirm">Turn off</string>
   <string name="off_cancel">Keep on</string>
 
+  <!-- Wins and losses -->
+  <string name="day_today">Today</string>
+  <string name="day_yesterday">Yesterday</string>
+  <string name="day_win">Win</string>
+  <string name="day_loss">Loss</string>
+  <string name="day_clear">Tap it again to clear it.</string>
+  <!-- Read aloud on the widget, such as "Win, noted". -->
+  <string name="day_noted">%1$s, noted</string>
+  <string name="widget_name">Win or loss</string>
+  <string name="widget_description">Note how today went.</string>
+  <string name="widget_missing">Add a saved wallpaper to note your days.</string>
+
   <!-- Problems -->
   <string name="problem_offline">You\'re offline. Your wallpaper updates when you\'re connected again.</string>
   <string name="problem_unreachable">The server can\'t be reached. Check your connection.</string>
@@ -61,6 +73,7 @@
   <string name="problem_bad_picture">This link didn\'t return a wallpaper, so nothing has changed.</string>
   <string name="problem_not_allowed">This phone doesn\'t let apps change the wallpaper. A work or school policy may block it.</string>
   <string name="problem_not_set">Your phone didn\'t accept the wallpaper. Try again.</string>
+  <string name="problem_storage">Your phone couldn\'t save the wallpaper. Free up some space and try again.</string>
 
   <!-- Only shown after the phone stopped an update -->
   <string name="stopped_title">An update was late</string>
@@ -79,6 +92,11 @@
   <string name="settings_set_time">At a set time</string>
   <string name="settings_set_time_chosen">At %1$s</string>
   <string name="settings_wifi">Update on Wi-Fi only</string>
+  <string name="settings_distance">Send my distance</string>
+  <string name="settings_distance_text">Sends how far you moved today and yesterday from Health Connect to the server in your link. Nothing else is read.</string>
+  <string name="settings_distance_open_app">Your phone only allows this while the app is open, so open it once a day.</string>
+  <string name="settings_distance_denied">Distance isn\'t allowed yet. Turn it on for Daymark in Health Connect.</string>
+  <string name="settings_distance_allow">Open Health Connect</string>
   <string name="settings_server">Server</string>
   <string name="settings_server_hint">The site that opens when you make a wallpaper. Links from any server work.</string>
   <string name="settings_server_save">Save</string>

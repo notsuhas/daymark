@@ -11,8 +11,8 @@ import de.theclau.daymark.R
 import de.theclau.daymark.download.Download
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.IncomingLink
-import de.theclau.daymark.link.WallpaperLink
 import de.theclau.daymark.ui.phone.PhoneView
+import de.theclau.daymark.update.Preview
 import de.theclau.daymark.update.Updates
 import de.theclau.daymark.wallpaper.Target
 
@@ -20,8 +20,7 @@ import de.theclau.daymark.wallpaper.Target
 class PreviewActivity : Activity() {
     private lateinit var updates: Updates
     private lateinit var phone: PhoneView
-    private var link: WallpaperLink? = null
-    private var picture: Download.Done? = null
+    private lateinit var preview: Preview
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -29,73 +28,47 @@ class PreviewActivity : Activity() {
         setContentView(R.layout.preview)
 
         val current = updates.current()
+        val kept = lastNonConfigurationInstance as? Preview
 
+        preview = kept ?: Preview(updates)
         phone = findViewById(R.id.preview_picture)
         phone.hasClock = updates.settings().target != Target.HOME
         findViewById<View>(R.id.header_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
-        findViewById<View>(R.id.preview_retry).setOnClickListener { load() }
+        findViewById<View>(R.id.preview_retry).setOnClickListener { preview.load() }
         findViewById<View>(R.id.preview_cancel).setOnClickListener { finish() }
         findViewById<Button>(R.id.preview_confirm).apply {
-            setOnClickListener { confirm() }
+            setOnClickListener { preview.turnOn() }
             if (current != null) setText(R.string.preview_replace)
         }
 
-        open(intent)
+        preview.onChange = ::render
+
+        if (kept == null) preview.open(IncomingLink.from(intent)) else render()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        open(intent)
+        preview.open(IncomingLink.from(intent))
     }
 
+    /** Hands the preview to the screen that replaces this one when the phone is turned. */
+    override fun onRetainNonConfigurationInstance(): Any = preview
+
     override fun onDestroy() {
-        picture?.file?.delete()
+        if (isChangingConfigurations) preview.onChange = null else preview.close()
         super.onDestroy()
     }
 
-    private fun open(intent: Intent) {
-        link = IncomingLink.from(intent)
-        load()
-    }
-
-    private fun load() {
-        val wanted = link
-
-        picture?.file?.delete()
-        picture = null
-
-        if (wanted == null) {
-            showProblem(R.string.preview_wrong_link, canRetry = false)
-
-            return
-        }
-
-        showLoading()
-        updates.preview(wanted) { result ->
-            if (isDestroyed || link !== wanted) {
-                (result as? Download.Done)?.file?.delete()
-
-                return@preview
-            }
-
-            when (result) {
-                is Download.Done -> showPicture(result)
-                is Download.Failed -> showFailure(result.problem)
-            }
-        }
-    }
-
-    private fun confirm() {
-        val wanted = link ?: return
-        val shown = picture ?: return
-        val button = findViewById<Button>(R.id.preview_confirm)
-
-        button.isEnabled = false
-        updates.turnOn(wanted, shown) {
-            if (it == null) openStatus() else showFailure(it)
+    private fun render() {
+        when (val state = preview.state) {
+            is Preview.State.Loading -> showLoading()
+            is Preview.State.Ready -> showPicture(state.picture, canConfirm = true)
+            is Preview.State.TurningOn -> showPicture(state.picture, canConfirm = false)
+            is Preview.State.On -> openStatus()
+            is Preview.State.Failed -> showProblem(state.problem)
         }
     }
 
@@ -118,12 +91,14 @@ class PreviewActivity : Activity() {
         findViewById<Button>(R.id.preview_cancel).setText(R.string.preview_cancel)
     }
 
-    private fun showPicture(result: Download.Done) {
-        picture = result
-        findViewById<Button>(R.id.preview_confirm).isEnabled = true
-        phone.show(result.file)
+    private fun showPicture(
+        picture: Download.Done,
+        canConfirm: Boolean,
+    ) {
+        findViewById<Button>(R.id.preview_confirm).isEnabled = canConfirm
+        phone.show(picture.file)
         findViewById<TextView>(R.id.preview_server).text =
-            getString(R.string.preview_server, link?.server)
+            getString(R.string.preview_server, preview.link?.server)
         findViewById<TextView>(R.id.preview_place).setText(
             when (updates.settings().target) {
                 Target.LOCK -> R.string.preview_lock
@@ -132,23 +107,18 @@ class PreviewActivity : Activity() {
             },
         )
         setVisible(R.id.preview_loading, false)
-        setVisible(R.id.preview_note, !updates.fits(result))
+        setVisible(R.id.preview_note, !updates.fits(picture))
         setVisible(R.id.preview_choice, true)
     }
 
-    private fun showFailure(problem: Problem) {
-        showProblem(problem.message(), canRetry = !problem.isLasting)
-    }
-
-    private fun showProblem(
-        message: Int,
-        canRetry: Boolean,
-    ) {
+    private fun showProblem(problem: Problem?) {
         showLoading()
         setVisible(R.id.preview_stage, false)
-        findViewById<TextView>(R.id.preview_problem).setText(message)
+        findViewById<TextView>(R.id.preview_problem).setText(
+            problem?.message() ?: R.string.preview_wrong_link,
+        )
         setVisible(R.id.preview_problem, true)
-        setVisible(R.id.preview_retry, canRetry)
+        setVisible(R.id.preview_retry, problem?.isLasting == false)
         findViewById<Button>(R.id.preview_cancel).setText(R.string.preview_close)
     }
 

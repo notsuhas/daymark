@@ -5,6 +5,9 @@ import java.io.InputStream
 import java.io.OutputStream
 import java.security.MessageDigest
 
+/** The phone couldn't save a file, usually because it's full. */
+class StorageException : IOException()
+
 /** Copies a download, giving up when it is too large or too slow. */
 class LimitedCopy(
     private val maxBytes: Long,
@@ -30,13 +33,21 @@ class LimitedCopy(
             if (isOutOfTime()) throw IOException("Out of time")
 
             digest.update(buffer, 0, count)
-            output.write(buffer, 0, count)
+            storing { output.write(buffer, 0, count) }
         }
 
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    private companion object {
-        const val BUFFER_BYTES = 16 * 1024
+    companion object {
+        private const val BUFFER_BYTES = 16 * 1024
+
+        /** Tells a full phone apart from a broken connection. */
+        inline fun <T> storing(work: () -> T): T =
+            try {
+                work()
+            } catch (_: IOException) {
+                throw StorageException()
+            }
     }
 }

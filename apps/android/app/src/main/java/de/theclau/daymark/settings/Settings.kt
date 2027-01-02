@@ -9,5 +9,7 @@ data class Settings(
     /** On the phone's clock. Null means as soon as the day changes. */
     val updateAt: LocalTime?,
     val isWifiOnly: Boolean,
+    /** Sends the distance from Health Connect along with a saved wallpaper's notes. */
+    val isDistanceOn: Boolean,
     val server: Server,
 )

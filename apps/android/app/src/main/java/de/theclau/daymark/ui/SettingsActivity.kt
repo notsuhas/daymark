@@ -14,6 +14,7 @@ import de.theclau.daymark.DaymarkApp
 import de.theclau.daymark.R
 import de.theclau.daymark.download.Problem
 import de.theclau.daymark.link.Server
+import de.theclau.daymark.ui.day.DistanceSwitch
 import de.theclau.daymark.update.Updates
 import de.theclau.daymark.wallpaper.Target
 import java.time.LocalDate
@@ -24,6 +25,7 @@ import java.util.Date
 class SettingsActivity : Activity() {
     private lateinit var updates: Updates
     private lateinit var server: EditText
+    private lateinit var distance: DistanceSwitch
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,6 +37,22 @@ class SettingsActivity : Activity() {
         prepareWifi()
         prepareServer()
         prepareTime()
+        distance = DistanceSwitch(this, updates)
+    }
+
+    /** Distance can also be allowed or forbidden outside the app. */
+    override fun onResume() {
+        super.onResume()
+        distance.show()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        distance.answered()
     }
 
     private fun prepareTarget() {

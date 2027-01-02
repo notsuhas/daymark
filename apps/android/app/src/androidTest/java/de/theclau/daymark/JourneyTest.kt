@@ -11,6 +11,7 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.Direction
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
+import de.theclau.daymark.download.Connection
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -117,6 +118,8 @@ class JourneyTest {
 
         device.executeShellCommand("svc wifi $state")
         device.executeShellCommand("svc data $state")
+        // It takes a moment, and an update in between would still work.
+        assertTrue(device.wait({ Connection(app).isOnline() == isOn }, WAIT_MS))
     }
 
     private companion object {

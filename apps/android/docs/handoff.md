@@ -24,6 +24,8 @@ Chrome supports `intent:` links. Other browsers may not, so keep the button that
 
 `daymark://open?link=<LINK>` also opens the app, but does nothing when it isn't installed.
 
+A saved wallpaper's link has its key after a `#`. `encodeURIComponent` turns that into `%23`, so the key arrives in the app and isn't part of any request.
+
 The link can be on any server. The `package` is the application ID, so a site for another copy of the app uses that copy's ID.
 
 ## What the app does
@@ -32,7 +34,7 @@ It shows a preview with the name of the server and waits for a tap. Opening a li
 
 ## Verified links
 
-The app also handles `/wallpaper.png` and `/p/…` links on its default server, such as one sent in a chat. From Android 12 this needs proof that the site and the app belong together. Until then those links open in the browser and the button still works.
+The app also handles `/wallpaper.png`, `/p/…` and `/w/…` links on its default server, such as one sent in a chat. From Android 12 this needs proof that the site and the app belong together. Until then those links open in the browser and the button still works.
 
 The site has to serve this at `https://daymark.theclau.de/.well-known/assetlinks.json`, with status 200, type `application/json` and no redirect:
 
