@@ -5,6 +5,31 @@ export const GUIDES: Record<TPlatform, IGuide> = {
     app: "Shortcuts",
     parts: [
       {
+        title: "Add the shortcut",
+        steps: [
+          { text: "Copy your link.", slot: "link" },
+          {
+            text: "On your iPhone, tap **Get the shortcut**, then **Download**.",
+            slot: "shortcut",
+          },
+          { text: "Open the menu in Safari's address bar, tap **Downloads**, then the file." },
+          { text: "Tap **Set Up Shortcut**, paste your link and tap **Add Shortcut**." },
+        ],
+        note: "If **Add Shortcut** does nothing, tap **Skip Setup**. Your link is kept.",
+      },
+      {
+        title: "Turn it on",
+        steps: [
+          {
+            text: "Open the shortcut, tap the arrow beside **12:00 AM** and turn on **Automation**.",
+          },
+          { text: "Press **play** once, and tap **Allow** each time your iPhone asks." },
+        ],
+        note: "On iOS 26 the time doesn't come along. Open the **Automation** tab, tap **New Automation**, then **Time of Day**. Set **12:00 AM**, choose **Run Immediately**, tap **Next** and pick the shortcut.",
+      },
+    ],
+    byHand: [
+      {
         title: "Add a daily automation",
         steps: [
           {
@@ -40,7 +65,7 @@ export const GUIDES: Record<TPlatform, IGuide> = {
       },
       {
         title: "The wallpaper is cropped",
-        body: "Turn off Crop to Subject in Set Wallpaper Photo. If it still doesn't fit, make a new link with your exact iPhone model and paste it over the old one.",
+        body: "Turn off Crop to Subject in Set Wallpaper Photo. If it still doesn't fit, make a new link with your exact iPhone model and paste it over the old one in the shortcut.",
       },
       {
         title: "Nothing happened overnight",

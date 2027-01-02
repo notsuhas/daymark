@@ -11,7 +11,7 @@
 Make the files with:
 
 ```sh
-bun run shortcuts <folder>
+bun run shortcuts apps/web/public/shortcuts
 ```
 
 Apple signs them, which needs macOS 27 and a Mac that is logged in to iCloud. On an older macOS, add `--host <ssh host>` to sign on another Mac. macOS 26 drops the automations, so the command refuses what it signs. Add `--zone Asia/Kolkata` to make the files for one time zone only.
@@ -22,6 +22,7 @@ An automation's time is stored as an exact moment, not as "midnight". The comman
 
 ## What to know before changing them
 
+- Apple's certificates in the files end in January 2028. Make them again before that.
 - Shared automations arrive switched off. iOS 26 ignores them, so people make one by hand there.
 - Shortcuts names a shortcut after its file.
 - Health can be read until ten minutes after the phone locks. That is why distance is saved when a charger is connected, and why it sends yesterday again.

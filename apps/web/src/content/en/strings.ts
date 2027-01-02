@@ -66,7 +66,7 @@ export const HOW = {
     {
       title: "Connect your phone",
       detail:
-        "Add a small automation in Shortcuts on iPhone, or install the Daymark app on Android. You do this once.",
+        "Add a ready-made shortcut on iPhone, or install the Daymark app on Android. You do this once.",
     },
     {
       title: "Leave it running",
@@ -126,8 +126,25 @@ export const SETUP = {
     android: "Set it up on Android",
   },
   download: "Download for Android",
+  byHand: "Make the shortcut yourself",
+  getShortcut: "Get the shortcut",
   source: "See its code",
   trouble: "If something goes wrong",
+} as const;
+
+/** The shortcut for each thing the dots can show. The names are those of the files. */
+export const SHORTCUTS = {
+  none: { file: "Daymark", about: undefined },
+  wins: {
+    file: "Daymark Log",
+    about:
+      "Run it any time to mark today as a win or a loss. At midnight it only changes the wallpaper.",
+  },
+  distance: {
+    file: "Daymark Distance",
+    about:
+      "It sends your walking and running distance from Health when you connect your charger, so turn on **When Power Connects** too. When you press play, tap **Select All**, **Allow** and **Past 30 Days**, and choose **Always Allow** for sending. On iOS 26, add a second automation with **Charger**.",
+  },
 } as const;
 
 export const FILM = {

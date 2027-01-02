@@ -46,6 +46,7 @@ export const {
   QUESTIONS_TITLE,
   SEARCH,
   SETUP,
+  SHORTCUTS,
   SHOWCASE,
   SITE,
   WEEKS,

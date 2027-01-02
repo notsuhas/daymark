@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { IGuidePart, TGuideSlot } from "../content";
 
 /** Shows **words** as the name of something to look for on the phone. */
-function RichText(props: { text: string }) {
+export function RichText(props: { text: string }) {
   return props.text
     .split("**")
     .map((part, at) => (at % 2 ? <strong key={`${at}-${part}`}>{part}</strong> : part));

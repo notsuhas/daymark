@@ -1,4 +1,5 @@
 import { GUIDES, SETUP, SITE } from "../../content";
+import { ByHand } from "../../setup/by-hand";
 import { DownloadApp } from "../../setup/link/app-links";
 import { Films } from "../../setup/film/films";
 import { GuideParts } from "../../setup/guide-parts";
@@ -11,8 +12,9 @@ export function SetupList() {
     title: SETUP.names[platform],
     body: (
       <div className="setup-list-guide">
-        <Films platform={platform} place="guide" />
+        {platform === "android" && <Films platform={platform} place="guide" />}
         <GuideParts parts={GUIDES[platform].parts} slots={{ download: <DownloadApp /> }} />
+        {platform === "iphone" && <ByHand place="guide" slots={{}} />}
         <h3>{SETUP.trouble}</h3>
         <dl>
           {GUIDES[platform].troubleshooting.map(({ title, body }) => (

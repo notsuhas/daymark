@@ -214,11 +214,14 @@ legend {
     margin-inline-start: 2.9rem;
   }
 
-  .setup-guide {
+  .setup-guide,
+  .setup-guide .ui-fold-body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 2.5rem;
   }
 
-  .setup-guide > .films {
+  .setup-guide .films,
+  .setup-guide > .folds {
     grid-column: 1 / -1;
   }
 

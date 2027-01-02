@@ -40,6 +40,7 @@ test("the front page has the film too, and only loads it once it's opened", asyn
   });
   await page.goto("/");
   await page.getByText(SETUP.names.iphone).click();
+  await page.getByText(SETUP.byHand).click();
 
   const card = page.getByRole("button", { name: FILM.titles["iphone-27"] });
 

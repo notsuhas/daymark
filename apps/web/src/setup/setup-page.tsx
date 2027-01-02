@@ -12,9 +12,11 @@ import { Button } from "../ui/button";
 import { CopyButton } from "../ui/copy-button";
 import { ReportLink } from "../ui/linked-text";
 import { DesignStep } from "./design-step";
+import { ByHand } from "./by-hand";
 import { Films } from "./film/films";
 import { GuideParts } from "./guide-parts";
 import { DownloadApp } from "./link/app-links";
+import { AddShortcut } from "./link/add-shortcut";
 import { LinkBox, needsLogin } from "./link/link-box";
 import { useUpload } from "./link/use-upload";
 import { PhoneStep } from "./phone-step";
@@ -87,6 +89,20 @@ export function SetupPage(props: ISetupPage) {
   };
   const link = linkOf();
 
+  const slots = {
+    download: <DownloadApp />,
+    shortcut: (
+      <AddShortcut track={result.ok && needsLogin(result) ? result.design.track : "none"} />
+    ),
+    link: link ? (
+      <div className="link-box">
+        <CopyButton text={link} variant="secondary" />
+      </div>
+    ) : (
+      <p className="hint">{LINK.makeFirst}</p>
+    ),
+  };
+
   if (!hasPhone) return <PhoneStep selected={THIS_PHONE && platform} onPick={pickPlatform} />;
 
   return (
@@ -125,21 +141,9 @@ export function SetupPage(props: ISetupPage) {
         </div>
       </section>
       <div className="setup-guide">
-        <Films platform={platform} place="panel" />
-        <GuideParts
-          parts={guide.parts}
-          firstNumber={3}
-          slots={{
-            download: <DownloadApp />,
-            link: link ? (
-              <div className="link-box">
-                <CopyButton text={link} variant="secondary" />
-              </div>
-            ) : (
-              <p className="hint">{LINK.makeFirst}</p>
-            ),
-          }}
-        />
+        {platform === "android" && <Films platform={platform} place="panel" />}
+        <GuideParts parts={guide.parts} firstNumber={3} slots={slots} />
+        {platform === "iphone" && <ByHand place="panel" slots={slots} />}
       </div>
       <p className="hint">
         {SITE.stuck} <ReportLink />

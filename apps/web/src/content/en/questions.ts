@@ -54,7 +54,7 @@ export const QUESTIONS: readonly { title: string; body: string }[] = [
   },
   {
     title: "How do I stop it?",
-    body: "Delete the automation in Shortcuts, or tap Turn off in the Daymark app. Then choose another wallpaper.",
+    body: "Delete the shortcut, or tap Turn off in the Daymark app. Then choose another wallpaper.",
   },
   {
     title: "Is it free?",

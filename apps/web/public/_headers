@@ -2,6 +2,9 @@
 # enough, and also how long a browser remembers a file that was missing during a deployment.
 /assets/*
   Cache-Control: public, max-age=86400, immutable
+# Safari then offers to download these instead of showing them.
+/shortcuts/*
+  Content-Disposition: attachment
 /*
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
