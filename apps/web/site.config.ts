@@ -4,6 +4,8 @@ export const DEPLOYMENT = {
   url: "https://daymark.theclau.de",
   /** The AGPL asks you to offer the source of the version you run, so link to yours. */
   repo: "https://github.com/notsuhas/daymark",
+  /** Where people report problems and suggest things. */
+  issues: "https://github.com/notsuhas/daymark/issues/new/choose",
   /** The Android app's ID, for the button that opens it. */
   androidApp: "de.theclau.daymark",
   /** The SHA-256 of the key that signs that app. Android then lets it open this site's links. */

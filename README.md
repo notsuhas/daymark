@@ -38,6 +38,10 @@ bun run dev
 
 The site's text is in [`apps/web/src/content/en`](apps/web/src/content/en) and its colors are in [`tokens.css`](apps/web/src/styles/tokens.css). Cloudflare's free plan is enough.
 
+## Problems and ideas
+
+[Open an issue](https://github.com/notsuhas/daymark/issues/new/choose). Leave out your wallpaper link, because it can contain your birthday.
+
 ## Credits
 
 The idea comes from [The Life Calendar](https://thelifecalendar.com), which puts your life in weeks on your lock screen and keeps it up to date. It builds on [Your Life in Weeks](https://waitbutwhy.com/2014/05/life-weeks.html), a 2014 post by Tim Urban on Wait But Why. Daymark started from their idea to add more ways to make it personal. It is a separate project, with its own code, and isn't connected to either of them.

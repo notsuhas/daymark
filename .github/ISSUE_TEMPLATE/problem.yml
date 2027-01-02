@@ -1,0 +1,19 @@
+name: Report a problem
+description: Something doesn't work, looks wrong or is hard to understand
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Everyone can read this. Please don't paste your wallpaper link, because it can contain your birthday or open your saved wallpaper.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: A screenshot helps. You can drop it here.
+    validations:
+      required: true
+  - type: input
+    id: phone
+    attributes:
+      label: Which phone, and which version of iOS or Android?
+      placeholder: iPhone 17 with iOS 27

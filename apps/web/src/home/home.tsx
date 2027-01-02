@@ -1,7 +1,7 @@
 import { DEPLOYMENT } from "../../site.config";
 import { PANEL, QUESTIONS, QUESTIONS_TITLE, SITE } from "../content";
 import { Accordion } from "../ui/accordion";
-import { LinkedText } from "../ui/linked-text";
+import { LinkedText, ReportLink } from "../ui/linked-text";
 import { EditSection } from "./edit/edit-section";
 import { Header } from "./header";
 import { Calendars } from "./sections/calendars";
@@ -35,7 +35,7 @@ export function Home() {
       </main>
       <footer className="footer">
         <p>
-          {SITE.footer} <a href={DEPLOYMENT.repo}>{SITE.code}</a>
+          {SITE.footer} <a href={DEPLOYMENT.repo}>{SITE.code}</a> <ReportLink />
         </p>
         <p>
           <LinkedText text={SITE.credit} />

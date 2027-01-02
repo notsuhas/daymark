@@ -2,7 +2,7 @@ import { designToQuery, readRecord, type TDay } from "@daymark/core";
 import { useMemo, useState } from "react";
 
 import type { ILogin } from "../account/use-account";
-import { CALENDARS, GUIDES, LINK, PANEL, SETUP, type TPlatform } from "../content";
+import { CALENDARS, GUIDES, LINK, PANEL, SETUP, SITE, type TPlatform } from "../content";
 import { addressOf, designOf, withPhoto, type IDraft } from "../design/draft";
 import { phoneFields, platformOf } from "../design/phone/phones";
 import { THIS_PHONE } from "../design/phone/this-phone";
@@ -11,6 +11,7 @@ import type { IPhoto } from "../photo/photo";
 import { Button } from "../ui/button";
 import { CopyButton } from "../ui/copy-button";
 import { Choice } from "../ui/fields/choice";
+import { ReportLink } from "../ui/linked-text";
 import { DesignStep } from "./design-step";
 import { Films } from "./film/films";
 import { GuideParts } from "./guide-parts";
@@ -154,6 +155,9 @@ export function SetupPage(props: ISetupPage) {
           }}
         />
       </div>
+      <p className="hint">
+        {SITE.stuck} <ReportLink />
+      </p>
       <footer className="setup-end">
         <Button variant="ghost" size="l" onClick={() => onSession({ ...session, hasPhone: false })}>
           {PANEL.changePhone}
