@@ -6,5 +6,6 @@
   ],
   "supportEntry": ["tools/lint.config.ts"],
   "ignorePatterns": ["**/*.gen.ts", "**/*.d.ts", "**/.cloudflare/**", "apps/android"],
-  "ignoreDependencies": ["@fontsource/inter", "@fontsource/noto-serif"]
+  "ignoreDependencies": ["@fontsource/inter", "@fontsource/noto-serif"],
+  "ignoreBinaries": ["aa", "aea"]
 }

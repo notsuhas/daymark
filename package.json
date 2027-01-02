@@ -21,7 +21,8 @@
     "kernel:check": "bun run --cwd packages/core kernel --check",
     "kernel:fix": "bun run --cwd packages/core kernel --fix",
     "update": "bun tools/update.ts",
-    "folders": "bun tools/check-folders.ts"
+    "folders": "bun tools/check-folders.ts",
+    "shortcuts": "bun tools/shortcuts/build.ts"
   },
   "devDependencies": {
     "@fontsource/inter": "^6.0.2",
